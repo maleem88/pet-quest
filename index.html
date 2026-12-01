@@ -236,6 +236,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .signin label{font-weight:800;font-size:16px;color:var(--ink2)}
 .toastbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:50;max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700}
 .updatebar{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:var(--en);color:#fff;font-weight:700}
+.updatebar[hidden]{display:none}
 .updatebar button{background:#fff;color:var(--en);font-weight:800;border-radius:12px;padding:6px 16px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -403,7 +404,7 @@ function petSVG(type, opt={}){
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.0'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.1'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[]};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
