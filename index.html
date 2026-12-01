@@ -404,7 +404,7 @@ function petSVG(type, opt={}){
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.2'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[]};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -620,7 +620,7 @@ function screenHome(){
 
 function screenReading(t){
   const kid=curKid(),d=getDay(kid),it=d[t],isAr=t==='ar';
-  const words=it.text.split(/\s+/).map((w,i)=>`<span class="w" data-act="sayWord" data-i="${i}">${esc(w)}</span>`).join(' ');
+  const words=it.text.split(/\s+/).map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ');
   let rec='';
   if(it.done){rec=`<div class="sent">${ic('check')} Sent to your grown-up!</div>`}
   else if(REC.state==='idle') rec=`<button class="recbtn" data-act="recStart" aria-label="Start recording">${ic('mic')}</button><div class="reclabel">Tap and read out loud</div>`;
@@ -636,8 +636,6 @@ function screenReading(t){
     <div class="tcard">
       ${it.again?`<div class="again">Let's read this one once more</div>`:''}
       <p class="sentence ${isAr?'ar':''}" ${isAr?'dir="rtl" lang="ar"':'lang="en"'}>${words}</p>
-      <div class="row" style="justify-content:center"><button class="listen" data-act="listen">${ic('speaker')} Listen first</button></div>
-      <div class="hintline">Tap any word to hear it.</div>
       <div class="recarea">${rec}</div>
     </div>
   </div>`;
@@ -658,7 +656,7 @@ function screenMath(){
   const msg=UI.mathMsg?`<div class="mathmsg ${UI.mathMsg.k}">${esc(UI.mathMsg.t)}</div>`:'';
   const keys=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('');
   return `<div class="wrap tscreen math">
-    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="Back">${ic('back')}</button><span class="tlabel">Math puzzle</span><div class="spacer"></div><button class="listen" data-act="sayMath" style="--c:var(--math);--cs:var(--math-soft)">${ic('speaker')} Read it to me</button></div>
+    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="Back">${ic('back')}</button><span class="tlabel">Math puzzle</span><div class="spacer"></div></div>
     <div class="tcard" id="mathcard">
       ${problem}
       ${msg}
@@ -867,7 +865,7 @@ const A={
     if(!UI.input){UI.mathMsg={k:'warn',t:'Type your answer first.'};render();return}
     if(+UI.input===m.q.answer){kid.mathStreak=m.tries===0?(kid.mathStreak||0)+1:0;finishTask('math');return}
     m.tries++;saveDay(kid,todayKey());sfx('no');UI.input='';
-    UI.mathMsg=m.tries>=3?{k:'hint',t:`The answer is ${m.q.answer}. Type it in to finish!`}:{k:'hint',t:`Almost! Hint: ${m.q.hint}`};
+    UI.mathMsg={k:'hint',t:'Not quite. Have another go!'};
     render();const c=document.getElementById('mathcard');c&&c.classList.add('shake');
   },
   pinKey:el=>{
