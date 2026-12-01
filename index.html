@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#E6F3FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1630" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <title>خمبولاتة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,7 +432,7 @@ function petSVG(type, opt={}){
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.5'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.6'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[]};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
