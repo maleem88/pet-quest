@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,7 +13,7 @@
 <title>خمبولاتة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Lalezar&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Lalezar&display=swap">
 <style>
 /* Layout: toy-box tablet app. Chunky pressable cards with a bottom "lip", one sky ground, task colors encode subject. */
 :root{
@@ -23,7 +23,7 @@
   --math:#EE8A0C; --math-soft:#FFF0D4; --math-lip:#B86500;
   --coral:#FF5A52; --coral-lip:#C93A33; --sun:#FFC23A; --grass:#9EDB7A; --grass2:#7CC65A;
   --ok:#1E9E63; --warn:#B86500;
-  --f-ui:"Baloo 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --f-ui:"Baloo 2", "Baloo Bhaijaan 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --f-ar:"Noto Naskh Arabic", "Geeza Pro", "Arial", serif;
   color-scheme:light;
 }
@@ -116,7 +116,7 @@ svg.i{width:1em;height:1em;flex:none}
 
 .tasks{display:flex;flex-direction:column;gap:16px}
 .tasks h2{font-size:30px}
-.task{display:flex;align-items:center;gap:16px;text-align:left;padding:18px;border-radius:26px;border:3px solid var(--c);background:var(--card);box-shadow:0 6px 0 var(--clip);min-height:110px;transition:transform .08s,box-shadow .08s}
+.task{display:flex;align-items:center;gap:16px;text-align:start;padding:18px;border-radius:26px;border:3px solid var(--c);background:var(--card);box-shadow:0 6px 0 var(--clip);min-height:110px;transition:transform .08s,box-shadow .08s}
 .task:active{transform:translateY(4px);box-shadow:0 2px 0 var(--clip)}
 .task.ar{--c:var(--ar);--cs:var(--ar-soft);--clip:var(--ar-lip)} .task.en{--c:var(--en);--cs:var(--en-soft);--clip:var(--en-lip)} .task.math{--c:var(--math);--cs:var(--math-soft);--clip:var(--math-lip)}
 .task-ic{width:68px;height:68px;border-radius:20px;background:var(--cs);color:var(--c);display:grid;place-items:center;font-weight:800;font-size:32px;flex:none}
@@ -222,7 +222,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .petpick svg{width:120px;height:120px}
 .petpick[aria-pressed="true"]{border-color:var(--en);background:var(--en-soft)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.lvlpick{border-radius:18px;border:3px solid var(--line);background:var(--card);padding:10px 12px;text-align:left}
+.lvlpick{border-radius:18px;border:3px solid var(--line);background:var(--card);padding:10px 12px;text-align:start}
 .lvlpick b{display:block;font-size:20px}
 .lvlpick span{color:var(--ink2);font-size:14px;font-weight:600}
 .lvlpick[aria-pressed="true"]{border-color:var(--en);background:var(--en-soft)}
@@ -239,12 +239,22 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .updatebar{position:fixed;left:0;right:0;top:0;z-index:45;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:var(--en);color:#fff;font-weight:700}
 .updatebar[hidden]{display:none}
 .updatebar button{background:#fff;color:var(--en);font-weight:800;border-radius:12px;padding:6px 16px}
+/* Arabic: right-to-left */
+:root[lang="ar"]{--f-ui:"Baloo Bhaijaan 2", "Baloo 2", ui-rounded, system-ui, sans-serif}
+[dir="rtl"] .i-back,[dir="rtl"] .i-del{transform:scaleX(-1)}
+[dir="rtl"] .toast{right:auto;left:16px}
+[dir="rtl"] .food-fly{right:auto;left:8%;animation-name:flyrtl}
+@keyframes flyrtl{0%{transform:translate(0,0) scale(1.2)}70%{opacity:1}100%{transform:translate(min(26vw,240px),70px) scale(.3);opacity:0}}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.langbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:16px;color:var(--ink2)}
+.langbtn[lang="ar"]{font-family:"Baloo Bhaijaan 2",var(--f-ar)}
+.signin .langbtn{align-self:center}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div class="updatebar" id="update" role="status" hidden><span>A new version of <span lang="ar">خمبولاتة</span> is ready</span><button type="button" id="update-btn">Update</button></div>
+<div class="updatebar" id="update" role="status" hidden><span id="update-msg"></span><button type="button" id="update-btn"></button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -272,14 +282,28 @@ const IC = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 };
-const ic = (n, cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const ic = (n, cls='') => `<svg class="i i-${n} ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- language (Arabic by default, English on request; kept per device) ---------- */
+let LANG='ar';
+try{if(localStorage.getItem('pq-lang')==='en')LANG='en'}catch(e){}
+const L=(ar,en)=>LANG==='ar'?ar:en;
+const isAr=()=>LANG==='ar';
+function applyLang(){
+  const h=document.documentElement;h.lang=LANG;h.dir=isAr()?'rtl':'ltr';
+  document.getElementById('update-msg').textContent=L('نسخة جديدة من خمبولاتة جاهزة','A new version of خمبولاتة is ready');
+  document.getElementById('update-btn').textContent=L('تحديث','Update');
+}
+const langBtn=()=>isAr()?'<button class="langbtn" data-act="toggleLang" lang="en">English</button>':'<button class="langbtn" data-act="toggleLang" lang="ar">عربي</button>';
+// Arabic counting words change with the number: 1 كعكة, 2 كعكتان, 3–10 كعكات, 11+ كعكةً
+const arCount=(n,[one,two,few,many])=>n===1?one:n===2?two:n<=10?`${n} ${few}`:`${n} ${many}`;
 
 /* ---------- dates (local time, new day at midnight) ---------- */
 const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function addDays(key,n){const [y,m,d]=key.split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return ymd(dt)}
 function dayNum(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)}
 function todayKey(){const d=new Date();d.setDate(d.getDate()+(S.dayOffset||0));return ymd(d)}
-function prettyDay(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+function prettyDay(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(isAr()?'ar-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
 
 /* ---------- content banks ---------- */
 const AR = {
@@ -296,17 +320,19 @@ const EN = {
   4:['After school, we played football in the garden.','The baby elephant walked slowly behind its mother.','I helped my mom bake a chocolate cake.','The stars shine brightly in the dark sky.'],
   5:['Every morning, my grandfather walks to the market to buy fresh bread.','The clever fox found a way to cross the wide river.','When it rains, we like to jump in the puddles outside.','My favourite book is about a girl who travels to the moon.'],
 };
-const LEVELS = {1:'Age 5 · counting, short words',2:'Age 6 · add and take away to 10',3:'Age 7 · numbers to 20',4:'Age 8 · numbers to 100',5:'Age 9 · times and divide'};
+const LEVELS_EN = {1:'Age 5 · counting, short words',2:'Age 6 · add and take away to 10',3:'Age 7 · numbers to 20',4:'Age 8 · numbers to 100',5:'Age 9 · times and divide'};
+const LEVELS_AR = {1:'عمر 5 · العدّ وكلمات قصيرة',2:'عمر 6 · الجمع والطرح حتى 10',3:'عمر 7 · الأعداد حتى 20',4:'عمر 8 · الأعداد حتى 100',5:'عمر 9 · الضرب والقسمة'};
+const levelText=l=>(isAr()?LEVELS_AR:LEVELS_EN)[l];
 
 /* ---------- math generator ---------- */
 function genMath(level, seed){
   const r = rng(seed*31 + level*7 + 3);
-  const things=[['🍎','apples'],['⭐','stars'],['🐟','fish'],['🌸','flowers'],['🍪','cookies'],['🎈','balloons']];
-  const people=[['Sara','She'],['Omar','He'],['Lina','She'],['Adam','He'],['Huda','She'],['Zaid','He'],['Noor','She'],['Yahya','He']];
-  const items=['stickers','marbles','pencils','shells','dates','books'];
+  const things=[['🍎','apples','تفاحة'],['⭐','stars','نجمة'],['🐟','fish','سمكة'],['🌸','flowers','زهرة'],['🍪','cookies','كعكة'],['🎈','balloons','بالونة']];
+  const people=[['Sara','She','سارة',1],['Omar','He','عمر',0],['Lina','She','لينا',1],['Adam','He','آدم',0],['Huda','She','هدى',1],['Zaid','He','زيد',0],['Noor','She','نور',1],['Yahya','He','يحيى',0]];
+  const items=[['stickers','ملصقًا',0],['marbles','كرةً زجاجية',1],['pencils','قلمًا',0],['shells','صدفةً',1],['dates','تمرةً',1],['books','كتابًا',0]];
   if(level===1){
-    const [em,word]=pickR(r,things);
-    if(r()<0.5){const n=ri(r,3,9);return{kind:'count',prompt:`How many ${word}?`,vis:{groups:[n],em},answer:n,hint:'Touch each one as you count: 1, 2, 3…',say:`How many ${word} can you count?`}}
+    const [em,word,wordAr]=pickR(r,things);
+    if(r()<0.5){const n=ri(r,3,9);return{kind:'count',prompt:`How many ${word}?`,prompt_ar:`كم ${wordAr} هنا؟`,vis:{groups:[n],em},answer:n,hint:'Touch each one as you count: 1, 2, 3…',say:`How many ${word} can you count?`}}
     const a=ri(r,1,3),b=ri(r,1,5-a);
     return{kind:'add',prompt:`${a} + ${b} = ?`,vis:{groups:[a,b],em,op:'+'},answer:a+b,hint:`Count all the ${word} together.`,say:`${a} plus ${b}`};
   }
@@ -327,30 +353,31 @@ function genMath(level, seed){
     const k=ri(r,0,2);
     if(k===0){const a=ri(r,12,59),b=ri(r,11,Math.min(39,99-a));return{kind:'add',prompt:`${a} + ${b} = ?`,answer:a+b,hint:`Add the tens first: ${Math.floor(a/10)*10} + ${Math.floor(b/10)*10} = ${Math.floor(a/10)*10+Math.floor(b/10)*10}. Then add the ones.`,say:`${a} plus ${b}`}}
     if(k===1){const a=ri(r,35,99),b=ri(r,11,a-12);return{kind:'sub',prompt:`${a} − ${b} = ?`,answer:a-b,hint:`Take away the tens first, then the ones.`,say:`${a} minus ${b}`}}
-    const [n,p]=pickR(r,people),it=pickR(r,items),a=ri(r,15,45),b=ri(r,6,25);
-    if(r()<0.5) return{kind:'word',prompt:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`,answer:a+b,hint:`Getting more means add: ${a} + ${b}.`,say:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`};
-    return{kind:'word',prompt:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`,answer:a,hint:`Giving away means take away: ${a+b} − ${b}.`,say:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`};
+    const [n,p,na,f]=pickR(r,people),[it,ia,ig]=pickR(r,items),a=ri(r,15,45),b=ri(r,6,25);
+    if(r()<0.5) return{kind:'word',prompt:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`,prompt_ar:`عند ${na} ${a} ${ia}. ثم ${f?'حصلت':'حصل'} على ${b} أخرى. كم ${ia} عند ${na} الآن؟`,answer:a+b,hint:`Getting more means add: ${a} + ${b}.`,say:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`};
+    return{kind:'word',prompt:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`,prompt_ar:`عند ${na} ${a+b} ${ia}. ${f?'أعطت':'أعطى'} ${b} منها ${f?'لصديقتها':'لصديقه'}. كم ${ia} ${ig?'بقيت':'بقي'} ${f?'معها':'معه'}؟`,answer:a,hint:`Giving away means take away: ${a+b} − ${b}.`,say:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`};
   }
   const k=ri(r,0,2);
   if(k===0){const a=ri(r,2,10),b=ri(r,2,10);return{kind:'mul',prompt:`${a} × ${b} = ?`,answer:a*b,hint:`${a} groups of ${b}. Count by ${b}s: ${b}, ${b*2}, ${b*3}…`,say:`${a} times ${b}`}}
   if(k===1){const b=ri(r,2,9),q=ri(r,2,10);return{kind:'div',prompt:`${b*q} ÷ ${b} = ?`,answer:q,hint:`What number times ${b} makes ${b*q}?`,say:`${b*q} divided by ${b}`}}
-  const [n]=pickR(r,people),a=ri(r,3,8),b=ri(r,3,6),c=ri(r,2,Math.floor(a*b/3));
-  return{kind:'word',prompt:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`,answer:a*b-c,hint:`First find ${a} × ${b}. Then take away ${c}.`,say:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`};
+  const [n,,na,f]=pickR(r,people),a=ri(r,3,8),b=ri(r,3,6),c=ri(r,2,Math.floor(a*b/3));
+  return{kind:'word',prompt:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`,prompt_ar:`في علبة ${a} صفوف، وفي كل صف ${b} كعكات. ${f?'أكلت':'أكل'} ${na} ${c} منها. كم كعكةً بقيت في العلبة؟`,answer:a*b-c,hint:`First find ${a} × ${b}. Then take away ${c}.`,say:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`};
 }
 
 /* ---------- pets ---------- */
 const PETS = {
-  cat:   {label:'Cat',   body:'#FFB347',belly:'#FFE6C2',dark:'#D9822B',food:'🐟'},
-  bunny: {label:'Bunny', body:'#F5BFDD',belly:'#FFF0F7',dark:'#D284B0',food:'🥕'},
-  owl:   {label:'Owl',   body:'#9B7BE8',belly:'#E6DCFF',dark:'#6247B8',food:'🫐'},
-  fox:   {label:'Fox',   body:'#FF7A45',belly:'#FFF3EA',dark:'#C2501F',food:'🍇'},
-  dragon:{label:'Dragon',body:'#4CC98A',belly:'#D9F8E8',dark:'#25875B',food:'🌶️'},
-  turtle:{label:'Turtle',body:'#86D8CE',belly:'#E4FBF7',dark:'#3E9388',food:'🥬'},
+  cat:   {label:'Cat',ar:'قطة',   body:'#FFB347',belly:'#FFE6C2',dark:'#D9822B',food:'🐟'},
+  bunny: {label:'Bunny',ar:'أرنب', body:'#F5BFDD',belly:'#FFF0F7',dark:'#D284B0',food:'🥕'},
+  owl:   {label:'Owl',ar:'بومة',   body:'#9B7BE8',belly:'#E6DCFF',dark:'#6247B8',food:'🫐'},
+  fox:   {label:'Fox',ar:'ثعلب',   body:'#FF7A45',belly:'#FFF3EA',dark:'#C2501F',food:'🍇'},
+  dragon:{label:'Dragon',ar:'تنين',body:'#4CC98A',belly:'#D9F8E8',dark:'#25875B',food:'🌶️'},
+  turtle:{label:'Turtle',ar:'سلحفاة',body:'#86D8CE',belly:'#E4FBF7',dark:'#3E9388',food:'🥬'},
 };
 const petLevel = kid => Math.floor((kid.snacks||0)/3)+1;
 const stageOf = lvl => lvl>=10?2:lvl>=4?1:0;
 const accOf = lvl => lvl>=15?2:lvl>=5?1:0;
-const STAGE_NAMES=['baby','young','grown-up'];
+const STAGE_NAMES=['baby','young','grown-up'],STAGE_AR=['صغير','يافع','كبير'];
+const petLabel=t=>isAr()?PETS[t].ar:PETS[t].label;
 
 function petSVG(type, opt={}){
   const p=PETS[type]||PETS.cat, ink='#1D2748';
@@ -394,7 +421,7 @@ function petSVG(type, opt={}){
   if(acc>=1) accs+=`<g transform="translate(100 166)"><path d="M0 0 L-20 -11 L-20 11Z M0 0 L20 -11 L20 11Z" fill="#FF5A52"/><circle r="6" fill="#C93A33"/></g>`;
   if(acc>=2) accs+=`<path d="M74 66 L80 40 L92 56 L100 34 L108 56 L120 40 L126 66Z" fill="#FFC23A" stroke="#C98A00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="58" r="4" fill="#FF5A52"/>`;
   const zzz = mood==='sleepy'?`<g fill="${p.dark}" font-family="Baloo 2, sans-serif" font-weight="800"><text x="150" y="58" font-size="22">z</text><text x="166" y="38" font-size="28">Z</text></g>`:'';
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${p.label}"><ellipse cx="100" cy="188" rx="58" ry="8" fill="#000" opacity=".12"/><g class="bodyg"><g transform="translate(100 190) scale(${sc}) translate(-100 -190)">
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${isAr()?p.ar:p.label}"><ellipse cx="100" cy="188" rx="58" ry="8" fill="#000" opacity=".12"/><g class="bodyg"><g transform="translate(100 190) scale(${sc}) translate(-100 -190)">
     ${back}
     <ellipse cx="76" cy="182" rx="16" ry="9" fill="${p.dark}"/><ellipse cx="124" cy="182" rx="16" ry="9" fill="${p.dark}"/>
     <ellipse cx="100" cy="122" rx="${type==='turtle'?54:62}" ry="${type==='turtle'?52:60}" fill="${p.body}"/>
@@ -405,7 +432,7 @@ function petSVG(type, opt={}){
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.4'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.5'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[]};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -418,7 +445,7 @@ const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{te
 const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0});
 const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status});
 
-function failed(r){if(r&&r.error){console.warn(r.error);showToast("Couldn't save. Check the internet connection.");return true}return false}
+function failed(r){if(r&&r.error){console.warn(r.error);showToast(L('لم يُحفظ. تأكد من الإنترنت.',"Couldn't save. Check the internet connection."));return true}return false}
 function saveKid(k){return sb.from('kids').update(kidToRow(k)).eq('id',k.id).then(failed)}
 function saveDay(k,key){return sb.from('days').upsert(dayToRow(k.id,key,k.days[key]),{onConflict:'kid_id,day'}).then(failed)}
 
@@ -455,7 +482,7 @@ let toastTimer=null;
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toastbar';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},3500)}
 
-const UI={screen:'notice',notice:'Loading…',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
+const UI={screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
 function getDay(kid){
@@ -520,9 +547,9 @@ function resetRec(){
   Object.assign(REC,{state:'idle',stream:null,mr:null,chunks:[],blob:null,url:null,err:'',sendErr:''});
 }
 async function startRec(){
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){REC.state='error';REC.err="This browser can't record sound. Try Safari or Chrome.";render();return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){REC.state='error';REC.err=L('هذا المتصفح لا يسجّل الصوت. جرّب Safari أو Chrome.',"This browser can't record sound. Try Safari or Chrome.");render();return}
   try{REC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e){REC.state='error';REC.err='The microphone is off. Ask a grown-up to allow the microphone for this page, then try again.';render();return}
+  catch(e){REC.state='error';REC.err=L('الميكروفون مغلق. اطلب من أحد الكبار السماح بالميكروفون لهذه الصفحة، ثم حاول مرة أخرى.','The microphone is off. Ask a grown-up to allow the microphone for this page, then try again.');render();return}
   REC.chunks=[];
   try{REC.mr=new MediaRecorder(REC.stream,{audioBitsPerSecond:32000})}catch(e){REC.mr=new MediaRecorder(REC.stream)}
   REC.mr.ondataavailable=e=>{if(e.data.size)REC.chunks.push(e.data)};
@@ -575,68 +602,69 @@ function screenProfiles(){
     return `<button class="kid" data-act="pickKid" data-id="${k.id}" aria-label="${esc(k.name)}">
       <div class="kid-pet">${petOf(k)}</div>
       <div class="kid-name">${esc(k.name)}</div>
-      <div class="kid-meta">${esc(k.pet.name)} · level ${petLevel(k)}</div>
-      <div class="dots3" aria-label="${doneCount(k)} of 3 done today">${dots}</div>
+      <div class="kid-meta">${esc(k.pet.name)} · ${L('المستوى','level')} ${petLevel(k)}</div>
+      <div class="dots3" aria-label="${L(`أنجز ${doneCount(k)} من 3 اليوم`,`${doneCount(k)} of 3 done today`)}">${dots}</div>
     </button>`}).join('');
   return `<div class="wrap">
-    <header class="brand"><div class="logo"><b>${ic('sun')}</b><span class="appname" lang="ar" dir="rtl">خمبولاتة</span></div><div class="spacer"></div><div class="date">${prettyDay(t)}</div></header>
-    <h1 class="hello">Who's learning today?</h1>
-    ${S.kids.length?`<div class="kids">${kids}</div>`:`<div class="empty"><b>Add your first learner</b>Open the parent area to add a kid and pick their pet.</div>`}
-    <button class="parent-link" data-act="toPin">${ic('lock')} Parent area</button>
+    <header class="brand"><div class="logo"><b>${ic('sun')}</b><span class="appname" lang="ar" dir="rtl">خمبولاتة</span></div><div class="spacer"></div><div class="date">${prettyDay(t)}</div>${langBtn()}</header>
+    <h1 class="hello">${L('مَن سيتعلّم اليوم؟',"Who's learning today?")}</h1>
+    ${S.kids.length?`<div class="kids">${kids}</div>`:`<div class="empty"><b>${L('أضف أول متعلّم','Add your first learner')}</b>${L('افتح منطقة الوالدين لإضافة طفل واختيار حيوانه.','Open the parent area to add a kid and pick their pet.')}</div>`}
+    <button class="parent-link" data-act="toPin">${ic('lock')} ${L('منطقة الوالدين','Parent area')}</button>
   </div>`;
 }
 
 function screenHome(){
   const kid=curKid(),d=getDay(kid),n=doneCount(kid),mood=moodOf(kid),lvl=petLevel(kid),food=PETS[kid.pet.type].food,pn=esc(kid.pet.name);
-  const say={hungry:`I'm hungry! Each task gives me a ${food}`,ok:`Yum! ${3-n} more to go!`,happy:`I'm so full and happy!`,sleepy:`Zzz… I missed you yesterday. Wake me with a task!`}[mood];
+  const say=isAr()?{hungry:`أنا جائع! كل مهمة تعطيني ${food}`,ok:`لذيذ! ${n===2?'بقيت مهمة واحدة':'بقيت مهمتان'}!`,happy:`أنا شبعان وسعيد جدًا!`,sleepy:`خخخ… اشتقت إليك أمس. أيقظني بمهمة!`}[mood]
+    :{hungry:`I'm hungry! Each task gives me a ${food}`,ok:`Yum! ${3-n} more to go!`,happy:`I'm so full and happy!`,sleepy:`Zzz… I missed you yesterday. Wake me with a task!`}[mood];
   const card=(t,title,iconHtml,sub,subCls)=>`<button class="task ${t} ${d[t].done?'done':''}" data-act="openTask" data-t="${t}">
       <div class="task-ic">${d[t].done?ic('check'):iconHtml}</div>
-      <div class="task-body"><div class="task-title">${title}</div><div class="task-sub ${subCls||''}" ${t==='ar'?'dir="rtl" lang="ar"':''}>${sub}</div></div>
-      <div class="task-go">${d[t].done?'Done':'Go'}</div></button>`;
+      <div class="task-body"><div class="task-title">${title}</div><div class="task-sub ${subCls||''}" ${t==='ar'?'dir="rtl" lang="ar"':t==='en'&&!d.en.done?'dir="ltr" lang="en"':''}>${sub}</div></div>
+      <div class="task-go">${d[t].done?L('تمّ','Done'):L('هيّا','Go')}</div></button>`;
   return `<div class="wrap">
     <div class="topbar">
-      <button class="iconbtn" data-act="toProfiles" aria-label="Switch learner">${ic('back')}</button>
+      <button class="iconbtn" data-act="toProfiles" aria-label="${L('تغيير المتعلّم','Switch learner')}">${ic('back')}</button>
       <div class="who">${esc(kid.name)}</div><div class="spacer"></div>
-      <div class="pill star" title="Bonus stars from a parent">${ic('star')} ${kid.stars||0}</div>
-      <div class="pill flame" title="Days in a row">${ic('flame')} ${liveStreak(kid)}</div>
+      <div class="pill star" title="${L('نجوم من الوالدين','Bonus stars from a parent')}">${ic('star')} ${kid.stars||0}</div>
+      <div class="pill flame" title="${L('أيام متتالية','Days in a row')}">${ic('flame')} ${liveStreak(kid)}</div>
     </div>
     <div class="home">
-      <section class="stage" aria-label="Your pet">
+      <section class="stage" aria-label="${L('حيوانك','Your pet')}">
         <div class="bubble">${say}</div>
         <div class="pet-wrap ${mood} ${UI.fed?'eating':''}">${petOf(kid,mood)}</div>
-        ${UI.fed?`<div class="food-fly" aria-hidden="true">${UI.fed.food}</div><div class="toast">+1 snack${UI.fed.leveled?' · Level up!':''}</div>`:''}
-        <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">Level ${lvl} · ${STAGE_NAMES[stageOf(lvl)]}</span></div>
-        <div class="snacks">Today ${[0,1,2].map(i=>`<span class="snack ${i<n?'on':''}">${food}</span>`).join('')}</div>
+        ${UI.fed?`<div class="food-fly" aria-hidden="true">${UI.fed.food}</div><div class="toast">${L('+1 وجبة','+1 snack')}${UI.fed.leveled?L(' · مستوى جديد!',' · Level up!'):''}</div>`:''}
+        <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">${L('المستوى','Level')} ${lvl} · ${(isAr()?STAGE_AR:STAGE_NAMES)[stageOf(lvl)]}</span></div>
+        <div class="snacks">${L('اليوم','Today')} ${[0,1,2].map(i=>`<span class="snack ${i<n?'on':''}">${food}</span>`).join('')}</div>
       </section>
       <section class="tasks">
-        <h2>Today's quest</h2>
-        ${card('ar','Read in Arabic','<span class="arg">ع</span>',esc(d.ar.text),'arx')}
-        ${card('en','Read in English','Aa',esc(d.en.text))}
-        ${card('math','Math puzzle','+',d.math.done?'Solved':'Can you solve it?')}
-        ${n===3?`<div class="allset">All done! New tasks arrive at midnight.</div>`:''}
+        <h2>${L('مهمّات اليوم',"Today's quest")}</h2>
+        ${card('ar',L('اقرأ بالعربية','Read in Arabic'),'<span class="arg">ع</span>',esc(d.ar.text),'arx')}
+        ${card('en',L('اقرأ بالإنجليزية','Read in English'),'Aa',esc(d.en.text))}
+        ${card('math',L('لغز الرياضيات','Math puzzle'),'+',d.math.done?L('تمّ الحل','Solved'):L('هل تستطيع حلّه؟','Can you solve it?'))}
+        ${n===3?`<div class="allset">${L('أحسنت! مهمّات جديدة عند منتصف الليل.','All done! New tasks arrive at midnight.')}</div>`:''}
       </section>
     </div>
   </div>`;
 }
 
 function screenReading(t){
-  const kid=curKid(),d=getDay(kid),it=d[t],isAr=t==='ar';
+  const kid=curKid(),d=getDay(kid),it=d[t],arT=t==='ar';
   const words=it.text.split(/\s+/).map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ');
   let rec='';
-  if(it.done){rec=`<div class="sent">${ic('check')} Sent to your grown-up!</div>`}
-  else if(REC.state==='idle') rec=`<button class="recbtn" data-act="recStart" aria-label="Start recording">${ic('mic')}</button><div class="reclabel">Tap and read out loud</div>`;
-  else if(REC.state==='recording') rec=`<button class="recbtn on" data-act="recStop" aria-label="Stop recording">${ic('stop')}</button><div class="timer">0:00</div><div class="reclabel">Reading… tap when you finish</div>`;
+  if(it.done){rec=`<div class="sent">${ic('check')} ${L('وصلت التسجيلة لأهلك!','Sent to your grown-up!')}</div>`}
+  else if(REC.state==='idle') rec=`<button class="recbtn" data-act="recStart" aria-label="${L('ابدأ التسجيل','Start recording')}">${ic('mic')}</button><div class="reclabel">${L('اضغط واقرأ بصوت عالٍ','Tap and read out loud')}</div>`;
+  else if(REC.state==='recording') rec=`<button class="recbtn on" data-act="recStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button><div class="timer ltr">0:00</div><div class="reclabel">${L('تقرأ الآن… اضغط عندما تنتهي','Reading… tap when you finish')}</div>`;
   else if(REC.state==='recorded') rec=`<div class="row" style="justify-content:center">
-      <button class="btn" data-act="recPlay">${ic('play')} Listen to me</button>
-      <button class="btn" data-act="recRedo">${ic('redo')} Try again</button>
-    </div>${REC.sendErr?`<div class="err">${esc(REC.sendErr)}</div>`:''}<button class="btn go" data-act="recSend" style="min-width:260px">${ic('check')} Send it!</button>`;
-  else if(REC.state==='saving') rec=`<div class="reclabel">Sending…</div>`;
-  else rec=`<div class="err">${esc(REC.err)}</div><button class="btn" data-act="recRedo">${ic('redo')} Try again</button>`;
+      <button class="btn" data-act="recPlay">${ic('play')} ${L('اسمع صوتي','Listen to me')}</button>
+      <button class="btn" data-act="recRedo">${ic('redo')} ${L('أعد المحاولة','Try again')}</button>
+    </div>${REC.sendErr?`<div class="err">${esc(REC.sendErr)}</div>`:''}<button class="btn go" data-act="recSend" style="min-width:260px">${ic('check')} ${L('أرسلها!','Send it!')}</button>`;
+  else if(REC.state==='saving') rec=`<div class="reclabel">${L('جارٍ الإرسال…','Sending…')}</div>`;
+  else rec=`<div class="err">${esc(REC.err)}</div><button class="btn" data-act="recRedo">${ic('redo')} ${L('أعد المحاولة','Try again')}</button>`;
   return `<div class="wrap tscreen ${t}">
-    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="Back">${ic('back')}</button><span class="tlabel">${isAr?'Arabic reading · العربية':'English reading'}</span></div>
+    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><span class="tlabel">${arT?L('القراءة بالعربية','Arabic reading · العربية'):L('القراءة بالإنجليزية','English reading')}</span></div>
     <div class="tcard">
-      ${it.again?`<div class="again">Let's read this one once more</div>`:''}
-      <p class="sentence ${isAr?'ar':''}" ${isAr?'dir="rtl" lang="ar"':'lang="en"'}>${words}</p>
+      ${it.again?`<div class="again">${L('لنقرأ هذه الجملة مرة أخرى',"Let's read this one once more")}</div>`:''}
+      <p class="sentence ${arT?'ar':''}" ${arT?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${words}</p>
       <div class="recarea">${rec}</div>
     </div>
   </div>`;
@@ -649,19 +677,19 @@ function mathVisual(q){
   return `<div class="objs">${v.groups.map(g=>`<div class="grp">${span(g)}</div>`).join(v.op?`<span class="op">${v.op}</span>`:'')}</div>`;
 }
 function screenMath(){
-  const kid=curKid(),d=getDay(kid),q=d.math.q,word=q.kind==='word'||q.kind==='count';
+  const kid=curKid(),d=getDay(kid),q=d.math.q,word=q.kind==='word'||q.kind==='count',wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
   const box=`<span class="answerbox ${word?'big':''}" aria-live="polite">${esc(UI.input)}</span>`;
   const problem = word
-    ? `<div class="problem word">${esc(q.prompt)}</div>${mathVisual(q)}${box}`
-    : `${mathVisual(q)}<div class="problem">${esc(q.prompt).replace('?',box)}</div>`;
+    ? `<div class="problem word" ${wp===q.prompt?'dir="ltr" lang="en"':''}>${esc(wp)}</div>${mathVisual(q)}${box}`
+    : `${mathVisual(q)}<div class="problem" dir="ltr">${esc(q.prompt).replace('?',box)}</div>`;
   const msg=UI.mathMsg?`<div class="mathmsg ${UI.mathMsg.k}">${esc(UI.mathMsg.t)}</div>`:'';
   const keys=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('');
   return `<div class="wrap tscreen math">
-    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="Back">${ic('back')}</button><span class="tlabel">Math puzzle</span><div class="spacer"></div></div>
+    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><span class="tlabel">${L('لغز الرياضيات','Math puzzle')}</span><div class="spacer"></div></div>
     <div class="tcard" id="mathcard">
       ${problem}
       ${msg}
-      <div class="pad">${keys}<button class="key del" data-act="keyDel" aria-label="Delete">${ic('del')}</button><button class="key check" data-act="checkMath">${ic('check')} Check</button></div>
+      <div class="pad" dir="ltr">${keys}<button class="key del" data-act="keyDel" aria-label="${L('حذف','Delete')}">${ic('del')}</button><button class="key check" data-act="checkMath">${ic('check')} ${L('تحقّق','Check')}</button></div>
     </div>
   </div>`;
 }
@@ -670,16 +698,16 @@ function screenDone(){
   const kid=curKid(),lvl=petLevel(kid);
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
-    <h1>All done for today!</h1>
-    ${UI.leveled?`<div class="levelup">${esc(kid.pet.name)} grew to level ${lvl}!</div>`:''}
+    <h1>${L('أنهيت مهمّات اليوم!','All done for today!')}</h1>
+    ${UI.leveled?`<div class="levelup">${L(`${esc(kid.pet.name)} كبر إلى المستوى ${lvl}!`,`${esc(kid.pet.name)} grew to level ${lvl}!`)}</div>`:''}
     <div class="pet-wrap happy">${petOf(kid,'happy')}</div>
     <div class="stats">
-      <div class="stat"><b>3 / 3</b><span>tasks done</span></div>
-      <div class="stat"><b>${liveStreak(kid)}</b><span>days in a row</span></div>
-      <div class="stat"><b>${lvl}</b><span>pet level</span></div>
+      <div class="stat"><b class="ltr">3 / 3</b><span>${L('مهمّات منجزة','tasks done')}</span></div>
+      <div class="stat"><b>${liveStreak(kid)}</b><span>${L('أيام متتالية','days in a row')}</span></div>
+      <div class="stat"><b>${lvl}</b><span>${L('مستوى الحيوان','pet level')}</span></div>
     </div>
-    <p class="muted" style="font-weight:700;margin:0">Your grown-up will listen and give bonus stars. New tasks come at midnight.</p>
-    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">See ${esc(kid.pet.name)}</button><button class="btn" data-act="toProfiles">Switch learner</button></div>
+    <p class="muted" style="font-weight:700;margin:0">${L('سيستمع أهلك لقراءتك ويعطونك نجومًا. مهمّات جديدة عند منتصف الليل.','Your grown-up will listen and give bonus stars. New tasks come at midnight.')}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">${L('شاهد','See')} ${esc(kid.pet.name)}</button><button class="btn" data-act="toProfiles">${L('تغيير المتعلّم','Switch learner')}</button></div>
   </div>`;
 }
 
@@ -687,17 +715,17 @@ function screenPin(){
   const dots=[0,1,2,3].map(i=>`<span class="${i<UI.pin.length?'on':''}"></span>`).join('');
   const keys=[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-act="pinKey" data-k="${n}">${n}</button>`).join('');
   return `<div class="wrap pin">
-    <div class="topbar" style="align-self:stretch"><button class="iconbtn" data-act="toProfiles" aria-label="Back">${ic('back')}</button></div>
-    <h1 style="font-size:36px">Parent area</h1>
-    <p class="muted" style="margin:0;font-weight:600">Enter your 4-digit PIN.${S.pin==='1234'?' The starting PIN is 1234. Change it in Settings.':''}</p>
-    <div class="pindots" id="pindots">${dots}</div>
-    <div class="pinpad">${keys}<span></span><button class="key" data-act="pinKey" data-k="0">0</button><button class="key del" data-act="pinDel" aria-label="Delete">${ic('del')}</button></div>
+    <div class="topbar" style="align-self:stretch"><button class="iconbtn" data-act="toProfiles" aria-label="${L('رجوع','Back')}">${ic('back')}</button></div>
+    <h1 style="font-size:36px">${L('منطقة الوالدين','Parent area')}</h1>
+    <p class="muted" style="margin:0;font-weight:600">${L('أدخل الرمز السري من 4 أرقام.','Enter your 4-digit PIN.')}${S.pin==='1234'?L(' الرمز الأول هو 1234. غيّره من الإعدادات.',' The starting PIN is 1234. Change it in Settings.'):''}</p>
+    <div class="pindots" id="pindots" dir="ltr">${dots}</div>
+    <div class="pinpad" dir="ltr">${keys}<span></span><button class="key" data-act="pinKey" data-k="0">0</button><button class="key del" data-act="pinDel" aria-label="${L('حذف','Delete')}">${ic('del')}</button></div>
   </div>`;
 }
 
 function screenParent(){
   const tab=UI.ptab;
-  const tabs=[['review','Recordings'],['kids','Learners'],['settings','Settings']].map(([k,l])=>{
+  const tabs=[['review',L('التسجيلات','Recordings')],['kids',L('المتعلّمون','Learners')],['settings',L('الإعدادات','Settings')]].map(([k,l])=>{
     const c=k==='review'?S.recordings.filter(r=>r.status==='pending').length:0;
     return `<button class="ptab" role="tab" aria-selected="${tab===k}" data-act="ptab" data-k="${k}">${l}${c?` (${c})`:''}</button>`}).join('');
   let body='';
@@ -706,51 +734,55 @@ function screenParent(){
     body=recs.length?recs.map(r=>{
       const k=S.kids.find(x=>x.id===r.kidId);
       const status=r.status==='pending'
-        ?`<button class="btn small go" data-act="approve" data-id="${r.id}">${ic('star')} Great reading</button><button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} Read again tomorrow</button>`
-        :`<span class="tag ${r.status==='approved'?'ok':'retry'}">${r.status==='approved'?'Star given':'Again tomorrow'}</span>`;
+        ?`<button class="btn small go" data-act="approve" data-id="${r.id}">${ic('star')} ${L('قراءة رائعة','Great reading')}</button><button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button>`
+        :`<span class="tag ${r.status==='approved'?'ok':'retry'}">${r.status==='approved'?L('أُعطيت نجمة','Star given'):L('مرة أخرى غدًا','Again tomorrow')}</span>`;
       return `<div class="prow">
         <div class="mini">${k?petOf(k):''}</div>
-        <div class="info"><div class="t1">${esc(k?k.name:'Removed learner')} <span class="tag ${r.type}">${r.type==='ar'?'Arabic':'English'}</span></div>
-          <div class="t2">${prettyDay(r.date)} · ${r.secs}s</div>
-          <div class="txt ${r.type==='ar'?'arx':''}" ${r.type==='ar'?'dir="rtl" lang="ar"':''}>${esc(r.text)}</div></div>
-        <button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="Play recording">${ic('play')}</button>
+        <div class="info"><div class="t1">${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} <span class="tag ${r.type}">${r.type==='ar'?L('عربي','Arabic'):L('إنجليزي','English')}</span></div>
+          <div class="t2">${prettyDay(r.date)} · ${r.secs}${L(' ث','s')}</div>
+          <div class="txt ${r.type==='ar'?'arx':''}" ${r.type==='ar'?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${esc(r.text)}</div></div>
+        <button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${L('شغّل التسجيلة','Play recording')}">${ic('play')}</button>
         <div class="row">${status}</div>
-      </div>`}).join(''):`<div class="empty"><b>No recordings yet</b>When a kid sends a reading, it shows up here for you to play and approve.</div>`;
+      </div>`}).join(''):`<div class="empty"><b>${L('لا توجد تسجيلات بعد','No recordings yet')}</b>${L('عندما يرسل طفل قراءته، تظهر هنا لتسمعها وتوافق عليها.','When a kid sends a reading, it shows up here for you to play and approve.')}</div>`;
     body=`<div class="panel">${body}</div>`;
   }
   if(tab==='kids'){
     const rows=S.kids.map(k=>{
-      const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.level===l?'selected':''}>Level ${l} · ${LEVELS[l].split(' · ')[0]}</option>`).join('');
-      const sug=(k.mathStreak||0)>=5&&k.level<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">Solved 5 math puzzles first try. Move to level ${k.level+1}?</button>`:'';
+      const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.level===l?'selected':''}>${L('المستوى','Level')} ${l} · ${levelText(l).split(' · ')[0]}</option>`).join('');
+      const sug=(k.mathStreak||0)>=5&&k.level<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">${L(`حلّ 5 ألغاز من أول محاولة. ننقله إلى المستوى ${k.level+1}؟`,`Solved 5 math puzzles first try. Move to level ${k.level+1}?`)}</button>`:'';
       const del=UI.confirm===k.id
-        ?`<span class="danger" style="font-weight:700">Remove ${esc(k.name)} and their pet?</span><button class="btn small" data-act="delKid" data-id="${k.id}">Remove</button><button class="btn small" data-act="cancelConfirm">Keep</button>`
-        :`<button class="btn small" data-act="askDel" data-id="${k.id}">Remove</button>`;
+        ?`<span class="danger" style="font-weight:700">${L(`حذف ${esc(k.name)} وحيوانه؟`,`Remove ${esc(k.name)} and their pet?`)}</span><button class="btn small" data-act="delKid" data-id="${k.id}">${L('حذف','Remove')}</button><button class="btn small" data-act="cancelConfirm">${L('إبقاء','Keep')}</button>`
+        :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
       return `<div class="prow"><div class="mini">${petOf(k)}</div>
-        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
-        <select aria-label="Learning level for ${esc(k.name)}" data-act="setLevel" data-id="${k.id}">${opts}</select>
+        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
+        <select aria-label="${L('مستوى','Learning level for')} ${esc(k.name)}" data-act="setLevel" data-id="${k.id}">${opts}</select>
         <div class="row">${del}</div></div>`}).join('');
-    body=`<div class="panel">${rows||'<div class="empty"><b>No learners yet</b>Add a kid to get started.</div>'}</div>
-      <div><button class="btn primary" data-act="addKid">${ic('plus')} Add a learner</button></div>
-      <p class="note">Changing a level gives new tasks today if the kid hasn't started yet, otherwise from tomorrow.</p>`;
+    body=`<div class="panel">${rows||`<div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b>${L('أضف طفلًا لتبدأ.','Add a kid to get started.')}</div>`}</div>
+      <div><button class="btn primary" data-act="addKid">${ic('plus')} ${L('أضف متعلّمًا','Add a learner')}</button></div>
+      <p class="note">${L('تغيير المستوى يعطي مهمّات جديدة اليوم إن لم يبدأ الطفل بعد، وإلا فمن الغد.',"Changing a level gives new tasks today if the kid hasn't started yet, otherwise from tomorrow.")}</p>`;
   }
   if(tab==='settings'){
     body=`<div class="formcard">
-      <div class="label">Change PIN</div>
-      <div class="row"><input class="field" id="newpin" inputmode="numeric" maxlength="4" placeholder="4 digits" style="max-width:180px"><button class="btn small" data-act="savePin">Save PIN</button><span id="pinmsg" class="muted" style="font-weight:700"></span></div>
+      <div class="label">${L('تغيير الرمز السري','Change PIN')}</div>
+      <div class="row"><input class="field" id="newpin" inputmode="numeric" maxlength="4" placeholder="${L('4 أرقام','4 digits')}" dir="ltr" style="max-width:180px"><button class="btn small" data-act="savePin">${L('حفظ الرمز','Save PIN')}</button><span id="pinmsg" class="muted" style="font-weight:700"></span></div>
     </div>
     <div class="formcard">
-      <div class="label">Testing tools</div>
-      <p class="note" style="margin:0">Jump to tomorrow on this device only, to see new tasks, the streak and the pet's sleepy mood without waiting for midnight. Progress made while pretending is saved for real, so use it for testing only.</p>
-      <div class="row"><button class="btn small" data-act="nextDay">Start the next day</button>${S.dayOffset?`<span class="muted" style="font-weight:700">Pretending it's ${prettyDay(todayKey())}</span><button class="btn small" data-act="realDay">Back to today</button>`:''}</div>
+      <div class="label">${L('اللغة','Language')}</div>
+      <div class="row"><span class="muted" style="font-weight:700">${L('التطبيق بالعربية على هذا الجهاز.','The app is in English on this device.')}</span>${langBtn()}</div>
     </div>
     <div class="formcard">
-      <div class="label">Account</div>
-      <div class="row"><span class="muted" style="font-weight:700">Signed in as ${esc(myName)}</span><div class="spacer"></div><button class="btn small" data-act="signOut">Sign out</button></div>
-      <p class="note" style="margin:0">Everything is saved to your family's cloud account. Sign in on your phone with the same email to review recordings from anywhere. Version ${APP_VERSION}.</p>
+      <div class="label">${L('أدوات التجربة','Testing tools')}</div>
+      <p class="note" style="margin:0">${L('انتقل إلى الغد على هذا الجهاز فقط، لترى المهمّات الجديدة والأيام المتتالية ونعاس الحيوان دون انتظار منتصف الليل. ما يُنجز أثناء ذلك يُحفظ فعلًا، فاستخدمه للتجربة فقط.',"Jump to tomorrow on this device only, to see new tasks, the streak and the pet's sleepy mood without waiting for midnight. Progress made while pretending is saved for real, so use it for testing only.")}</p>
+      <div class="row"><button class="btn small" data-act="nextDay">${L('ابدأ اليوم التالي','Start the next day')}</button>${S.dayOffset?`<span class="muted" style="font-weight:700">${L('نتظاهر أن اليوم',"Pretending it's")} ${prettyDay(todayKey())}</span><button class="btn small" data-act="realDay">${L('العودة إلى اليوم','Back to today')}</button>`:''}</div>
+    </div>
+    <div class="formcard">
+      <div class="label">${L('الحساب','Account')}</div>
+      <div class="row"><span class="muted" style="font-weight:700">${L('مسجّل الدخول باسم','Signed in as')} ${esc(myName)}</span><div class="spacer"></div><button class="btn small" data-act="signOut">${L('تسجيل الخروج','Sign out')}</button></div>
+      <p class="note" style="margin:0">${L('كل شيء محفوظ في حساب العائلة على السحابة. سجّل الدخول من هاتفك بالبريد نفسه لمراجعة التسجيلات من أي مكان.',"Everything is saved to your family's cloud account. Sign in on your phone with the same email to review recordings from anywhere.")} ${L('الإصدار','Version')} ${APP_VERSION}.</p>
     </div>`;
   }
   return `<div class="wrap">
-    <div class="topbar"><button class="iconbtn" data-act="toProfiles" aria-label="Lock and go back">${ic('lock')}</button><div class="who">Parent area</div></div>
+    <div class="topbar"><button class="iconbtn" data-act="toProfiles" aria-label="${L('قفل ورجوع','Lock and go back')}">${ic('lock')}</button><div class="who">${L('منطقة الوالدين','Parent area')}</div></div>
     <div class="ptabs" role="tablist">${tabs}</div>
     ${body}
   </div>`;
@@ -759,49 +791,50 @@ function screenParent(){
 function screenAdd(){
   const a=UI.add;
   if(a.step===1){
-    const lv=[1,2,3,4,5].map(l=>`<button class="lvlpick" aria-pressed="${a.level===l}" data-act="addLevel" data-k="${l}"><b>Level ${l}</b><span>${LEVELS[l]}</span></button>`).join('');
-    return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="toParent" aria-label="Cancel">${ic('back')}</button><div class="who">Add a learner</div></div>
+    const lv=[1,2,3,4,5].map(l=>`<button class="lvlpick" aria-pressed="${a.level===l}" data-act="addLevel" data-k="${l}"><b>${L('المستوى','Level')} ${l}</b><span>${levelText(l)}</span></button>`).join('');
+    return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="toParent" aria-label="${L('إلغاء','Cancel')}">${ic('back')}</button><div class="who">${L('أضف متعلّمًا','Add a learner')}</div></div>
       <div class="formcard">
-        <label class="label" for="kname">Kid's name</label>
-        <input class="field" id="kname" data-bind="name" maxlength="20" placeholder="Fatima" value="${esc(a.name)}">
-        <div class="label">Learning level</div>
+        <label class="label" for="kname">${L('اسم الطفل',"Kid's name")}</label>
+        <input class="field" id="kname" data-bind="name" maxlength="20" placeholder="${L('فاطمة','Fatima')}" value="${esc(a.name)}">
+        <div class="label">${L('مستوى التعلّم','Learning level')}</div>
         <div class="levels">${lv}</div>
         <div id="adderr" class="danger" style="font-weight:700"></div>
-        <div><button class="btn primary" data-act="addNext">Next: pick a pet</button></div>
+        <div><button class="btn primary" data-act="addNext">${L('التالي: اختر حيوانًا','Next: pick a pet')}</button></div>
       </div></div>`;
   }
   if(a.step===2){
-    const g=Object.keys(PETS).map(t=>`<button class="petpick" aria-pressed="${a.pet===t}" data-act="addPet" data-k="${t}">${petSVG(t,{stage:0,mood:a.pet===t?'happy':'ok'})}${PETS[t].label}</button>`).join('');
-    return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="addBack" aria-label="Back">${ic('back')}</button><div class="who">${esc(a.name)}, pick your pet!</div></div>
+    const g=Object.keys(PETS).map(t=>`<button class="petpick" aria-pressed="${a.pet===t}" data-act="addPet" data-k="${t}">${petSVG(t,{stage:0,mood:a.pet===t?'happy':'ok'})}${petLabel(t)}</button>`).join('');
+    return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="addBack" aria-label="${L('رجوع','Back')}">${ic('back')}</button><div class="who">${L(`${esc(a.name)}، اختر حيوانك!`,`${esc(a.name)}, pick your pet!`)}</div></div>
       <div class="petgrid">${g}</div>
-      <div><button class="btn primary" data-act="addNext">Next: name your pet</button></div><div id="adderr" class="danger" style="font-weight:700"></div></div>`;
+      <div><button class="btn primary" data-act="addNext">${L('التالي: سمِّ حيوانك','Next: name your pet')}</button></div><div id="adderr" class="danger" style="font-weight:700"></div></div>`;
   }
-  const sugg=['Mishmish','Lulu','Coco','Sukkar','Zaatar','Fluffy','Biscuit','Nuna'].map(s=>`<button class="suggest" data-act="addSug" data-k="${s}">${s}</button>`).join(' ');
-  return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="addBack" aria-label="Back">${ic('back')}</button><div class="who">Name your ${PETS[a.pet].label.toLowerCase()}</div></div>
+  const sugg=(isAr()?['مشمش','لولو','كوكو','سكّر','زعتر','بسكوت','نونا','فلّة']:['Mishmish','Lulu','Coco','Sukkar','Zaatar','Fluffy','Biscuit','Nuna']).map(s=>`<button class="suggest" data-act="addSug" data-k="${s}">${s}</button>`).join(' ');
+  return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="addBack" aria-label="${L('رجوع','Back')}">${ic('back')}</button><div class="who">${L(`سمِّ ${petLabel(a.pet)}`,`Name your ${PETS[a.pet].label.toLowerCase()}`)}</div></div>
     <div class="formcard" style="align-items:center;text-align:center">
       <div class="pet-wrap" style="width:220px;height:220px">${petSVG(a.pet,{stage:0,mood:'happy'})}</div>
-      <input class="field" id="pname" data-bind="petName" maxlength="16" placeholder="Pet's name" value="${esc(a.petName)}" style="max-width:340px;text-align:center;font-size:24px">
+      <input class="field" id="pname" data-bind="petName" maxlength="16" placeholder="${L('اسم الحيوان',"Pet's name")}" value="${esc(a.petName)}" style="max-width:340px;text-align:center;font-size:24px">
       <div class="row" style="justify-content:center">${sugg}</div>
       <div id="adderr" class="danger" style="font-weight:700"></div>
-      <button class="btn go" data-act="addDone">${ic('check')} Hatch my pet</button>
+      <button class="btn go" data-act="addDone">${ic('check')} ${L('فقّس حيواني','Hatch my pet')}</button>
     </div></div>`;
 }
 
 function screenSignin(){
   return `<div class="wrap signin">
     <div class="logo"><b>${ic('sun')}</b><span class="appname" lang="ar" dir="rtl">خمبولاتة</span></div>
-    <p class="muted" style="font-weight:600">A grown-up signs in once on this device. Kids won't need to.</p>
+    <p class="muted" style="font-weight:600">${L('يسجّل أحد الكبار الدخول مرة واحدة على هذا الجهاز. لا يحتاج الأطفال لذلك.',"A grown-up signs in once on this device. Kids won't need to.")}</p>
     <form id="signin-form" novalidate>
-      <label for="email">Email</label><input class="field" id="email" type="email" autocomplete="username" inputmode="email">
-      <label for="password">Password</label><input class="field" id="password" type="password" autocomplete="current-password">
-      <button class="btn primary" id="signin-btn" type="submit">Sign in</button>
+      <label for="email">${L('البريد الإلكتروني','Email')}</label><input class="field" id="email" type="email" autocomplete="username" inputmode="email" dir="ltr">
+      <label for="password">${L('كلمة المرور','Password')}</label><input class="field" id="password" type="password" autocomplete="current-password" dir="ltr">
+      <button class="btn primary" id="signin-btn" type="submit">${L('تسجيل الدخول','Sign in')}</button>
       <div class="err" id="signin-error" role="alert" style="max-width:none"></div>
     </form>
+    ${langBtn()}
   </div>`;
 }
 function screenNotice(){
-  return `<div class="wrap signin"><div class="logo"><b>${ic('sun')}</b><span class="appname" lang="ar" dir="rtl">خمبولاتة</span></div><p class="muted" style="font-weight:700;font-size:20px">${esc(UI.notice)}</p>
-    ${UI.noticeSignout?'<button class="btn" data-act="noticeSignOut">Sign out</button>':''}</div>`;
+  return `<div class="wrap signin"><div class="logo"><b>${ic('sun')}</b><span class="appname" lang="ar" dir="rtl">خمبولاتة</span></div><p class="muted" style="font-weight:700;font-size:20px">${esc(UI.notice||L('جارٍ التحميل…','Loading…'))}</p>
+    ${UI.noticeSignout?`<button class="btn" data-act="noticeSignOut">${L('تسجيل الخروج','Sign out')}</button>`:''}</div>`;
 }
 
 /* ---------- render ---------- */
@@ -855,7 +888,7 @@ const A={
     REC.state='saving';REC.sendErr='';render();
     let audio='';try{audio=await blobToDataUrl(REC.blob)}catch(e){}
     const r=audio?await sb.from('recordings').insert({kid_id:kid.id,day:todayKey(),type:t,text:it.text,secs,audio}).select('id,kid_id,day,type,text,secs,status,created_at').single():{error:'no audio'};
-    if(r.error){console.warn(r.error);REC.state='recorded';REC.sendErr="Couldn't send. Check the internet, then tap Send again.";render();return}
+    if(r.error){console.warn(r.error);REC.state='recorded';REC.sendErr=L('لم تُرسل. تأكد من الإنترنت ثم اضغط أرسلها مرة أخرى.',"Couldn't send. Check the internet, then tap Send again.");render();return}
     S.recordings.unshift(recFromRow(r.data));resetRec();finishTask(t);
   },
   key:el=>{if(UI.input.length<4){UI.input+=el.dataset.k;sfx('tap')}UI.mathMsg=UI.mathMsg&&UI.mathMsg.k==='hint'?UI.mathMsg:null;render()},
@@ -863,10 +896,10 @@ const A={
   sayMath:()=>speak(getDay(curKid()).math.q.say,'en'),
   checkMath:()=>{
     const kid=curKid(),m=getDay(kid).math;
-    if(!UI.input){UI.mathMsg={k:'warn',t:'Type your answer first.'};render();return}
+    if(!UI.input){UI.mathMsg={k:'warn',t:L('اكتب إجابتك أولًا.','Type your answer first.')};render();return}
     if(+UI.input===m.q.answer){kid.mathStreak=m.tries===0?(kid.mathStreak||0)+1:0;finishTask('math');return}
     m.tries++;saveDay(kid,todayKey());sfx('no');UI.input='';
-    UI.mathMsg={k:'hint',t:'Not quite. Have another go!'};
+    UI.mathMsg={k:'hint',t:L('ليست صحيحة. حاول مرة أخرى!','Not quite. Have another go!')};
     render();const c=document.getElementById('mathcard');c&&c.classList.add('shake');
   },
   pinKey:el=>{
@@ -882,7 +915,7 @@ const A={
     el.disabled=true;
     const r=await sb.from('recordings').select('audio').eq('id',el.dataset.id).single();
     el.disabled=false;
-    if(r.error||!r.data){showToast("Couldn't load that recording. Check the internet.");return}
+    if(r.error||!r.data){showToast(L('تعذّر تحميل التسجيلة. تأكد من الإنترنت.',"Couldn't load that recording. Check the internet."));return}
     playUrl(r.data.audio);
   },
   approve:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='approved';
@@ -900,20 +933,21 @@ const A={
   addBack:()=>{UI.add.step--;render()},
   addNext:()=>{
     const a=UI.add,err=document.getElementById('adderr');
-    if(a.step===1&&!a.name.trim()){err.textContent='Enter the kid’s name.';return}
-    if(a.step===2&&!a.pet){err.textContent='Tap a pet to choose it.';return}
+    if(a.step===1&&!a.name.trim()){err.textContent=L('اكتب اسم الطفل.','Enter the kid’s name.');return}
+    if(a.step===2&&!a.pet){err.textContent=L('اضغط على حيوان لتختاره.','Tap a pet to choose it.');return}
     a.step++;render();
   },
   addDone:async el=>{
-    const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent='Give your pet a name.';return}
+    const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent=L('اختر اسمًا لحيوانك.','Give your pet a name.');return}
     el.disabled=true;
     const r=await sb.from('kids').insert({name:a.name.trim(),level:a.level,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
-    if(r.error){el.disabled=false;err.textContent="Couldn't save. Check the internet and try again.";return}
+    if(r.error){el.disabled=false;err.textContent=L('لم يُحفظ. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't save. Check the internet and try again.");return}
     S.kids.push(kidFromRow(r.data));sfx('fanfare');UI.add=null;UI.ptab='kids';go('parent');
   },
-  savePin:()=>{const v=document.getElementById('newpin').value.trim(),m=document.getElementById('pinmsg');if(!/^\d{4}$/.test(v)){m.textContent='Use exactly 4 digits.';return}S.pin=v;sb.from('settings').update({pin:v}).eq('id',1).then(r=>{m.textContent=failed(r)?'':'PIN saved'})},
+  savePin:()=>{const v=document.getElementById('newpin').value.trim(),m=document.getElementById('pinmsg');if(!/^\d{4}$/.test(v)){m.textContent=L('استخدم 4 أرقام بالضبط.','Use exactly 4 digits.');return}S.pin=v;sb.from('settings').update({pin:v}).eq('id',1).then(r=>{m.textContent=failed(r)?'':L('تم حفظ الرمز','PIN saved')})},
   nextDay:()=>{S.dayOffset=(S.dayOffset||0)+1;try{localStorage.setItem('pq-dayoffset',S.dayOffset)}catch(e){}scheduleReload();render()},
   realDay:()=>{S.dayOffset=0;try{localStorage.removeItem('pq-dayoffset')}catch(e){}render()},
+  toggleLang:()=>{LANG=isAr()?'en':'ar';try{localStorage.setItem('pq-lang',LANG)}catch(e){}applyLang();sfx('tap');render()},
   signOut:()=>{sb.auth.signOut()},
   noticeSignOut:()=>{sb.auth.signOut()},
   updateApp:async()=>{try{await Promise.all([fetch(location.pathname,{cache:'reload'}),fetch('config.js',{cache:'reload'})])}catch(e){}location.reload()},
@@ -935,26 +969,26 @@ app.addEventListener('submit',async e=>{
   if(e.target.id!=='signin-form')return;
   e.preventDefault();
   const email=document.getElementById('email').value.trim(),pw=document.getElementById('password').value,err=document.getElementById('signin-error'),btn=document.getElementById('signin-btn');
-  if(!email||!pw){err.textContent='Enter your email and password.';return}
-  err.textContent='';btn.disabled=true;btn.textContent='Signing in…';
+  if(!email||!pw){err.textContent=L('اكتب بريدك الإلكتروني وكلمة المرور.','Enter your email and password.');return}
+  err.textContent='';btn.disabled=true;btn.textContent=L('جارٍ الدخول…','Signing in…');
   const r=await sb.auth.signInWithPassword({email,password:pw});
-  btn.disabled=false;btn.textContent='Sign in';
-  if(r.error)err.textContent=r.error.status===400?'Wrong email or password.':"Couldn't sign in. Check the internet and try again.";
+  btn.disabled=false;btn.textContent=L('تسجيل الدخول','Sign in');
+  if(r.error)err.textContent=r.error.status===400?L('البريد أو كلمة المرور غير صحيحة.','Wrong email or password.'):L('تعذّر الدخول. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't sign in. Check the internet and try again.");
 });
 async function onSession(session){
   const id=session?.user?.id||null;
   if(id&&id===loadedFor)return;
   loadedFor=id;myId=id;
   if(!id){if(channel){sb.removeChannel(channel);channel=null}UI.screen='signin';render();return}
-  notice('Loading…');
+  notice('');
   try{
     const m=await sb.from('members').select('user_id,display_name');
     if(m.error)throw m.error;
     const me=(m.data||[]).find(x=>x.user_id===id);
-    if(!me){notice("This account isn't set up for خمبولاتة yet.",true);return}
+    if(!me){notice(L('هذا الحساب غير مضاف إلى خمبولاتة بعد.',"This account isn't set up for خمبولاتة yet."),true);return}
     myName=me.display_name||session.user.email;
     await loadAll();
-  }catch(e){console.warn(e);notice("Couldn't reach the family account. Check the internet and reopen the app.",true);return}
+  }catch(e){console.warn(e);notice(L('تعذّر الوصول إلى حساب العائلة. تأكد من الإنترنت وأعد فتح التطبيق.',"Couldn't reach the family account. Check the internet and reopen the app."),true);return}
   UI.screen='profiles';render();subscribeLive();
 }
 // iPad pauses the live connection in the background: reload when the app comes back
@@ -964,11 +998,12 @@ async function checkForUpdate(){
     if(j&&j.version&&String(j.version)!==APP_VERSION)document.getElementById('update').hidden=false}catch(e){}
 }
 document.getElementById('update-btn').addEventListener('click',A.updateApp);
+applyLang();
 checkForUpdate();
 
 const cfg=window.APP_CONFIG||{};
 if(!window.supabase||!cfg.url||cfg.url.includes('YOUR-')||!cfg.anonKey||cfg.anonKey.includes('YOUR-')){
-  notice(window.supabase?'Almost ready: add the Supabase project address and key to config.js.':"Couldn't load the app. Check the internet and reload.");
+  notice(window.supabase?'Almost ready: add the Supabase project address and key to config.js.':L('تعذّر تحميل التطبيق. تأكد من الإنترنت وأعد التحميل.',"Couldn't load the app. Check the internet and reload."));
 }else{
   sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
   sb.auth.getSession().then(r=>onSession(r.data.session));
