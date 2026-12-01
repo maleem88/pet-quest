@@ -226,6 +226,20 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .lvlpick b{display:block;font-size:20px}
 .lvlpick span{color:var(--ink2);font-size:14px;font-weight:600}
 .lvlpick[aria-pressed="true"]{border-color:var(--en);background:var(--en-soft)}
+.subjlv.ar{--c:var(--ar);--cs:var(--ar-soft)} .subjlv.en,.lvsel.en{--c:var(--en);--cs:var(--en-soft)} .subjlv.math,.lvsel.math{--c:var(--math);--cs:var(--math-soft)} .lvsel.ar{--c:var(--ar);--cs:var(--ar-soft)}
+.subjlevels{display:flex;flex-direction:column;gap:12px}
+.subjlv{border:3px solid var(--cs);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sl-head b{color:var(--c);font-size:19px} .sl-head span{font-weight:700;color:var(--ink2);font-size:15px}
+.lvnums{display:flex;gap:8px}
+.lvnum{flex:1;max-width:64px;height:50px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:22px;font-family:inherit}
+.lvnum[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:#fff}
+.sl-desc{color:var(--ink2);font-size:15px;font-weight:600}
+.lvrow{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.lvsel{display:flex;flex-direction:column;gap:4px;background:var(--cs);border-radius:14px;padding:8px 10px}
+.lvsel span{font-weight:800;color:var(--c);font-size:15px}
+.lvsel small{color:var(--ink2);font-size:13px;font-weight:600}
+.lvsel select{font:inherit;font-size:16px;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .formcard{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .label{font-weight:800;font-size:18px}
 
@@ -320,9 +334,20 @@ const EN = {
   4:['After school, we played football in the garden.','The baby elephant walked slowly behind its mother.','I helped my mom bake a chocolate cake.','The stars shine brightly in the dark sky.'],
   5:['Every morning, my grandfather walks to the market to buy fresh bread.','The clever fox found a way to cross the wide river.','When it rains, we like to jump in the puddles outside.','My favourite book is about a girl who travels to the moon.'],
 };
-const LEVELS_EN = {1:'Age 5 · counting, short words',2:'Age 6 · add and take away to 10',3:'Age 7 · numbers to 20',4:'Age 8 · numbers to 100',5:'Age 9 · times and divide'};
-const LEVELS_AR = {1:'عمر 5 · العدّ وكلمات قصيرة',2:'عمر 6 · الجمع والطرح حتى 10',3:'عمر 7 · الأعداد حتى 20',4:'عمر 8 · الأعداد حتى 100',5:'عمر 9 · الضرب والقسمة'};
-const levelText=l=>(isAr()?LEVELS_AR:LEVELS_EN)[l];
+// each kid has its own level per subject: Arabic reading, English reading, math
+const SUBJECTS=['ar','en','math'];
+const SUBJ_NAME={ar:['قراءة عربية','Arabic reading'],en:['قراءة إنجليزية','English reading'],math:['رياضيات','Math']};
+const subjName=s=>L(...SUBJ_NAME[s]);
+const LVL_TXT={
+  ar:{ar:{1:'جمل من كلمتين أو ثلاث، تشكيل كامل',2:'جمل قصيرة، تشكيل كامل',3:'جمل أطول، تشكيل كامل',4:'جمل كاملة، تشكيل جزئي',5:'جمل طويلة، تشكيل جزئي'},
+      en:{1:'2–3 word sentences, full vowel marks',2:'Short sentences, full vowel marks',3:'Longer sentences, full vowel marks',4:'Full sentences, some vowel marks',5:'Long sentences, some vowel marks'}},
+  en:{ar:{1:'جمل من 3 أو 4 كلمات',2:'جمل قصيرة بسيطة',3:'جمل أطول',4:'جمل كاملة مع فواصل',5:'جمل طويلة'},
+      en:{1:'3–4 word sentences',2:'Short simple sentences',3:'Longer sentences',4:'Full sentences with commas',5:'Long sentences'}},
+  math:{ar:{1:'العدّ والجمع حتى 5',2:'الجمع والطرح حتى 10',3:'الأعداد حتى 20',4:'الأعداد حتى 100 ومسائل كلامية',5:'الضرب والقسمة'},
+      en:{1:'Counting, adding to 5',2:'Add and take away to 10',3:'Numbers to 20',4:'Numbers to 100, word problems',5:'Times and divide'}},
+};
+const levelText=(s,l)=>LVL_TXT[s][isAr()?'ar':'en'][l];
+const levelAge=l=>L(`عمر ${l+4}`,`age ${l+4}`);
 
 /* ---------- math generator ---------- */
 function genMath(level, seed){
@@ -432,14 +457,14 @@ function petSVG(type, opt={}){
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.6'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.7'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[]};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
-const kidFromRow=r=>({id:r.id,name:r.name,level:r.level,pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
+const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r.level_en??r.level??2,math:r.level_math??r.level??2},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
   lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{}});
-const kidToRow=k=>({name:k.name,level:k.level,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
+const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_en:k.levels.en,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
 const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries}});
 const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0});
@@ -485,17 +510,19 @@ function showToast(msg){let t=document.getElementById('toast');if(!t){t=document
 const UI={screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
+const daySeed=(kid,key)=>dayNum(key)+hash(kid.id)%997;
+const pickAr=(l,n)=>AR[l][n%AR[l].length];
+const pickEn=(l,n)=>EN[l][(n*3+1)%EN[l].length];
 function getDay(kid){
   const k=todayKey(); kid.days=kid.days||{}; kid.retry=kid.retry||{};
   if(!kid.days[k]){
-    const n=dayNum(k)+hash(kid.id)%997;
-    const lvl=kid.level;
-    const arText=kid.retry.ar||AR[lvl][n%AR[lvl].length];
-    const enText=kid.retry.en||EN[lvl][(n*3+1)%EN[lvl].length];
+    const n=daySeed(kid,k),lv=kid.levels;
+    const arText=kid.retry.ar||pickAr(lv.ar,n);
+    const enText=kid.retry.en||pickEn(lv.en,n);
     kid.days[k]={
       ar:{text:arText,done:false,again:!!kid.retry.ar},
       en:{text:enText,done:false,again:!!kid.retry.en},
-      math:{q:genMath(lvl,n),done:false,tries:0},
+      math:{q:genMath(lv.math,n),done:false,tries:0},
     };
     const hadRetry=kid.retry.ar||kid.retry.en;
     kid.retry={};
@@ -748,18 +775,19 @@ function screenParent(){
   }
   if(tab==='kids'){
     const rows=S.kids.map(k=>{
-      const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.level===l?'selected':''}>${L('المستوى','Level')} ${l} · ${levelText(l).split(' · ')[0]}</option>`).join('');
-      const sug=(k.mathStreak||0)>=5&&k.level<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">${L(`حلّ 5 ألغاز من أول محاولة. ننقله إلى المستوى ${k.level+1}؟`,`Solved 5 math puzzles first try. Move to level ${k.level+1}?`)}</button>`:'';
+      const sels=SUBJECTS.map(s=>{const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.levels[s]===l?'selected':''}>${L('المستوى','Level')} ${l} · ${levelAge(l)}</option>`).join('');
+        return `<label class="lvsel ${s}"><span>${subjName(s)}</span><select aria-label="${subjName(s)}: ${esc(k.name)}" data-act="setLevel" data-s="${s}" data-id="${k.id}">${opts}</select><small>${levelText(s,k.levels[s])}</small></label>`}).join('');
+      const ml=k.levels.math,sug=(k.mathStreak||0)>=5&&ml<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">${L(`حلّ 5 ألغاز من أول محاولة. ننقله إلى المستوى ${ml+1} في الرياضيات؟`,`Solved 5 math puzzles first try. Move to math level ${ml+1}?`)}</button>`:'';
       const del=UI.confirm===k.id
         ?`<span class="danger" style="font-weight:700">${L(`حذف ${esc(k.name)} وحيوانه؟`,`Remove ${esc(k.name)} and their pet?`)}</span><button class="btn small" data-act="delKid" data-id="${k.id}">${L('حذف','Remove')}</button><button class="btn small" data-act="cancelConfirm">${L('إبقاء','Keep')}</button>`
         :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
       return `<div class="prow"><div class="mini">${petOf(k)}</div>
         <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
-        <select aria-label="${L('مستوى','Learning level for')} ${esc(k.name)}" data-act="setLevel" data-id="${k.id}">${opts}</select>
-        <div class="row">${del}</div></div>`}).join('');
+        <div class="row">${del}</div>
+        <div class="lvrow">${sels}</div></div>`}).join('');
     body=`<div class="panel">${rows||`<div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b>${L('أضف طفلًا لتبدأ.','Add a kid to get started.')}</div>`}</div>
       <div><button class="btn primary" data-act="addKid">${ic('plus')} ${L('أضف متعلّمًا','Add a learner')}</button></div>
-      <p class="note">${L('تغيير المستوى يعطي مهمّات جديدة اليوم إن لم يبدأ الطفل بعد، وإلا فمن الغد.',"Changing a level gives new tasks today if the kid hasn't started yet, otherwise from tomorrow.")}</p>`;
+      <p class="note">${L('لكل مادة مستوى خاص بها. تغيير مستوى مادة يغيّر مهمّتها اليوم إن لم ينجزها الطفل بعد، وإلا فمن الغد.',"Each subject has its own level. Changing one changes today's task for that subject if the kid hasn't done it yet, otherwise from tomorrow.")}</p>`;
   }
   if(tab==='settings'){
     body=`<div class="formcard">
@@ -791,13 +819,15 @@ function screenParent(){
 function screenAdd(){
   const a=UI.add;
   if(a.step===1){
-    const lv=[1,2,3,4,5].map(l=>`<button class="lvlpick" aria-pressed="${a.level===l}" data-act="addLevel" data-k="${l}"><b>${L('المستوى','Level')} ${l}</b><span>${levelText(l)}</span></button>`).join('');
+    const lv=SUBJECTS.map(s=>`<div class="subjlv ${s}"><div class="sl-head"><b>${subjName(s)}</b><span>${L('المستوى','Level')} ${a.levels[s]} · ${levelAge(a.levels[s])}</span></div>
+      <div class="lvnums">${[1,2,3,4,5].map(l=>`<button class="lvnum" aria-pressed="${a.levels[s]===l}" aria-label="${subjName(s)}: ${L('المستوى','level')} ${l}" data-act="addLevel" data-s="${s}" data-k="${l}">${l}</button>`).join('')}</div>
+      <div class="sl-desc">${levelText(s,a.levels[s])}</div></div>`).join('');
     return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="toParent" aria-label="${L('إلغاء','Cancel')}">${ic('back')}</button><div class="who">${L('أضف متعلّمًا','Add a learner')}</div></div>
       <div class="formcard">
         <label class="label" for="kname">${L('اسم الطفل',"Kid's name")}</label>
         <input class="field" id="kname" data-bind="name" maxlength="20" placeholder="${L('فاطمة','Fatima')}" value="${esc(a.name)}">
-        <div class="label">${L('مستوى التعلّم','Learning level')}</div>
-        <div class="levels">${lv}</div>
+        <div class="label">${L('المستوى في كل مادة','Level in each subject')}</div>
+        <div class="subjlevels">${lv}</div>
         <div id="adderr" class="danger" style="font-weight:700"></div>
         <div><button class="btn primary" data-act="addNext">${L('التالي: اختر حيوانًا','Next: pick a pet')}</button></div>
       </div></div>`;
@@ -922,12 +952,12 @@ const A={
     sb.from('recordings').update({status:'approved'}).eq('id',r.id).then(failed);if(k){k.stars=(k.stars||0)+1;saveKid(k)}sfx('yay');render()},
   retry:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='retry';
     sb.from('recordings').update({status:'retry'}).eq('id',r.id).then(failed);if(k){k.retry=k.retry||{};k.retry[r.type]=r.text;saveKid(k)}render()},
-  levelUp:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);applyLevel(k,Math.min(5,k.level+1));render()},
+  levelUp:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);applyLevel(k,'math',Math.min(5,k.levels.math+1));render()},
   askDel:el=>{UI.confirm=el.dataset.id;render()},
   cancelConfirm:()=>{UI.confirm=null;render()},
   delKid:el=>{const id=el.dataset.id;S.kids=S.kids.filter(k=>k.id!==id);S.recordings=S.recordings.filter(r=>r.kidId!==id);UI.confirm=null;sb.from('kids').delete().eq('id',id).then(failed);render()},
-  addKid:()=>{UI.add={step:1,name:'',level:2,pet:null,petName:''};go('add')},
-  addLevel:el=>{UI.add.level=+el.dataset.k;render()},
+  addKid:()=>{UI.add={step:1,name:'',levels:{ar:2,en:2,math:2},pet:null,petName:''};go('add')},
+  addLevel:el=>{UI.add.levels[el.dataset.s]=+el.dataset.k;sfx('tap');render()},
   addPet:el=>{UI.add.pet=el.dataset.k;sfx('pop');render()},
   addSug:el=>{UI.add.petName=el.dataset.k;render()},
   addBack:()=>{UI.add.step--;render()},
@@ -940,7 +970,7 @@ const A={
   addDone:async el=>{
     const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent=L('اختر اسمًا لحيوانك.','Give your pet a name.');return}
     el.disabled=true;
-    const r=await sb.from('kids').insert({name:a.name.trim(),level:a.level,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
+    const r=await sb.from('kids').insert({name:a.name.trim(),level:a.levels.math,level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
     if(r.error){el.disabled=false;err.textContent=L('لم يُحفظ. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't save. Check the internet and try again.");return}
     S.kids.push(kidFromRow(r.data));sfx('fanfare');UI.add=null;UI.ptab='kids';go('parent');
   },
@@ -952,11 +982,19 @@ const A={
   noticeSignOut:()=>{sb.auth.signOut()},
   updateApp:async()=>{try{await Promise.all([fetch(location.pathname,{cache:'reload'}),fetch('config.js',{cache:'reload'})])}catch(e){}location.reload()},
 };
-function applyLevel(k,l){k.level=l;k.mathStreak=0;saveKid(k);const t=todayKey();if(k.days?.[t]&&doneCount(k)===0){delete k.days[t];sb.from('days').delete().eq('kid_id',k.id).eq('day',t).then(failed)}}
+// change one subject's level; today's task for that subject is swapped if the kid hasn't done it yet
+function applyLevel(k,s,l){
+  k.levels[s]=l;if(s==='math')k.mathStreak=0;saveKid(k);
+  const t=todayKey(),d=k.days?.[t];if(!d||d[s].done)return;
+  const n=daySeed(k,t);
+  if(s==='math')d.math={q:genMath(l,n),done:false,tries:0};
+  else d[s]={text:s==='ar'?pickAr(l,n):pickEn(l,n),done:false,again:false};
+  saveDay(k,t);
+}
 
 app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;const f=A[el.dataset.act];if(f)f(el)});
 app.addEventListener('input',e=>{const b=e.target.dataset.bind;if(b&&UI.add){UI.add[b]=e.target.value;const er=document.getElementById('adderr');if(er)er.textContent=''}});
-app.addEventListener('change',e=>{if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,+e.target.value);render()}});
+app.addEventListener('change',e=>{if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
 // remember when recording stopped, for the duration shown to parents
 const _stop=stopRec;stopRec=function(){REC.stopAt=Date.now();_stop()};
 // new day at midnight: refresh the home and profile screens
