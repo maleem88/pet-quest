@@ -554,7 +554,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.8'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.8.1'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{}};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -1074,7 +1074,7 @@ const A={
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},
   shopTab:el=>{UI.shop.tab=el.dataset.k;UI.shop.sel=null;sfx('tap');render()},
   shopSel:el=>{UI.shop.sel=el.dataset.k;sfx('pop');render()},
-  shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>petVoice(k.pet.type),700);showToast(L(`رائع! ${ITEM_NAME[id][0]} صار لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
+  shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>petVoice(k.pet.type),700);showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
   shopWear:el=>{const k=curKid();wearItem(k,el.dataset.k);saveShop(k);sfx('pop');petVoice(k.pet.type);render()},
   shopOff:el=>{const k=curKid(),w={...k.wearing};delete w[SLOT_OF[el.dataset.k]];k.wearing=w;saveShop(k);sfx('tap');render()},
   openAlbum:()=>{sfx('tap');go('album')},
