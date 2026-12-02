@@ -598,7 +598,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.3'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.4'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -607,8 +607,8 @@ const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r
   lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
 const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_en:k.levels.en,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
-const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]}});
-const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0,math_attempts:d.math.attempts||[]});
+const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
+const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0,math_attempts:d.math.attempts||[],timing:d.timing||{}});
 const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null});
 const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,from:r.from_name||''});
 
@@ -799,7 +799,7 @@ const starText=n=>[L('بلا نجوم','No stars'),L('نجمة واحدة','1 st
 async function loadHist(){
   const from=addDays(todayKey(),-62);
   const [d,r]=await Promise.all([
-    sb.from('days').select('kid_id,day,ar_done,en_done,math_done,math_tries').gte('day',from),
+    sb.from('days').select('kid_id,day,ar_done,en_done,math_done,math_tries,timing').gte('day',from),
     sb.from('recordings').select('kid_id,day,type,status,rating').gte('day',from)]);
   if(d.error||r.error){showToast(L('تعذّر تحميل التقدّم. تأكد من الإنترنت.',"Couldn't load progress. Check the internet."));return}
   const days={},recs={};
@@ -817,6 +817,7 @@ function dayScore(kidId,day,s){
   return rs.length||(dr&&dr[s+'_done'])?0:null;
 }
 const fullDay=(kidId,day)=>{const dr=S.hist.days[kidId+'|'+day];return !!(dr&&dr.ar_done&&dr.en_done&&dr.math_done)};
+function avgTime(kidId,days,s){const v=days.map(d=>{const e=S.hist.days[kidId+'|'+d]?.timing?.[s];return e&&e.b?e.s||0:null}).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
 function avgOf(kidId,days,s){const v=days.map(d=>dayScore(kidId,d,s)).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function chartSvg(kidId,days,subj){
   const W=600,H=210,l=26,r=12,t=10,b=26,iw=W-l-r,ih=H-t-b,n=days.length,X=i=>(l+(n<2?iw/2:i*iw/(n-1))).toFixed(1),Y=v=>(t+ih-(v-1)*ih/4).toFixed(1);
@@ -837,7 +838,7 @@ function progressHtml(){
   const per=`<div class="pillrow">${[[14,L('أسبوعان','2 weeks')],[30,L('شهر','Month')]].map(([v,l])=>`<button aria-pressed="${n===v}" data-act="dashDays" data-k="${v}">${l}</button>`).join('')}</div>`;
   const cards=SUBJECTS.map(s=>{const a=avgOf(kid.id,days,s),p=avgOf(kid.id,prevDays,s);
     const tr=a!=null&&p!=null?(Math.abs(a-p)<0.05?'=':`${a>p?'↑':'↓'} ${Math.abs(a-p).toFixed(1)}`):'';
-    return `<div class="dcard ${s}"><span>${subjName(s)}</span><b>${a!=null?a.toFixed(1):'–'}</b><small>${tr?tr+' · ':''}${L('المستوى','Level')} ${kid.levels[s]}</small></div>`}).join('');
+    return `<div class="dcard ${s}"><span>${subjName(s)}</span><b>${a!=null?a.toFixed(1):'–'}</b><small>${tr?tr+' · ':''}${L('المستوى','Level')} ${kid.levels[s]}</small>${(t=>t!=null?`<small>⏱ ${L('متوسط الوقت','Avg time')} <span dir="ltr">${fmtTime(t)}</span></small>`:'')(avgTime(kid.id,days,s))}</div>`}).join('');
   const subj=`<div class="pillrow">${[['all',L('الكل','All')],...SUBJECTS.map(s=>[s,subjName(s)])].map(([v,l])=>`<button aria-pressed="${D.subj===v}" data-act="dashSubj" data-k="${v}">${l}</button>`).join('')}</div>`;
   const cell=v=>v==null?'n':v===0?'p':'s'+v;
   const grid=`<div class="hgrid" style="grid-template-columns:76px repeat(${n},minmax(0,1fr))">${SUBJECTS.map(s=>`<span class="hl" style="color:var(--${s})">${L(...{ar:['عربي','Arabic'],en:['إنجليزي','English'],math:['رياضيات','Math']}[s])}</span>`+days.map(d=>{const v=dayScore(kid.id,d,s);return `<span class="hc ${cell(v)}" title="${shortDay(d)}: ${v==null?'—':v===0?L('بانتظار التقييم','waiting for a rating'):v+'/5'}"></span>`}).join('')).join('')}</div>`;
@@ -905,6 +906,18 @@ function stopPlayer(){if(PL.a){PL.a.pause()}PL.a=null;PL.id=null}
 function playUrl(url){try{player&&player.pause();player=new Audio(url);player.play()}catch(e){}}
 
 /* ---------- task completion ---------- */
+/* ---------- time on task: counted while the task screen is open and the app is in front ---------- */
+let TT=null;
+function timeStart(){const kid=curKid(),t=UI.screen;if(!kid||!['ar','en','math'].includes(t)||TT)return;const d=getDay(kid);if(d[t].done)return;TT={kid:kid.id,day:todayKey(),t,since:Date.now()}}
+function timeStop(finished){
+  if(!TT)return;const tt=TT;TT=null;
+  const k=S.kids.find(x=>x.id===tt.kid),d=k&&k.days[tt.day];if(!d)return;
+  const add=Math.min(1200,Math.max(0,Math.round((Date.now()-tt.since)/1000)));   // one stretch counts at most 20 minutes
+  const tm=d.timing={...(d.timing||{})},e=tm[tt.t]={...(tm[tt.t]||{})};
+  e.s=(e.s||0)+add;if(!e.a)e.a=new Date(tt.since).toISOString();if(finished)e.b=new Date().toISOString();
+  if(!finished)saveDay(k,tt.day);   // when finished, it is saved together with the result
+}
+const taskTime=(d,t)=>{const e=d&&d.timing&&d.timing[t];return e&&(e.s||e.b)?e.s||0:null};
 function finishTask(type){
   const kid=curKid(),d=getDay(kid),t=todayKey();
   if(d[type].done)return;
@@ -916,6 +929,7 @@ function finishTask(type){
     else if(kid.lastCompleteDay!==t)kid.streak=1;
     kid.lastCompleteDay=t;
   }
+  timeStop(true);
   saveDay(kid,t);saveKid(kid);
   if(all&&!albumOf(kid).includes(t)){(S.album[kid.id]=S.album[kid.id]||[]).push(t);UI.newSticker=t}
   // the snack is saved already; the kid now feeds it to the pet by hand on the home screen
@@ -1141,7 +1155,7 @@ function screenParent(){
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
           :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
     const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
@@ -1266,7 +1280,7 @@ function render(){
   // the greeting stays a few seconds, then the pet says how it feels
   if(s==='home'&&UI.greetUntil>Date.now()&&!UI.greetTimer)UI.greetTimer=setTimeout(()=>{UI.greetTimer=null;UI.greetUntil=0;const k=curKid();if(UI.screen==='home'&&k&&!(UI.feed&&UI.feed.kid===k.id))petSay(moodLine(k))},UI.greetUntil-Date.now());
 }
-function go(screen){if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render()}
+function go(screen){if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
 
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1532,7 +1546,7 @@ async function onSession(session){
   UI.screen='profiles';render();subscribeLive();
 }
 // iPad pauses the live connection in the background: reload when the app comes back
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkForUpdate();if(myId)scheduleReload()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkForUpdate();if(myId)scheduleReload();timeStart()}else timeStop(false)});
 async function checkForUpdate(){
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
     if(j&&j.version&&String(j.version)!==APP_VERSION)document.getElementById('update').hidden=false}catch(e){}
