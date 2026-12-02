@@ -310,9 +310,13 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .thumb,.swatch{position:relative;width:100%;height:96px;border-radius:14px;background:var(--sky);display:grid;place-items:center;overflow:hidden}
 .swatch::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:66px;border-radius:50%;background:var(--grass)}
 .thumb svg,.swatch svg{width:84px;height:84px;position:relative;z-index:2}
-.tag{font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
-.tag.price{color:#B07800} .tag.price svg{width:16px;height:16px;color:var(--sun)}
-.tag.on{color:var(--en)} .tag.own{color:var(--ar)}
+.item .tag{font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:4px;padding:0;background:none}
+.item .tag.price{color:#B07800} .item .tag.price svg{width:16px;height:16px;color:var(--sun)}
+.item .tag.on{color:var(--en)} .item .tag.own{color:var(--ar)}
+.tag.skip{background:var(--line);color:var(--ink2)}
+.player{width:100%;display:flex;align-items:center;gap:12px}
+.player .seek{flex:1;min-width:0;height:32px;accent-color:var(--en);margin:0}
+.player .ptime{font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
 .stk{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
 .stk b{font-size:46px;line-height:1.1}
@@ -347,6 +351,7 @@ const IC = {
   mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   stop:'<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
   play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+  pause:'<rect x="6" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2" fill="currentColor" stroke="none"/>',
   redo:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
   speaker:'<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
@@ -554,7 +559,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.8.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='1.9'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{}};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -707,6 +712,19 @@ async function startRec(){
 }
 function stopRec(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}
 let player=null;
+/* parent review player: one recording at a time, with play/pause and a seek bar */
+const PL={id:null,a:null,cache:{}};
+const fmtTime=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const plDur=r=>{const d=PL.a&&PL.a.duration;return isFinite(d)&&d>0?d:(r?r.secs:1)};
+function playerHtml(r){if(PL.id!==r.id||!PL.a)return'';const d=plDur(r);
+  return `<div class="player" dir="ltr" data-pl="${r.id}"><input type="range" class="seek" min="0" max="${d}" step="0.05" value="${PL.a.currentTime}" aria-label="${L('موضع التشغيل','Playback position')}"><span class="ptime">${fmtTime(PL.a.currentTime)} / ${fmtTime(d)}</span></div>`}
+function syncPlayer(){if(!PL.a)return;const rec=S.recordings.find(x=>x.id===PL.id),d=plDur(rec),on=!PL.a.paused;
+  const b=document.querySelector(`[data-act="playRec"][data-id="${PL.id}"]`);
+  if(b){b.innerHTML=ic(on?'pause':'play');b.setAttribute('aria-label',on?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording'))}
+  const w=document.querySelector(`.player[data-pl="${PL.id}"]`);if(!w)return;
+  const sk=w.querySelector('.seek');sk.max=d;if(!PL.dragging)sk.value=PL.a.currentTime;
+  w.querySelector('.ptime').textContent=`${fmtTime(PL.a.currentTime)} / ${fmtTime(d)}`}
+function stopPlayer(){if(PL.a){PL.a.pause()}PL.a=null;PL.id=null}
 function playUrl(url){try{player&&player.pause();player=new Audio(url);player.play()}catch(e){}}
 
 /* ---------- task completion ---------- */
@@ -930,15 +948,16 @@ function screenParent(){
     body=recs.length?recs.map(r=>{
       const k=S.kids.find(x=>x.id===r.kidId);
       const status=r.status==='pending'
-        ?`<button class="btn small go" data-act="approve" data-id="${r.id}">${ic('star')} ${L('قراءة رائعة','Great reading')}</button><button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button>`
-        :`<span class="tag ${r.status==='approved'?'ok':'retry'}">${r.status==='approved'?L('أُعطيت نجمة','Star given'):L('مرة أخرى غدًا','Again tomorrow')}</span>`;
+        ?`<button class="btn small go" data-act="approve" data-id="${r.id}">${ic('star')} ${L('قراءة رائعة','Great reading')}</button><button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`
+        :`<span class="tag ${r.status==='approved'?'ok':r.status==='skipped'?'skip':'retry'}">${r.status==='approved'?L('أُعطيت نجمة','Star given'):r.status==='skipped'?L('تم التخطي','Skipped'):L('مرة أخرى غدًا','Again tomorrow')}</span>`;
       return `<div class="prow">
         <div class="mini">${k?petOf(k):''}</div>
         <div class="info"><div class="t1">${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} <span class="tag ${r.type}">${r.type==='ar'?L('عربي','Arabic'):L('إنجليزي','English')}</span></div>
           <div class="t2">${prettyDay(r.date)} · ${r.secs}${L(' ث','s')}</div>
           <div class="txt ${r.type==='ar'?'arx':''}" ${r.type==='ar'?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${esc(r.text)}</div></div>
-        <button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${L('شغّل التسجيلة','Play recording')}">${ic('play')}</button>
+        <button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${PL.id===r.id&&PL.a&&!PL.a.paused?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording')}">${ic(PL.id===r.id&&PL.a&&!PL.a.paused?'pause':'play')}</button>
         <div class="row">${status}</div>
+        ${playerHtml(r)}
       </div>`}).join(''):`<div class="empty"><b>${L('لا توجد تسجيلات بعد','No recordings yet')}</b>${L('عندما يرسل طفل قراءته، تظهر هنا لتسمعها وتوافق عليها.','When a kid sends a reading, it shows up here for you to play and approve.')}</div>`;
     body=`<div class="panel">${body}</div>`;
   }
@@ -1056,7 +1075,7 @@ function render(){
   // the greeting stays a few seconds, then the pet says how it feels
   if(s==='home'&&UI.greetUntil>Date.now()&&!UI.greetTimer)UI.greetTimer=setTimeout(()=>{UI.greetTimer=null;UI.greetUntil=0;const k=curKid();if(UI.screen==='home'&&k&&!(UI.feed&&UI.feed.kid===k.id))petSay(moodLine(k))},UI.greetUntil-Date.now());
 }
-function go(screen){if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render()}
+function go(screen){if(screen!=='parent')stopPlayer();if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render()}
 
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1126,12 +1145,20 @@ const A={
   pinDel:()=>{UI.pin=UI.pin.slice(0,-1);render()},
   ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;render()},
   playRec:async el=>{
-    el.disabled=true;
-    const r=await sb.from('recordings').select('audio').eq('id',el.dataset.id).single();
-    el.disabled=false;
-    if(r.error||!r.data){showToast(L('تعذّر تحميل التسجيلة. تأكد من الإنترنت.',"Couldn't load that recording. Check the internet."));return}
-    playUrl(r.data.audio);
+    const id=el.dataset.id;
+    if(PL.id===id&&PL.a){if(PL.a.paused)PL.a.play().catch(()=>{});else PL.a.pause();return}
+    stopPlayer();
+    let url=PL.cache[id];
+    if(!url){el.disabled=true;const r=await sb.from('recordings').select('audio').eq('id',id).single();el.disabled=false;
+      if(r.error||!r.data){showToast(L('تعذّر تحميل التسجيلة. تأكد من الإنترنت.',"Couldn't load that recording. Check the internet."));return}
+      url=PL.cache[id]=r.data.audio}
+    const a=new Audio(url);PL.id=id;PL.a=a;
+    ['timeupdate','loadedmetadata','durationchange','play','pause'].forEach(ev=>a.addEventListener(ev,syncPlayer));
+    a.addEventListener('ended',()=>{a.currentTime=0;syncPlayer()});
+    render();a.play().catch(()=>{});
   },
+  skipRec:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id);r.status='skipped';
+    sb.from('recordings').update({status:'skipped'}).eq('id',r.id).then(failed);sfx('tap');render()},
   approve:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='approved';
     sb.from('recordings').update({status:'approved'}).eq('id',r.id).then(failed);if(k){k.stars=(k.stars||0)+1;saveKid(k)}sfx('yay');render()},
   retry:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='retry';
@@ -1242,8 +1269,8 @@ app.addEventListener('pointerup',endPointer);
 app.addEventListener('pointercancel',endPointer);
 
 app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;const f=A[el.dataset.act];if(f)f(el)});
-app.addEventListener('input',e=>{const b=e.target.dataset.bind;if(b&&UI.add){UI.add[b]=e.target.value;const er=document.getElementById('adderr');if(er)er.textContent=''}});
-app.addEventListener('change',e=>{if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
+app.addEventListener('input',e=>{if(e.target.classList.contains('seek')&&PL.a){PL.dragging=true;PL.a.currentTime=+e.target.value;syncPlayer();return}const b=e.target.dataset.bind;if(b&&UI.add){UI.add[b]=e.target.value;const er=document.getElementById('adderr');if(er)er.textContent=''}});
+app.addEventListener('change',e=>{if(e.target.classList.contains('seek')){PL.dragging=false;return}if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
 // remember when recording stopped, for the duration shown to parents
 const _stop=stopRec;stopRec=function(){REC.stopAt=Date.now();_stop()};
 // new day at midnight: refresh the home and profile screens
