@@ -354,6 +354,8 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .hintrow .ht div{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .micbtn{width:54px;height:54px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:24px;flex:none;border:0;box-shadow:0 4px 0 var(--coral-lip)}
 .micbtn.on{animation:recpulse 1.4s ease-in-out infinite}
+.editbox{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:16px;padding:12px}
+.editbox .field{font-size:18px}
 .hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
 .hintbox .hb-ic{font-size:30px;line-height:1}
 .hintbox .hb-go{margin-inline-start:auto;display:inline-flex;gap:6px;align-items:center;background:var(--sun);border-radius:14px;padding:6px 14px;font-size:17px}
@@ -588,7 +590,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.0'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.1'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -631,6 +633,7 @@ function scheduleReload(){
   clearTimeout(reloadTimer);
   reloadTimer=setTimeout(async()=>{
     try{await loadAll()}catch(e){return}
+    if(UI.edit&&UI.screen==='parent')return;   // don't wipe what a parent is typing
     if(['profiles','home','parent'].includes(UI.screen)||(['ar','en','math'].includes(UI.screen)&&REC.state!=='recording'))render();
   },400);
 }
@@ -645,14 +648,16 @@ let toastTimer=null;
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toastbar';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},3500)}
 
-const UI={dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
+const UI={tday:'today',edit:null,dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
 const daySeed=(kid,key)=>dayNum(key)+hash(kid.id)%997;
 const pickAr=(l,n)=>AR[l][n%AR[l].length];
 const pickEn=(l,n)=>EN[l][(n*3+1)%EN[l].length];
-function getDay(kid){
-  const k=todayKey(); kid.days=kid.days||{}; kid.retry=kid.retry||{};
+function getDay(kid){return dayFor(kid,todayKey())}
+// tasks for any day: kids only ever see today; parents can open tomorrow early to add hints or edit
+function dayFor(kid,k){
+  kid.days=kid.days||{}; kid.retry=kid.retry||{};
   if(!kid.days[k]){
     const n=daySeed(kid,k),lv=kid.levels;
     const arText=kid.retry.ar||pickAr(lv.ar,n);
@@ -665,7 +670,13 @@ function getDay(kid){
     const hadRetry=kid.retry.ar||kid.retry.en;
     kid.retry={};
     // first device to open the day wins, so two tablets never get different tasks
-    sb.from('days').upsert(dayToRow(kid.id,k,kid.days[k]),{onConflict:'kid_id,day',ignoreDuplicates:true}).then(failed);
+    sb.from('days').upsert(dayToRow(kid.id,k,kid.days[k]),{onConflict:'kid_id,day',ignoreDuplicates:true}).then(r=>{
+      if(failed(r))return;
+      // a parent may have prepared (and edited) this day already: use the saved version
+      sb.from('days').select('*').eq('kid_id',kid.id).eq('day',k).maybeSingle().then(x=>{
+        const cur=kid.days[k];if(!x||!x.data||!cur||cur.ar.done||cur.en.done||cur.math.done)return;
+        const nd=dayFromRow(x.data);if(JSON.stringify(nd)===JSON.stringify(cur))return;
+        kid.days[k]=nd;if(['home','profiles','parent'].includes(UI.screen))render()})});
     if(hadRetry)saveKid(kid);
   }
   return kid.days[k];
@@ -744,6 +755,7 @@ async function startRec(){
 }
 function stopRec(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}
 let player=null;
+const toLatinDigits=v=>String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
 /* ---------- ratings ---------- */
 const starsFor=n=>n<=2?0:n<=4?1:2;
 const givenStars=r=>r.rating?starsFor(r.rating):r.status==='approved'?1:0;   // old approvals gave 1 star
@@ -809,14 +821,14 @@ function progressHtml(){
 
 /* ---------- voice hints from a parent ---------- */
 const HCACHE={};
-const hintOf=(kidId,t)=>S.hints.find(h=>h.kidId===kidId&&h.type===t&&h.day===todayKey());
+const hintOf=(kidId,t,day)=>S.hints.find(h=>h.kidId===kidId&&h.type===t&&h.day===(day||todayKey()));
 const HR={key:null,state:'idle',mr:null,stream:null,chunks:[],t0:0,tick:null,kid:null,t:null};
-async function hintStart(kidId,t){
+async function hintStart(kidId,t,day){
   if(HR.state!=='idle')return;stopPlayer();
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showToast(L('هذا المتصفح لا يسجّل الصوت. جرّب Safari أو Chrome.',"This browser can't record sound. Try Safari or Chrome."));return}
   try{HR.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
   catch(e){showToast(L('الميكروفون مغلق. اسمح بالميكروفون لهذه الصفحة ثم حاول مرة أخرى.','The microphone is off. Allow the microphone for this page, then try again.'));return}
-  Object.assign(HR,{key:kidId+'|'+t,kid:kidId,t,chunks:[]});
+  Object.assign(HR,{key:kidId+'|'+t+'|'+day,kid:kidId,t,day,chunks:[]});
   try{HR.mr=new MediaRecorder(HR.stream,{audioBitsPerSecond:32000})}catch(e){HR.mr=new MediaRecorder(HR.stream)}
   HR.mr.ondataavailable=e=>{if(e.data.size)HR.chunks.push(e.data)};
   HR.mr.onstop=hintSave;HR.mr.start();HR.t0=Date.now();HR.state='rec';sfx('pop');render();
@@ -825,11 +837,11 @@ async function hintStart(kidId,t){
 function hintStop(){try{HR.mr&&HR.mr.state!=='inactive'&&HR.mr.stop()}catch(e){}}
 async function hintSave(){
   clearInterval(HR.tick);HR.stream&&HR.stream.getTracks().forEach(x=>x.stop());
-  const ms=Date.now()-HR.t0,kid=HR.kid,t=HR.t,blob=new Blob(HR.chunks,{type:HR.mr.mimeType||'audio/webm'});
+  const ms=Date.now()-HR.t0,kid=HR.kid,t=HR.t,hday=HR.day||todayKey(),blob=new Blob(HR.chunks,{type:HR.mr.mimeType||'audio/webm'});
   if(ms<700){Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});render();return}
   HR.state='saving';render();
   let audio='';try{audio=await blobToDataUrl(blob)}catch(e){}
-  const r=audio?await sb.from('hints').upsert({kid_id:kid,day:todayKey(),type:t,audio,secs:Math.max(1,Math.round(ms/1000)),from_name:myName},{onConflict:'kid_id,day,type'}).select('id,kid_id,day,type,secs,from_name').single():{error:'no audio'};
+  const r=audio?await sb.from('hints').upsert({kid_id:kid,day:hday,type:t,audio,secs:Math.max(1,Math.round(ms/1000)),from_name:myName},{onConflict:'kid_id,day,type'}).select('id,kid_id,day,type,secs,from_name').single():{error:'no audio'};
   Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});
   if(r.error){console.warn(r.error);showToast(L('لم يُحفظ التلميح. تأكد من الإنترنت.',"Couldn't save the hint. Check the internet."));render();return}
   S.hints=S.hints.filter(h=>!(h.kidId===kid&&h.type===t&&h.day===r.data.day));S.hints.push(hintFromRow(r.data));HCACHE[r.data.id]=audio;sfx('yay');render();
@@ -967,10 +979,11 @@ function mathVisual(q){
   return `<div class="objs">${v.groups.map(g=>`<div class="grp">${span(g)}</div>`).join(v.op?`<span class="op">${v.op}</span>`:'')}</div>`;
 }
 function screenMath(){
-  const kid=curKid(),d=getDay(kid),q=d.math.q,word=q.kind==='word'||q.kind==='count',wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
+  const kid=curKid(),d=getDay(kid),q=d.math.q,custom=q.kind==='custom',eq=custom&&/^[\d\s+\-−×÷*\/x=?.]+$/.test(q.prompt)&&q.prompt.includes('?'),
+    word=q.kind==='word'||q.kind==='count'||(custom&&!eq),wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
   const box=`<span class="answerbox ${word?'big':''}" aria-live="polite">${esc(UI.input)}</span>`;
   const problem = word
-    ? `<div class="problem word" ${wp===q.prompt?'dir="ltr" lang="en"':''}>${esc(wp)}</div>${mathVisual(q)}${box}`
+    ? `<div class="problem word" ${custom?'dir="auto"':wp===q.prompt?'dir="ltr" lang="en"':''}>${esc(wp)}</div>${mathVisual(q)}${box}`
     : `${mathVisual(q)}<div class="problem" dir="ltr">${esc(q.prompt).replace('?',box)}</div>`;
   const msg=UI.mathMsg?`<div class="mathmsg ${UI.mathMsg.k}">${esc(UI.mathMsg.t)}</div>`:'';
   const keys=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('');
@@ -1098,17 +1111,29 @@ function screenParent(){
     body=`<div class="panel">${body}</div>`;
   }
   if(tab==='today'){
-    const prev=(k,t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
-    body=S.kids.length?S.kids.map(k=>{const d=getDay(k);
-      const rows=SUBJECTS.map(t=>{const h=hintOf(k.id,t),key=k.id+'|'+t,recOn=HR.key===key&&HR.state==='rec',saving=HR.key===key&&HR.state==='saving';
-        const ctl=recOn?`<span class="ptime" id="hrtime">0:00</span><button class="micbtn on" data-act="hintStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button>`
+    const tmr=UI.tday==='tomorrow',day=tmr?addDays(todayKey(),1):todayKey();
+    const prev=(t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
+    const switcher=`<div class="pillrow">${[['today',L('اليوم','Today'),todayKey()],['tomorrow',L('غدًا','Tomorrow'),addDays(todayKey(),1)]].map(([v,l,k])=>`<button aria-pressed="${(UI.tday||'today')===v}" data-act="tday" data-k="${v}">${l} · ${shortDay(k)}</button>`).join('')}</div>`;
+    body=S.kids.length?S.kids.map(k=>{const d=dayFor(k,day);
+      const rows=SUBJECTS.map(t=>{const h=hintOf(k.id,t,day),key=k.id+'|'+t+'|'+day,recOn=HR.key===key&&HR.state==='rec',saving=HR.key===key&&HR.state==='saving',done=d[t].done;
+        const ed=UI.edit&&UI.edit.kid===k.id&&UI.edit.t===t&&UI.edit.day===day;
+        const hctl=recOn?`<span class="ptime" id="hrtime">0:00</span><button class="micbtn on" data-act="hintStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button>`
           :saving?`<span class="ratenote">${L('جارٍ الحفظ…','Saving…')}</span>`
-          :h?`<button class="btn small" data-act="hintPlay" data-id="${h.id}">${ic('play')} ${L('استمع','Listen')} ${fmtTime(h.secs)}</button><button class="btn small" data-act="hintDel" data-id="${h.id}">${L('حذف','Delete')}</button><button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" aria-label="${L('سجّل من جديد','Record again')}">${ic('mic')}</button>`
-          :`<button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" aria-label="${L('سجّل تلميحًا','Record a hint')}">${ic('mic')}</button>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${d[t].done?` · ${L('تمّ ✓','Done ✓')}`:''}${h?` · ${L('من','from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?'dir="auto"':''}>${esc(prev(k,t,d))}</div></div>${ctl}</div>`}).join('');
+          :h?`<button class="btn small" data-act="hintPlay" data-id="${h.id}">${ic('play')} ${L('استمع','Listen')} ${fmtTime(h.secs)}</button><button class="btn small" data-act="hintDel" data-id="${h.id}">${L('حذف التلميح','Delete hint')}</button><button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" data-day="${day}" aria-label="${L('سجّل تلميحًا من جديد','Record the hint again')}">${ic('mic')}</button>`
+          :`<button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" data-day="${day}" aria-label="${L('سجّل تلميحًا','Record a hint')}">${ic('mic')}</button>`;
+        const tctl=done?'':`<button class="btn small" data-act="editTask" data-kid="${k.id}" data-t="${t}" data-day="${day}">${L('تعديل','Edit')}</button><button class="btn small" data-act="swapTask" data-kid="${k.id}" data-t="${t}" data-day="${day}" title="${L('اقتراح آخر من نفس المستوى','Another one at the same level')}">${ic('redo')} ${L('غيّره','Swap')}</button>`;
+        const form=!ed?'':t==='math'
+          ?`<div class="editbox"><label class="ratenote" for="eq">${L('السؤال','Question')}</label><input class="field" id="eq" dir="auto" maxlength="160" value="${esc(UI.edit.q)}" placeholder="${L('مثال: 12 + 7 = ? أو مسألة كلامية','e.g. 12 + 7 = ? or a word problem')}">
+             <label class="ratenote" for="ea">${L('الإجابة (رقم)','Answer (a number)')}</label><input class="field" id="ea" inputmode="numeric" dir="ltr" maxlength="4" value="${esc(UI.edit.a)}" style="max-width:160px">
+             <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
+          :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
+             <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?'dir="auto"':''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
-    body=`<p class="note" style="margin:0">${L('سجّل تلميحًا صوتيًا قصيرًا لمهمّة اليوم إن أردت. يراه الطفل في شاشة المهمّة ويختار إن كان سيستمع. التلميحات لليوم فقط.',"Record a short voice hint for today's task if you like. The kid sees it on the task screen and chooses whether to listen. Hints are for today only.")}</p>${body}`;
+    const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
+      :L('مهمّات اليوم. يمكنك تعديل أو تغيير ما لم يُنجز بعد، أو إضافة تلميح صوتي اختياري يراه الطفل في شاشة المهمّة.',"Today's tasks. Edit or swap any task not done yet, or add an optional voice hint the kid sees on the task screen.");
+    body=`${switcher}<p class="note" style="margin:0">${note}</p>${body}`;
   }
   if(tab==='progress')body=progressHtml();
   if(tab==='kids'){
@@ -1297,8 +1322,24 @@ const A={
   dashKid:el=>{UI.dash.kid=el.dataset.k;render()},
   dashDays:el=>{UI.dash.days=+el.dataset.k;render()},
   dashSubj:el=>{UI.dash.subj=el.dataset.k;render()},
-  hintRec:el=>hintStart(el.dataset.kid,el.dataset.t),
+  hintRec:el=>hintStart(el.dataset.kid,el.dataset.t,el.dataset.day),
   hintStop:()=>hintStop(),
+  tday:el=>{UI.tday=el.dataset.k;UI.edit=null;render()},
+  editTask:el=>{const k=S.kids.find(x=>x.id===el.dataset.kid),t=el.dataset.t,day=el.dataset.day,d=dayFor(k,day);
+    UI.edit={kid:k.id,t,day,q:t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text,a:t==='math'?String(d.math.q.answer):''};render();
+    const f=document.getElementById(t==='math'?'eq':'es');f&&f.focus()},
+  editCancel:()=>{UI.edit=null;render()},
+  editSave:()=>{const e=UI.edit,k=S.kids.find(x=>x.id===e.kid),d=dayFor(k,e.day),err=document.getElementById('editerr');
+    if(e.t==='math'){const q=document.getElementById('eq').value.trim(),a=toLatinDigits(document.getElementById('ea').value.trim());
+      if(!q){err.textContent=L('اكتب السؤال.','Write the question.');return}
+      if(!/^\d{1,4}$/.test(a)){err.textContent=L('الإجابة يجب أن تكون رقمًا من 0 إلى 9999.','The answer must be a number from 0 to 9999.');return}
+      const qq=toLatinDigits(q);d.math={q:{kind:'custom',prompt:qq,prompt_ar:qq,answer:+a},done:false,tries:0}}
+    else{const v=document.getElementById('es').value.trim().replace(/\s+/g,' ');if(!v){err.textContent=L('اكتب الجملة.','Write the sentence.');return}d[e.t]={text:v,done:false,again:false}}
+    saveDay(k,e.day);UI.edit=null;sfx('yay');render()},
+  swapTask:el=>{const k=S.kids.find(x=>x.id===el.dataset.kid),t=el.dataset.t,day=el.dataset.day,d=dayFor(k,day),lv=k.levels[t];
+    if(t==='math')d.math={q:genMath(lv,Math.floor(Math.random()*1e6)),done:false,tries:0};
+    else{const bank=(t==='ar'?AR:EN)[lv],i=bank.indexOf(d[t].text);d[t]={text:bank[(i+1+Math.floor(Math.random()*(bank.length-1)))%bank.length],done:false,again:false}}
+    saveDay(k,day);UI.edit=null;sfx('pop');render()},
   hintPlay:el=>playHint(el.dataset.id),
   hintListen:el=>{sfx('tap');playHint(el.dataset.id)},
   hintDel:el=>{const id=el.dataset.id;S.hints=S.hints.filter(h=>h.id!==id);delete HCACHE[id];sb.from('hints').delete().eq('id',id).then(failed);render()},
@@ -1325,7 +1366,10 @@ const A={
   approve:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='approved';
     sb.from('recordings').update({status:'approved'}).eq('id',r.id).then(failed);if(k){k.stars=(k.stars||0)+1;saveKid(k)}sfx('yay');render()},
   retry:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='retry';
-    sb.from('recordings').update({status:'retry'}).eq('id',r.id).then(failed);if(k){k.retry=k.retry||{};k.retry[r.type]=r.text;saveKid(k)}render()},
+    sb.from('recordings').update({status:'retry'}).eq('id',r.id).then(failed);
+    if(k){const tk=addDays(todayKey(),1),td=k.days?.[tk];
+      if(td&&!td[r.type].done){td[r.type]={text:r.text,done:false,again:true};saveDay(k,tk)}
+      else{k.retry=k.retry||{};k.retry[r.type]=r.text;saveKid(k)}}render()},
   levelUp:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);applyLevel(k,'math',Math.min(5,k.levels.math+1));render()},
   askDel:el=>{UI.confirm=el.dataset.id;render()},
   cancelConfirm:()=>{UI.confirm=null;render()},
@@ -1359,11 +1403,13 @@ const A={
 // change one subject's level; today's task for that subject is swapped if the kid hasn't done it yet
 function applyLevel(k,s,l){
   k.levels[s]=l;if(s==='math')k.mathStreak=0;saveKid(k);
-  const t=todayKey(),d=k.days?.[t];if(!d||d[s].done)return;
-  const n=daySeed(k,t);
-  if(s==='math')d.math={q:genMath(l,n),done:false,tries:0};
-  else d[s]={text:s==='ar'?pickAr(l,n):pickEn(l,n),done:false,again:false};
-  saveDay(k,t);
+  for(const t of [todayKey(),addDays(todayKey(),1)]){
+    const d=k.days?.[t];if(!d||d[s].done)continue;
+    const n=daySeed(k,t);
+    if(s==='math')d.math={q:genMath(l,n),done:false,tries:0};
+    else d[s]={text:s==='ar'?pickAr(l,n):pickEn(l,n),done:false,again:false};
+    saveDay(k,t);
+  }
 }
 
 /* ---------- playing with the pet: tap, stroke, tickle, feed by hand ---------- */
