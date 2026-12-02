@@ -328,6 +328,35 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .grow-row{display:flex;align-items:flex-end;gap:10px;justify-content:center}
 .grow-old{width:130px;height:130px;opacity:.75} .grow-old svg{width:100%;height:100%}
 .grow-arrow{font-size:44px;font-weight:800;color:var(--ink2);align-self:center}
+/* rating, progress dashboard, voice hints */
+.rate{display:inline-flex;gap:0}
+.rate button{font-size:32px;line-height:1;color:var(--line);padding:2px 3px;background:none;border:0;box-shadow:none}
+.rate button.on{color:var(--sun)}
+.ratenote{font-weight:700;color:var(--ink2);font-size:15px}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap}
+.pillrow button{padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;color:var(--ink)}
+.pillrow button[aria-pressed="true"]{background:var(--en);border-color:var(--en);color:#fff}
+.dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dcard{border-radius:18px;padding:10px 12px;background:var(--cs);color:var(--c);display:flex;flex-direction:column;gap:2px}
+.dcard.ar{--c:var(--ar);--cs:var(--ar-soft)} .dcard.en{--c:var(--en);--cs:var(--en-soft)} .dcard.math{--c:var(--math);--cs:var(--math-soft)}
+.dcard span{font-weight:800;font-size:15px} .dcard b{font-size:32px;line-height:1.1} .dcard small{font-weight:700;font-size:13px}
+.chartbox svg{width:100%;height:auto;display:block;direction:ltr}
+.hgrid{display:grid;gap:3px;align-items:center;direction:ltr}
+.hgrid .hl{font-weight:800;font-size:13px;text-align:end;padding-inline-end:6px}
+.hc{height:20px;border-radius:5px}
+.hc.s1{background:#FF8A80} .hc.s2{background:#FFB870} .hc.s3{background:#FFE07A} .hc.s4{background:#9ED58A} .hc.s5{background:#3FAE5C}
+.hc.p{background:var(--line)} .hc.n{border:1.5px dashed var(--line)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2);font-weight:700;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:4px}
+.hintrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.hintrow:last-child{border-bottom:0}
+.hintrow .ht{flex:1;min-width:180px} .hintrow .ht small{display:block;color:var(--ink2);font-weight:700;font-size:13px}
+.hintrow .ht div{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.micbtn{width:54px;height:54px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:24px;flex:none;border:0;box-shadow:0 4px 0 var(--coral-lip)}
+.micbtn.on{animation:recpulse 1.4s ease-in-out infinite}
+.hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
+.hintbox .hb-ic{font-size:30px;line-height:1}
+.hintbox .hb-go{margin-inline-start:auto;display:inline-flex;gap:6px;align-items:center;background:var(--sun);border-radius:14px;padding:6px 14px;font-size:17px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -559,9 +588,9 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='1.9'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.0'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
-let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{}};
+let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r.level_en??r.level??2,math:r.level_math??r.level??2},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
@@ -570,7 +599,8 @@ const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_e
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
 const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries}});
 const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0});
-const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status});
+const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null});
+const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,from:r.from_name||''});
 
 function failed(r){if(r&&r.error){console.warn(r.error);showToast(L('لم يُحفظ. تأكد من الإنترنت.',"Couldn't save. Check the internet connection."));return true}return false}
 function saveKid(k){return sb.from('kids').update(kidToRow(k)).eq('id',k.id).then(failed)}
@@ -580,14 +610,16 @@ function saveDay(k,key){return sb.from('days').upsert(dayToRow(k.id,key,k.days[k
 
 async function loadAll(){
   const from=addDays(todayKey(),-3);
-  const [kids,days,recs,set,full]=await Promise.all([
+  const [kids,days,recs,set,full,hints]=await Promise.all([
     sb.from('kids').select('*').order('created_at'),
     sb.from('days').select('*').gte('day',from),
-    sb.from('recordings').select('id,kid_id,day,type,text,secs,status,created_at').order('created_at',{ascending:false}).limit(200),
+    sb.from('recordings').select('id,kid_id,day,type,text,secs,status,rating,created_at').order('created_at',{ascending:false}).limit(200),
     sb.from('settings').select('pin').eq('id',1).maybeSingle(),
     sb.from('days').select('kid_id,day').eq('ar_done',true).eq('en_done',true).eq('math_done',true).order('day'),
+    sb.from('hints').select('id,kid_id,day,type,secs,from_name').gte('day',addDays(todayKey(),-1)),
   ]);
-  for(const r of [kids,days,recs,set,full]) if(r.error) throw r.error;
+  for(const r of [kids,days,recs,set,full,hints]) if(r.error) throw r.error;
+  S.hints=hints.data.map(hintFromRow);
   S.album={};for(const d of full.data)(S.album[d.kid_id]=S.album[d.kid_id]||[]).push(d.day);
   S.kids=kids.data.map(kidFromRow);
   for(const d of days.data){const k=S.kids.find(x=>x.id===d.kid_id);if(k)k.days[d.day]=dayFromRow(d)}
@@ -599,13 +631,13 @@ function scheduleReload(){
   clearTimeout(reloadTimer);
   reloadTimer=setTimeout(async()=>{
     try{await loadAll()}catch(e){return}
-    if(['profiles','home','parent'].includes(UI.screen))render();
+    if(['profiles','home','parent'].includes(UI.screen)||(['ar','en','math'].includes(UI.screen)&&REC.state!=='recording'))render();
   },400);
 }
 function subscribeLive(){
   if(channel)return;
   channel=sb.channel('pq-live');
-  ['kids','days','recordings'].forEach(t=>channel.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleReload));
+  ['kids','days','recordings','hints'].forEach(t=>channel.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleReload));
   channel.subscribe();
 }
 
@@ -613,7 +645,7 @@ let toastTimer=null;
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toastbar';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},3500)}
 
-const UI={screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
+const UI={dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
 const daySeed=(kid,key)=>dayNum(key)+hash(kid.id)%997;
@@ -712,6 +744,105 @@ async function startRec(){
 }
 function stopRec(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}
 let player=null;
+/* ---------- ratings ---------- */
+const starsFor=n=>n<=2?0:n<=4?1:2;
+const givenStars=r=>r.rating?starsFor(r.rating):r.status==='approved'?1:0;   // old approvals gave 1 star
+const starText=n=>[L('بلا نجوم','No stars'),L('نجمة واحدة','1 star'),L('نجمتان','2 stars')][starsFor(n)];
+
+/* ---------- progress dashboard ---------- */
+async function loadHist(){
+  const from=addDays(todayKey(),-62);
+  const [d,r]=await Promise.all([
+    sb.from('days').select('kid_id,day,ar_done,en_done,math_done,math_tries').gte('day',from),
+    sb.from('recordings').select('kid_id,day,type,status,rating').gte('day',from)]);
+  if(d.error||r.error){showToast(L('تعذّر تحميل التقدّم. تأكد من الإنترنت.',"Couldn't load progress. Check the internet."));return}
+  const days={},recs={};
+  for(const x of d.data)days[x.kid_id+'|'+x.day]=x;
+  for(const x of r.data)(recs[x.kid_id+'|'+x.day+'|'+x.type]=recs[x.kid_id+'|'+x.day+'|'+x.type]||[]).push(x);
+  S.hist={days,recs};if(UI.screen==='parent'&&UI.ptab==='progress')render();
+}
+// score 1-5 for one subject on one day; 0 = done but not rated yet; null = not done
+function dayScore(kidId,day,s){
+  const dr=S.hist.days[kidId+'|'+day];
+  if(s==='math'){if(!dr)return null;if(dr.math_done){const t=dr.math_tries||0;return t===0?5:t===1?4:t===2?3:2}return day<todayKey()&&dr.math_tries>0?1:null}
+  const rs=S.hist.recs[kidId+'|'+day+'|'+s]||[];let best=0;
+  for(const x of rs){const v=x.rating||(x.status==='approved'?4:0);if(v>best)best=v}
+  if(best)return best;
+  return rs.length||(dr&&dr[s+'_done'])?0:null;
+}
+const fullDay=(kidId,day)=>{const dr=S.hist.days[kidId+'|'+day];return !!(dr&&dr.ar_done&&dr.en_done&&dr.math_done)};
+function avgOf(kidId,days,s){const v=days.map(d=>dayScore(kidId,d,s)).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function chartSvg(kidId,days,subj){
+  const W=600,H=210,l=26,r=12,t=10,b=26,iw=W-l-r,ih=H-t-b,n=days.length,X=i=>(l+(n<2?iw/2:i*iw/(n-1))).toFixed(1),Y=v=>(t+ih-(v-1)*ih/4).toFixed(1);
+  let g='',dots='';
+  for(let v=1;v<=5;v++)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="6" y="${+Y(v)+4}" font-size="13" font-weight="700" fill="var(--ink2)">${v}</text>`;
+  [...new Set([0,Math.floor((n-1)/2),n-1])].forEach(i=>g+=`<text x="${i===0?l:i===n-1?W-r:X(i)}" y="${H-6}" font-size="13" font-weight="700" fill="var(--ink2)" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${shortDay(days[i])}</text>`);
+  for(const s of SUBJECTS){if(subj!=='all'&&subj!==s)continue;let d='',on=false;
+    days.forEach((day,i)=>{const v=dayScore(kidId,day,s);if(!v){on=false;return}d+=`${on?'L':'M'}${X(i)} ${Y(v)} `;on=true;dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="var(--${s})"/>`});
+    if(subj==='all')dots=dots; g+=`<path d="${d}" fill="none" stroke="var(--${s})" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${L('الدرجات يومًا بيوم','Scores day by day')}">${g}${dots}</svg>`;
+}
+function progressHtml(){
+  if(!S.kids.length)return `<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
+  if(!S.hist)return `<div class="panel"><div class="empty">${L('جارٍ تحميل التقدّم…','Loading progress…')}</div></div>`;
+  const D=UI.dash,kid=S.kids.find(k=>k.id===D.kid)||S.kids[0],n=D.days;
+  const days=Array.from({length:n},(_,i)=>addDays(todayKey(),i-n+1)),prevDays=Array.from({length:n},(_,i)=>addDays(todayKey(),i-2*n+1));
+  const kids=`<div class="pillrow">${S.kids.map(k=>`<button aria-pressed="${k.id===kid.id}" data-act="dashKid" data-k="${k.id}">${esc(k.name)}</button>`).join('')}</div>`;
+  const per=`<div class="pillrow">${[[14,L('أسبوعان','2 weeks')],[30,L('شهر','Month')]].map(([v,l])=>`<button aria-pressed="${n===v}" data-act="dashDays" data-k="${v}">${l}</button>`).join('')}</div>`;
+  const cards=SUBJECTS.map(s=>{const a=avgOf(kid.id,days,s),p=avgOf(kid.id,prevDays,s);
+    const tr=a!=null&&p!=null?(Math.abs(a-p)<0.05?'=':`${a>p?'↑':'↓'} ${Math.abs(a-p).toFixed(1)}`):'';
+    return `<div class="dcard ${s}"><span>${subjName(s)}</span><b>${a!=null?a.toFixed(1):'–'}</b><small>${tr?tr+' · ':''}${L('المستوى','Level')} ${kid.levels[s]}</small></div>`}).join('');
+  const subj=`<div class="pillrow">${[['all',L('الكل','All')],...SUBJECTS.map(s=>[s,subjName(s)])].map(([v,l])=>`<button aria-pressed="${D.subj===v}" data-act="dashSubj" data-k="${v}">${l}</button>`).join('')}</div>`;
+  const cell=v=>v==null?'n':v===0?'p':'s'+v;
+  const grid=`<div class="hgrid" style="grid-template-columns:76px repeat(${n},minmax(0,1fr))">${SUBJECTS.map(s=>`<span class="hl" style="color:var(--${s})">${L(...{ar:['عربي','Arabic'],en:['إنجليزي','English'],math:['رياضيات','Math']}[s])}</span>`+days.map(d=>{const v=dayScore(kid.id,d,s);return `<span class="hc ${cell(v)}" title="${shortDay(d)}: ${v==null?'—':v===0?L('بانتظار التقييم','waiting for a rating'):v+'/5'}"></span>`}).join('')).join('')}</div>`;
+  const legend=`<div class="legend">${[1,2,3,4,5].map(v=>`<span><i class="hc s${v}"></i>${v}</span>`).join('')}<span><i class="hc p"></i>${L('بانتظار التقييم','Not rated yet')}</span><span><i class="hc n"></i>${L('لم يُنجز','Not done')}</span></div>`;
+  let full=0,run=0,best=0,first=0;
+  for(const d of days){if(fullDay(kid.id,d)){full++;run++;best=Math.max(best,run)}else run=0;const dr=S.hist.days[kid.id+'|'+d];if(dr&&dr.math_done&&!dr.math_tries)first++}
+  const facts=isAr()?`أيام كاملة: ${full} من ${n} · أطول سلسلة: ${best} · الرياضيات من أول محاولة: ${first}`:`Full days: ${full} of ${n} · Longest streak: ${best} · Math first try: ${first}`;
+  return `<div class="row" style="justify-content:space-between">${kids}${per}</div>
+    <div class="dcards">${cards}</div>
+    <div class="formcard" style="gap:10px">${subj}<div class="chartbox">${chartSvg(kid.id,days,D.subj)}</div></div>
+    <div class="formcard" style="gap:10px"><div class="label">${L('كل يوم · كل مادة','Every day · every subject')}</div>${grid}${legend}</div>
+    <p class="note" style="margin:0">${facts}</p>
+    <p class="note" style="margin:0">${L('القراءة: تقييمك من 1 إلى 5 (التسجيلات الموافق عليها قبل التقييم تُحسب 4). الرياضيات: 5 من أول محاولة، 4 من الثانية، 3 من الثالثة، ثم 2.','Reading: your 1–5 rating (recordings approved before ratings count as 4). Math: 5 on the first try, 4 on the second, 3 on the third, then 2.')}</p>`;
+}
+
+/* ---------- voice hints from a parent ---------- */
+const HCACHE={};
+const hintOf=(kidId,t)=>S.hints.find(h=>h.kidId===kidId&&h.type===t&&h.day===todayKey());
+const HR={key:null,state:'idle',mr:null,stream:null,chunks:[],t0:0,tick:null,kid:null,t:null};
+async function hintStart(kidId,t){
+  if(HR.state!=='idle')return;stopPlayer();
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){showToast(L('هذا المتصفح لا يسجّل الصوت. جرّب Safari أو Chrome.',"This browser can't record sound. Try Safari or Chrome."));return}
+  try{HR.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){showToast(L('الميكروفون مغلق. اسمح بالميكروفون لهذه الصفحة ثم حاول مرة أخرى.','The microphone is off. Allow the microphone for this page, then try again.'));return}
+  Object.assign(HR,{key:kidId+'|'+t,kid:kidId,t,chunks:[]});
+  try{HR.mr=new MediaRecorder(HR.stream,{audioBitsPerSecond:32000})}catch(e){HR.mr=new MediaRecorder(HR.stream)}
+  HR.mr.ondataavailable=e=>{if(e.data.size)HR.chunks.push(e.data)};
+  HR.mr.onstop=hintSave;HR.mr.start();HR.t0=Date.now();HR.state='rec';sfx('pop');render();
+  HR.tick=setInterval(()=>{const s=Math.floor((Date.now()-HR.t0)/1000),el=document.getElementById('hrtime');if(el)el.textContent=fmtTime(s);if(s>=60)hintStop()},250);
+}
+function hintStop(){try{HR.mr&&HR.mr.state!=='inactive'&&HR.mr.stop()}catch(e){}}
+async function hintSave(){
+  clearInterval(HR.tick);HR.stream&&HR.stream.getTracks().forEach(x=>x.stop());
+  const ms=Date.now()-HR.t0,kid=HR.kid,t=HR.t,blob=new Blob(HR.chunks,{type:HR.mr.mimeType||'audio/webm'});
+  if(ms<700){Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});render();return}
+  HR.state='saving';render();
+  let audio='';try{audio=await blobToDataUrl(blob)}catch(e){}
+  const r=audio?await sb.from('hints').upsert({kid_id:kid,day:todayKey(),type:t,audio,secs:Math.max(1,Math.round(ms/1000)),from_name:myName},{onConflict:'kid_id,day,type'}).select('id,kid_id,day,type,secs,from_name').single():{error:'no audio'};
+  Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});
+  if(r.error){console.warn(r.error);showToast(L('لم يُحفظ التلميح. تأكد من الإنترنت.',"Couldn't save the hint. Check the internet."));render();return}
+  S.hints=S.hints.filter(h=>!(h.kidId===kid&&h.type===t&&h.day===r.data.day));S.hints.push(hintFromRow(r.data));HCACHE[r.data.id]=audio;sfx('yay');render();
+}
+async function playHint(id){
+  let url=HCACHE[id];
+  if(!url){const r=await sb.from('hints').select('audio').eq('id',id).single();
+    if(r.error||!r.data){showToast(L('تعذّر تحميل التلميح. تأكد من الإنترنت.',"Couldn't load the hint. Check the internet."));return}
+    url=HCACHE[id]=r.data.audio}
+  playUrl(url);
+}
+function hintBox(kid,t){const h=hintOf(kid.id,t);if(!h||REC.state==='recording')return'';
+  return `<button class="hintbox" data-act="hintListen" data-id="${h.id}"><span class="hb-ic" aria-hidden="true">🎧</span><span>${L(`تلميح من ${esc(h.from)}`,`A hint from ${esc(h.from)}`)}</span><span class="hb-go">${ic('play')} ${L('اسمع','Listen')}</span></button>`}
 /* parent review player: one recording at a time, with play/pause and a seek bar */
 const PL={id:null,a:null,cache:{}};
 const fmtTime=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -823,6 +954,7 @@ function screenReading(t){
     <div class="tcard">
       ${it.again?`<div class="again">${L('لنقرأ هذه الجملة مرة أخرى',"Let's read this one once more")}</div>`:''}
       <p class="sentence ${arT?'ar':''}" ${arT?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${words}</p>
+      ${it.done?'':hintBox(kid,t)}
       <div class="recarea">${rec}</div>
     </div>
   </div>`;
@@ -846,6 +978,7 @@ function screenMath(){
     <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><span class="tlabel">${L('لغز الرياضيات','Math puzzle')}</span><div class="spacer"></div></div>
     <div class="tcard" id="mathcard">
       ${problem}
+      ${hintBox(kid,'math')}
       ${msg}
       <div class="pad" dir="ltr">${keys}<button class="key del" data-act="keyDel" aria-label="${L('حذف','Delete')}">${ic('del')}</button><button class="key check" data-act="checkMath">${ic('check')} ${L('تحقّق','Check')}</button></div>
     </div>
@@ -939,17 +1072,20 @@ function screenPin(){
 
 function screenParent(){
   const tab=UI.ptab;
-  const tabs=[['review',L('التسجيلات','Recordings')],['kids',L('المتعلّمون','Learners')],['settings',L('الإعدادات','Settings')]].map(([k,l])=>{
-    const c=k==='review'?S.recordings.filter(r=>r.status==='pending').length:0;
+  const tabs=[['review',L('التسجيلات','Recordings')],['today',L('اليوم','Today')],['progress',L('التقدّم','Progress')],['kids',L('المتعلّمون','Learners')],['settings',L('الإعدادات','Settings')]].map(([k,l])=>{
+    const c=k==='review'?S.recordings.filter(r=>r.status==='pending'&&!r.rating).length:0;
     return `<button class="ptab" role="tab" aria-selected="${tab===k}" data-act="ptab" data-k="${k}">${l}${c?` (${c})`:''}</button>`}).join('');
   let body='';
   if(tab==='review'){
-    const recs=[...S.recordings].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.ts-a.ts);
+    const todo=r=>r.status==='pending'&&!r.rating?0:1;
+    const recs=[...S.recordings].sort((a,b)=>todo(a)-todo(b)||b.ts-a.ts);
     body=recs.length?recs.map(r=>{
       const k=S.kids.find(x=>x.id===r.kidId);
-      const status=r.status==='pending'
-        ?`<button class="btn small go" data-act="approve" data-id="${r.id}">${ic('star')} ${L('قراءة رائعة','Great reading')}</button><button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`
-        :`<span class="tag ${r.status==='approved'?'ok':r.status==='skipped'?'skip':'retry'}">${r.status==='approved'?L('أُعطيت نجمة','Star given'):r.status==='skipped'?L('تم التخطي','Skipped'):L('مرة أخرى غدًا','Again tomorrow')}</span>`;
+      const rated=r.rating,legacy=!rated&&r.status==='approved';
+      const note=rated?`${rated}/5 · ${starText(rated)}`:legacy?L('أُعطيت نجمة','Star given'):L('قيّم من 1 إلى 5','Rate it 1 to 5');
+      const stateTag=r.status==='retry'?`<span class="tag retry">${L('مرة أخرى غدًا','Again tomorrow')}</span>`:r.status==='skipped'?`<span class="tag skip">${L('تم التخطي','Skipped')}</span>`:'';
+      const more=r.status==='pending'||r.status==='approved'?`<button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`:'';
+      const status=r.status==='skipped'?stateTag:`<div class="rate" dir="ltr" role="group" aria-label="${L('قيّم القراءة','Rate the reading')}">${[1,2,3,4,5].map(n=>`<button class="${(rated||0)>=n?'on':''}" data-act="rate" data-id="${r.id}" data-k="${n}" aria-label="${n} / 5">★</button>`).join('')}</div><span class="ratenote">${note}</span>${stateTag}${more}`;
       return `<div class="prow">
         <div class="mini">${k?petOf(k):''}</div>
         <div class="info"><div class="t1">${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} <span class="tag ${r.type}">${r.type==='ar'?L('عربي','Arabic'):L('إنجليزي','English')}</span></div>
@@ -961,6 +1097,20 @@ function screenParent(){
       </div>`}).join(''):`<div class="empty"><b>${L('لا توجد تسجيلات بعد','No recordings yet')}</b>${L('عندما يرسل طفل قراءته، تظهر هنا لتسمعها وتوافق عليها.','When a kid sends a reading, it shows up here for you to play and approve.')}</div>`;
     body=`<div class="panel">${body}</div>`;
   }
+  if(tab==='today'){
+    const prev=(k,t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
+    body=S.kids.length?S.kids.map(k=>{const d=getDay(k);
+      const rows=SUBJECTS.map(t=>{const h=hintOf(k.id,t),key=k.id+'|'+t,recOn=HR.key===key&&HR.state==='rec',saving=HR.key===key&&HR.state==='saving';
+        const ctl=recOn?`<span class="ptime" id="hrtime">0:00</span><button class="micbtn on" data-act="hintStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button>`
+          :saving?`<span class="ratenote">${L('جارٍ الحفظ…','Saving…')}</span>`
+          :h?`<button class="btn small" data-act="hintPlay" data-id="${h.id}">${ic('play')} ${L('استمع','Listen')} ${fmtTime(h.secs)}</button><button class="btn small" data-act="hintDel" data-id="${h.id}">${L('حذف','Delete')}</button><button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" aria-label="${L('سجّل من جديد','Record again')}">${ic('mic')}</button>`
+          :`<button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" aria-label="${L('سجّل تلميحًا','Record a hint')}">${ic('mic')}</button>`;
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${d[t].done?` · ${L('تمّ ✓','Done ✓')}`:''}${h?` · ${L('من','from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?'dir="auto"':''}>${esc(prev(k,t,d))}</div></div>${ctl}</div>`}).join('');
+      return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
+      :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
+    body=`<p class="note" style="margin:0">${L('سجّل تلميحًا صوتيًا قصيرًا لمهمّة اليوم إن أردت. يراه الطفل في شاشة المهمّة ويختار إن كان سيستمع. التلميحات لليوم فقط.',"Record a short voice hint for today's task if you like. The kid sees it on the task screen and chooses whether to listen. Hints are for today only.")}</p>${body}`;
+  }
+  if(tab==='progress')body=progressHtml();
   if(tab==='kids'){
     const rows=S.kids.map(k=>{
       const sels=SUBJECTS.map(s=>{const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.levels[s]===l?'selected':''}>${L('المستوى','Level')} ${l} · ${levelAge(l)}</option>`).join('');
@@ -1075,7 +1225,7 @@ function render(){
   // the greeting stays a few seconds, then the pet says how it feels
   if(s==='home'&&UI.greetUntil>Date.now()&&!UI.greetTimer)UI.greetTimer=setTimeout(()=>{UI.greetTimer=null;UI.greetUntil=0;const k=curKid();if(UI.screen==='home'&&k&&!(UI.feed&&UI.feed.kid===k.id))petSay(moodLine(k))},UI.greetUntil-Date.now());
 }
-function go(screen){if(screen!=='parent')stopPlayer();if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render()}
+function go(screen){if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render()}
 
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1143,7 +1293,15 @@ const A={
     }
   },
   pinDel:()=>{UI.pin=UI.pin.slice(0,-1);render()},
-  ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;render()},
+  ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;if(UI.ptab==='progress')loadHist();render()},
+  dashKid:el=>{UI.dash.kid=el.dataset.k;render()},
+  dashDays:el=>{UI.dash.days=+el.dataset.k;render()},
+  dashSubj:el=>{UI.dash.subj=el.dataset.k;render()},
+  hintRec:el=>hintStart(el.dataset.kid,el.dataset.t),
+  hintStop:()=>hintStop(),
+  hintPlay:el=>playHint(el.dataset.id),
+  hintListen:el=>{sfx('tap');playHint(el.dataset.id)},
+  hintDel:el=>{const id=el.dataset.id;S.hints=S.hints.filter(h=>h.id!==id);delete HCACHE[id];sb.from('hints').delete().eq('id',id).then(failed);render()},
   playRec:async el=>{
     const id=el.dataset.id;
     if(PL.id===id&&PL.a){if(PL.a.paused)PL.a.play().catch(()=>{});else PL.a.pause();return}
@@ -1157,8 +1315,13 @@ const A={
     a.addEventListener('ended',()=>{a.currentTime=0;syncPlayer()});
     render();a.play().catch(()=>{});
   },
-  skipRec:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id);r.status='skipped';
-    sb.from('recordings').update({status:'skipped'}).eq('id',r.id).then(failed);sfx('tap');render()},
+  skipRec:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId),back=givenStars(r);r.status='skipped';r.rating=null;
+    sb.from('recordings').update({status:'skipped',rating:null}).eq('id',r.id).then(failed);if(k&&back){k.stars=Math.max(0,(k.stars||0)-back);saveKid(k)}sfx('tap');render()},
+  // a rating sets the kid's stars: 1-2 none, 3-4 one, 5 two; changing it later adjusts the difference
+  rate:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId),n=+el.dataset.k,d=starsFor(n)-givenStars(r);
+    r.rating=n;if(r.status!=='retry')r.status='approved';
+    sb.from('recordings').update({rating:n,status:r.status}).eq('id',r.id).then(failed);
+    if(k&&d){k.stars=Math.max(0,(k.stars||0)+d);saveKid(k)}sfx(n>=3?'yay':'tap');render()},
   approve:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='approved';
     sb.from('recordings').update({status:'approved'}).eq('id',r.id).then(failed);if(k){k.stars=(k.stars||0)+1;saveKid(k)}sfx('yay');render()},
   retry:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId);r.status='retry';
