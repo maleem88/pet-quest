@@ -354,6 +354,9 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .hintrow .ht div{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .micbtn{width:54px;height:54px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:24px;flex:none;border:0;box-shadow:0 4px 0 var(--coral-lip)}
 .micbtn.on{animation:recpulse 1.4s ease-in-out infinite}
+.recs{width:100%;display:flex;flex-direction:column;gap:8px}
+.recbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--sky);border-radius:16px;padding:8px 12px}
+.recbox .iconbtn{width:48px;height:48px}
 .editbox{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:16px;padding:12px}
 .editbox .field{font-size:18px}
 .hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
@@ -590,7 +593,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.2'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -648,7 +651,7 @@ let toastTimer=null;
 function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toastbar';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},3500)}
 
-const UI={tday:'today',edit:null,dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,ptab:'review',pin:'',add:null,confirm:null,lastDay:null};
+const UI={ptab:'today',tday:'today',edit:null,dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
 const daySeed=(kid,key)=>dayNum(key)+hash(kid.id)%997;
@@ -756,6 +759,20 @@ async function startRec(){
 function stopRec(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}
 let player=null;
 const toLatinDigits=v=>String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+function recControls(r){
+  const rated=r.rating,legacy=!rated&&r.status==='approved',on=PL.id===r.id&&PL.a&&!PL.a.paused;
+  const note=rated?`${rated}/5 · ${starText(rated)}`:legacy?L('أُعطيت نجمة','Star given'):L('قيّم من 1 إلى 5','Rate it 1 to 5');
+  const stateTag=r.status==='retry'?`<span class="tag retry">${L('مرة أخرى غدًا','Again tomorrow')}</span>`:r.status==='skipped'?`<span class="tag skip">${L('تم التخطي','Skipped')}</span>`:'';
+  const more=r.status==='pending'||r.status==='approved'?`<button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`:'';
+  const rate=r.status==='skipped'?'':`<div class="rate" dir="ltr" role="group" aria-label="${L('قيّم القراءة','Rate the reading')}">${[1,2,3,4,5].map(n=>`<button class="${(rated||0)>=n?'on':''}" data-act="rate" data-id="${r.id}" data-k="${n}" aria-label="${n} / 5">★</button>`).join('')}</div><span class="ratenote">${note}</span>`;
+  return `<button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${on?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording')}">${ic(on?'pause':'play')}</button>${rate}${stateTag}${more}${playerHtml(r)}`;
+}
+// the kid's recordings for one task on one day, newest first
+function recsFor(kid,t,day,done){
+  const rs=S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.date===day).sort((a,b)=>b.ts-a.ts);
+  if(!rs.length)return done||day!==todayKey()?'':`<div class="recs"><span class="ratenote">${L('لم يسجّل بعد','Not recorded yet')}</span></div>`;
+  return `<div class="recs">${rs.map((r,i)=>`<div class="recbox"><span class="ratenote">${rs.length>1?(i===0?L('الأحدث','Latest'):L('سابقة','Earlier'))+' · ':''}${L('التسجيلة','Recording')} · ${fmtTime(r.secs)}${r.text!==dayFor(kid,day)[t].text?` · <span ${t==='en'?'dir="ltr"':''}>${esc(r.text)}</span>`:''}</span>${recControls(r)}</div>`).join('')}</div>`;
+}
 /* ---------- ratings ---------- */
 const starsFor=n=>n<=2?0:n<=4?1:2;
 const givenStars=r=>r.rating?starsFor(r.rating):r.status==='approved'?1:0;   // old approvals gave 1 star
@@ -1085,31 +1102,10 @@ function screenPin(){
 
 function screenParent(){
   const tab=UI.ptab;
-  const tabs=[['review',L('التسجيلات','Recordings')],['today',L('اليوم','Today')],['progress',L('التقدّم','Progress')],['kids',L('المتعلّمون','Learners')],['settings',L('الإعدادات','Settings')]].map(([k,l])=>{
-    const c=k==='review'?S.recordings.filter(r=>r.status==='pending'&&!r.rating).length:0;
+  const tabs=[['today',L('اليوم','Today')],['progress',L('التقدّم','Progress')],['kids',L('المتعلّمون','Learners')],['settings',L('الإعدادات','Settings')]].map(([k,l])=>{
+    const c=k==='today'?S.recordings.filter(r=>r.status==='pending'&&!r.rating).length:0;
     return `<button class="ptab" role="tab" aria-selected="${tab===k}" data-act="ptab" data-k="${k}">${l}${c?` (${c})`:''}</button>`}).join('');
   let body='';
-  if(tab==='review'){
-    const todo=r=>r.status==='pending'&&!r.rating?0:1;
-    const recs=[...S.recordings].sort((a,b)=>todo(a)-todo(b)||b.ts-a.ts);
-    body=recs.length?recs.map(r=>{
-      const k=S.kids.find(x=>x.id===r.kidId);
-      const rated=r.rating,legacy=!rated&&r.status==='approved';
-      const note=rated?`${rated}/5 · ${starText(rated)}`:legacy?L('أُعطيت نجمة','Star given'):L('قيّم من 1 إلى 5','Rate it 1 to 5');
-      const stateTag=r.status==='retry'?`<span class="tag retry">${L('مرة أخرى غدًا','Again tomorrow')}</span>`:r.status==='skipped'?`<span class="tag skip">${L('تم التخطي','Skipped')}</span>`:'';
-      const more=r.status==='pending'||r.status==='approved'?`<button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`:'';
-      const status=r.status==='skipped'?stateTag:`<div class="rate" dir="ltr" role="group" aria-label="${L('قيّم القراءة','Rate the reading')}">${[1,2,3,4,5].map(n=>`<button class="${(rated||0)>=n?'on':''}" data-act="rate" data-id="${r.id}" data-k="${n}" aria-label="${n} / 5">★</button>`).join('')}</div><span class="ratenote">${note}</span>${stateTag}${more}`;
-      return `<div class="prow">
-        <div class="mini">${k?petOf(k):''}</div>
-        <div class="info"><div class="t1">${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} <span class="tag ${r.type}">${r.type==='ar'?L('عربي','Arabic'):L('إنجليزي','English')}</span></div>
-          <div class="t2">${prettyDay(r.date)} · ${r.secs}${L(' ث','s')}</div>
-          <div class="txt ${r.type==='ar'?'arx':''}" ${r.type==='ar'?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${esc(r.text)}</div></div>
-        <button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${PL.id===r.id&&PL.a&&!PL.a.paused?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording')}">${ic(PL.id===r.id&&PL.a&&!PL.a.paused?'pause':'play')}</button>
-        <div class="row">${status}</div>
-        ${playerHtml(r)}
-      </div>`}).join(''):`<div class="empty"><b>${L('لا توجد تسجيلات بعد','No recordings yet')}</b>${L('عندما يرسل طفل قراءته، تظهر هنا لتسمعها وتوافق عليها.','When a kid sends a reading, it shows up here for you to play and approve.')}</div>`;
-    body=`<div class="panel">${body}</div>`;
-  }
   if(tab==='today'){
     const tmr=UI.tday==='tomorrow',day=tmr?addDays(todayKey(),1):todayKey();
     const prev=(t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
@@ -1128,12 +1124,15 @@ function screenParent(){
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
           :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?'dir="auto"':''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}</div>`}).join('');
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?'':recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
     const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
       :L('مهمّات اليوم. يمكنك تعديل أو تغيير ما لم يُنجز بعد، أو إضافة تلميح صوتي اختياري يراه الطفل في شاشة المهمّة.',"Today's tasks. Edit or swap any task not done yet, or add an optional voice hint the kid sees on the task screen.");
-    body=`${switcher}<p class="note" style="margin:0">${note}</p>${body}`;
+    const older=tmr?[]:S.recordings.filter(r=>r.status==='pending'&&!r.rating&&r.date<todayKey()).sort((a,b)=>b.ts-a.ts);
+    const olderHtml=older.length?`<div class="formcard"><div class="label">${L('بانتظار التقييم من أيام سابقة','Waiting for a rating from earlier days')} (${older.length})</div>${older.map(r=>{const k=S.kids.find(x=>x.id===r.kidId);
+      return `<div class="hintrow"><div class="ht"><small>${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} · ${subjName(r.type)} · ${prettyDay(r.date)}</small><div ${r.type==='en'?'dir="ltr" lang="en"':''}>${esc(r.text)}</div></div><div class="recs"><div class="recbox">${recControls(r)}</div></div></div>`}).join('')}</div>`:'';
+    body=`${switcher}<p class="note" style="margin:0">${note}</p>${body}${olderHtml}`;
   }
   if(tab==='progress')body=progressHtml();
   if(tab==='kids'){
@@ -1313,7 +1312,7 @@ const A={
   pinKey:el=>{
     if(UI.pin.length>=4)return;UI.pin+=el.dataset.k;render();
     if(UI.pin.length===4){
-      if(UI.pin===S.pin){UI.pin='';UI.ptab='review';go('parent')}
+      if(UI.pin===S.pin){UI.pin='';UI.ptab='today';go('parent')}
       else{sfx('no');const d=document.getElementById('pindots');d&&d.classList.add('shake');setTimeout(()=>{UI.pin='';render()},450)}
     }
   },
