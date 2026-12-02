@@ -362,6 +362,9 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .try.bad{background:#FFE1DE;color:#B3261E;text-decoration:line-through}
 .try.ok{background:#D6F5DF;color:#147349}
 .tries .arrow{color:var(--ink2);font-weight:800}
+.refbox{background:#E9E4FF;border-color:var(--en);color:#2B1D7A}
+.refbox .hb-go{background:var(--en);color:#fff}
+.btn.reftoggle[aria-pressed="true"]{background:var(--en-soft);border-color:var(--en);color:var(--en)}
 .editbox{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:16px;padding:12px}
 .editbox .field{font-size:18px}
 .hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
@@ -598,7 +601,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.4'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.5'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -609,7 +612,7 @@ const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_e
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
 const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
 const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0,math_attempts:d.math.attempts||[],timing:d.timing||{}});
-const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null});
+const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null,shareRef:!!r.share_ref});
 const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,from:r.from_name||''});
 
 function failed(r){if(r&&r.error){console.warn(r.error);showToast(L('لم يُحفظ. تأكد من الإنترنت.',"Couldn't save. Check the internet connection."));return true}return false}
@@ -623,7 +626,7 @@ async function loadAll(){
   const [kids,days,recs,set,full,hints]=await Promise.all([
     sb.from('kids').select('*').order('created_at'),
     sb.from('days').select('*').gte('day',from),
-    sb.from('recordings').select('id,kid_id,day,type,text,secs,status,rating,created_at').order('created_at',{ascending:false}).limit(200),
+    sb.from('recordings').select('id,kid_id,day,type,text,secs,status,rating,share_ref,created_at').order('created_at',{ascending:false}).limit(200),
     sb.from('settings').select('pin').eq('id',1).maybeSingle(),
     sb.from('days').select('kid_id,day').eq('ar_done',true).eq('en_done',true).eq('math_done',true).order('day'),
     sb.from('hints').select('id,kid_id,day,type,secs,from_name').gte('day',addDays(todayKey(),-1)),
@@ -767,7 +770,7 @@ const toLatinDigits=v=>String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.in
 function recControls(r){
   const rated=r.rating,legacy=!rated&&r.status==='approved',on=PL.id===r.id&&PL.a&&!PL.a.paused;
   const note=rated?`${rated}/5 · ${starText(rated)}`:legacy?L('أُعطيت نجمة','Star given'):L('قيّم من 1 إلى 5','Rate it 1 to 5');
-  const stateTag=r.status==='retry'?`<span class="tag retry">${L('مرة أخرى غدًا','Again tomorrow')}</span>`:r.status==='skipped'?`<span class="tag skip">${L('تم التخطي','Skipped')}</span>`:'';
+  const stateTag=r.status==='retry'?`<span class="tag retry">${L('مرة أخرى غدًا','Again tomorrow')}</span><button class="btn small reftoggle" aria-pressed="${!!r.shareRef}" data-act="shareRef" data-id="${r.id}">${r.shareRef?`${ic('check')} ${L('سيسمع تسجيله هذا قبل أن يقرأ','They will hear this recording first')}`:`${ic('play')} ${L('أرفق هذا التسجيل ليسمعه غدًا','Include this recording for tomorrow')}`}</button>`:r.status==='skipped'?`<span class="tag skip">${L('تم التخطي','Skipped')}</span>`:'';
   const more=r.status==='pending'||r.status==='approved'?`<button class="btn small" data-act="retry" data-id="${r.id}">${ic('redo')} ${L('أعدها غدًا','Read again tomorrow')}</button><button class="btn small" data-act="skipRec" data-id="${r.id}" title="${L('بلا نجمة وبلا إعادة، جملة جديدة في المرة القادمة','No star and no repeat; a new sentence next time')}">${L('تخطَّ، جملة أخرى','Skip, try another')}</button>`:'';
   const rate=r.status==='skipped'?'':`<div class="rate" dir="ltr" role="group" aria-label="${L('قيّم القراءة','Rate the reading')}">${[1,2,3,4,5].map(n=>`<button class="${(rated||0)>=n?'on':''}" data-act="rate" data-id="${r.id}" data-k="${n}" aria-label="${n} / 5">★</button>`).join('')}</div><span class="ratenote">${note}</span>`;
   return `<button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${on?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording')}">${ic(on?'pause':'play')}</button>${rate}${stateTag}${more}${playerHtml(r)}`;
@@ -888,6 +891,15 @@ async function playHint(id){
     url=HCACHE[id]=r.data.audio}
   playUrl(url);
 }
+// the recording a parent attached when asking for this sentence again (newest one, from an earlier day)
+function refFor(kid,t,it){if(!it.again)return null;return S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.status==='retry'&&r.shareRef&&r.text===it.text&&r.date<todayKey()).sort((a,b)=>b.ts-a.ts)[0]||null}
+async function playRef(id){let url=PL.cache[id];
+  if(!url){const r=await sb.from('recordings').select('audio').eq('id',id).single();
+    if(r.error||!r.data){showToast(L('تعذّر تحميل التسجيلة. تأكد من الإنترنت.',"Couldn't load that recording. Check the internet."));return}
+    url=PL.cache[id]=r.data.audio}
+  playUrl(url)}
+function refBox(kid,t,it){const r=refFor(kid,t,it);if(!r||REC.state==='recording')return'';
+  return `<button class="hintbox refbox" data-act="refListen" data-id="${r.id}"><span class="hb-ic" aria-hidden="true">🎧</span><span>${L('اسمع قراءتك السابقة، ثم حاول أن تقرأها أفضل!','Listen to your last reading, then try to read it even better!')}</span><span class="hb-go">${ic('play')} ${L('اسمع','Listen')}</span></button>`}
 function hintBox(kid,t){const h=hintOf(kid.id,t);if(!h||REC.state==='recording')return'';
   return `<button class="hintbox" data-act="hintListen" data-id="${h.id}"><span class="hb-ic" aria-hidden="true">🎧</span><span>${L(`تلميح من ${esc(h.from)}`,`A hint from ${esc(h.from)}`)}</span><span class="hb-go">${ic('play')} ${L('اسمع','Listen')}</span></button>`}
 /* parent review player: one recording at a time, with play/pause and a seek bar */
@@ -1014,7 +1026,7 @@ function screenReading(t){
     <div class="tcard">
       ${it.again?`<div class="again">${L('لنقرأ هذه الجملة مرة أخرى',"Let's read this one once more")}</div>`:''}
       <p class="sentence ${arT?'ar':''}" ${arT?'dir="rtl" lang="ar"':'dir="ltr" lang="en"'}>${words}</p>
-      ${it.done?'':hintBox(kid,t)}
+      ${it.done?'':refBox(kid,t,it)+hintBox(kid,t)}
       <div class="recarea">${rec}</div>
     </div>
   </div>`;
@@ -1155,7 +1167,7 @@ function screenParent(){
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
           :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}${t!=='math'&&refFor(k,t,d[t])?L(' مع تسجيله السابق',' with last recording'):''}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
     const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
@@ -1390,6 +1402,8 @@ const A={
   skipRec:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId),back=givenStars(r);r.status='skipped';r.rating=null;
     sb.from('recordings').update({status:'skipped',rating:null}).eq('id',r.id).then(failed);if(k&&back){k.stars=Math.max(0,(k.stars||0)-back);saveKid(k)}sfx('tap');render()},
   // a rating sets the kid's stars: 1-2 none, 3-4 one, 5 two; changing it later adjusts the difference
+  shareRef:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id);r.shareRef=!r.shareRef;sb.from('recordings').update({share_ref:r.shareRef}).eq('id',r.id).then(failed);sfx('tap');render()},
+  refListen:el=>{sfx('tap');playRef(el.dataset.id)},
   rate:el=>{const r=S.recordings.find(x=>x.id===el.dataset.id),k=S.kids.find(x=>x.id===r.kidId),n=+el.dataset.k,d=starsFor(n)-givenStars(r);
     r.rating=n;if(r.status!=='retry')r.status='approved';
     sb.from('recordings').update({rating:n,status:r.status}).eq('id',r.id).then(failed);
