@@ -357,6 +357,11 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .recs{width:100%;display:flex;flex-direction:column;gap:8px}
 .recbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--sky);border-radius:16px;padding:8px 12px}
 .recbox .iconbtn{width:48px;height:48px}
+.tries{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.try{min-width:40px;text-align:center;padding:4px 10px;border-radius:12px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.try.bad{background:#FFE1DE;color:#B3261E;text-decoration:line-through}
+.try.ok{background:#D6F5DF;color:#147349}
+.tries .arrow{color:var(--ink2);font-weight:800}
 .editbox{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:16px;padding:12px}
 .editbox .field{font-size:18px}
 .hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
@@ -593,7 +598,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.2'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.3'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -602,8 +607,8 @@ const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r
   lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
 const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_en:k.levels.en,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
-const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries}});
-const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0});
+const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]}});
+const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0,math_attempts:d.math.attempts||[]});
 const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null});
 const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,from:r.from_name||''});
 
@@ -772,6 +777,18 @@ function recsFor(kid,t,day,done){
   const rs=S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.date===day).sort((a,b)=>b.ts-a.ts);
   if(!rs.length)return done||day!==todayKey()?'':`<div class="recs"><span class="ratenote">${L('لم يسجّل بعد','Not recorded yet')}</span></div>`;
   return `<div class="recs">${rs.map((r,i)=>`<div class="recbox"><span class="ratenote">${rs.length>1?(i===0?L('الأحدث','Latest'):L('سابقة','Earlier'))+' · ':''}${L('التسجيلة','Recording')} · ${fmtTime(r.secs)}${r.text!==dayFor(kid,day)[t].text?` · <span ${t==='en'?'dir="ltr"':''}>${esc(r.text)}</span>`:''}</span>${recControls(r)}</div>`).join('')}</div>`;
+}
+// how the kid got to the math answer: every try in order, wrong ones crossed out
+function mathLog(m){
+  const at=m.attempts||[],wrong=m.tries||0;
+  if(!m.done&&!at.length&&!wrong)return '';
+  const total=m.done?wrong+1:wrong,score=!m.done?null:wrong===0?5:wrong===1?4:wrong===2?3:2;
+  const head=m.done
+    ?(total===1?L('✓ حُلّت من المحاولة الأولى','✓ Solved on the first try'):L(`✓ حُلّت من المحاولة ${total}`,`✓ Solved on try ${total}`))+` · ${L('الدرجة','Score')} ${score}/5`
+    :L(`لم تُحل بعد · ${wrong} ${wrong===1?'محاولة خاطئة':wrong===2?'محاولتان خاطئتان':'محاولات خاطئة'}`,`Not solved yet · ${wrong} wrong ${wrong===1?'try':'tries'}`);
+  const chips=at.length?`<div class="tries" dir="ltr">${at.map((v,i)=>`<span class="try ${m.done&&i===at.length-1?'ok':'bad'}">${esc(v)}</span>`).join('<span class="arrow">→</span>')}</div>`
+    :(wrong?`<span class="ratenote">${L('أرقام المحاولات السابقة لم تكن تُحفظ قبل هذا التحديث','The numbers tried were not saved before this update')}</span>`:'');
+  return `<div class="recs"><div class="recbox mathbox"><span class="ratenote" style="color:var(--${m.done?'ar':'math'})">${head}</span>${chips}<span class="ratenote">${L('الإجابة الصحيحة','Right answer')}: <b dir="ltr">${esc(m.q.answer)}</b></span></div></div>`;
 }
 /* ---------- ratings ---------- */
 const starsFor=n=>n<=2?0:n<=4?1:2;
@@ -1124,7 +1141,7 @@ function screenParent(){
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
           :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?'':recsFor(k,t,day,done)}</div>`}).join('');
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${d[t].again?` · ${L('إعادة','Again')}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
     const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
@@ -1304,6 +1321,7 @@ const A={
   checkMath:()=>{
     const kid=curKid(),m=getDay(kid).math;
     if(!UI.input){UI.mathMsg={k:'warn',t:L('اكتب إجابتك أولًا.','Type your answer first.')};render();return}
+    m.attempts=[...(m.attempts||[]),+UI.input];
     if(+UI.input===m.q.answer){kid.mathStreak=m.tries===0?(kid.mathStreak||0)+1:0;finishTask('math');return}
     m.tries++;saveDay(kid,todayKey());sfx('no');UI.input='';
     UI.mathMsg={k:'hint',t:L('ليست صحيحة. حاول مرة أخرى!','Not quite. Have another go!')};
