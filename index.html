@@ -365,6 +365,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .refbox{background:#E9E4FF;border-color:var(--en);color:#2B1D7A}
 .refbox .hb-go{background:var(--en);color:#fff}
 .btn.reftoggle[aria-pressed="true"]{background:var(--en-soft);border-color:var(--en);color:var(--en)}
+.prevbox{background:#EFEBFF}
 .editbox{width:100%;display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:16px;padding:12px}
 .editbox .field{font-size:18px}
 .hintbox{display:flex;align-items:center;gap:12px;width:100%;background:#FFF6DE;border:3px dashed var(--sun);border-radius:20px;padding:10px 16px;font-weight:800;font-size:20px;color:#3A2600;text-align:start}
@@ -601,7 +602,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.5'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.6'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -892,7 +893,11 @@ async function playHint(id){
   playUrl(url);
 }
 // the recording a parent attached when asking for this sentence again (newest one, from an earlier day)
-function refFor(kid,t,it){if(!it.again)return null;return S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.status==='retry'&&r.shareRef&&r.text===it.text&&r.date<todayKey()).sort((a,b)=>b.ts-a.ts)[0]||null}
+function prevRecFor(kid,t,it,day){if(!it||!it.again)return null;const d=day||todayKey();return S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.status==='retry'&&r.text===it.text&&r.date<d).sort((a,b)=>b.ts-a.ts)[0]||null}
+function refFor(kid,t,it,day){const r=prevRecFor(kid,t,it,day);return r&&r.shareRef?r:null}
+// parent's Today tab: the earlier recording behind a repeated sentence, with play and the attach switch
+function prevRecHtml(kid,t,it,day){const r=prevRecFor(kid,t,it,day);if(!r)return'';const on=PL.id===r.id&&PL.a&&!PL.a.paused;
+  return `<div class="recs"><div class="recbox prevbox"><span class="ratenote">${L('التسجيلة السابقة','Previous recording')} · ${shortDay(r.date)} · ${fmtTime(r.secs)}${r.rating?` · ${r.rating}/5`:''}</span><button class="iconbtn" data-act="playRec" data-id="${r.id}" aria-label="${on?L('إيقاف مؤقت','Pause'):L('شغّل التسجيلة','Play recording')}">${ic(on?'pause':'play')}</button><button class="btn small reftoggle" aria-pressed="${!!r.shareRef}" data-act="shareRef" data-id="${r.id}">${r.shareRef?`${ic('check')} ${L('سيسمعها الطفل قبل أن يقرأ','The kid hears it before reading')}`:`${ic('play')} ${L('أرفقها ليسمعها الطفل','Let the kid hear it')}`}</button>${playerHtml(r)}</div></div>`}
 async function playRef(id){let url=PL.cache[id];
   if(!url){const r=await sb.from('recordings').select('audio').eq('id',id).single();
     if(r.error||!r.data){showToast(L('تعذّر تحميل التسجيلة. تأكد من الإنترنت.',"Couldn't load that recording. Check the internet."));return}
@@ -1167,7 +1172,7 @@ function screenParent(){
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`
           :`<div class="editbox"><label class="ratenote" for="es">${L('الجملة','Sentence')}</label><textarea class="field" id="es" rows="2" maxlength="200" ${t==='en'?'dir="ltr" lang="en"':'dir="rtl" lang="ar"'}>${esc(UI.edit.q)}</textarea>
              <div id="editerr" class="danger" style="font-weight:700"></div><div class="row"><button class="btn small go" data-act="editSave">${L('حفظ','Save')}</button><button class="btn small" data-act="editCancel">${L('إلغاء','Cancel')}</button></div></div>`;
-        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}${t!=='math'&&refFor(k,t,d[t])?L(' مع تسجيله السابق',' with last recording'):''}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):recsFor(k,t,day,done)}</div>`}).join('');
+        return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}${t!=='math'&&refFor(k,t,d[t],day)?L(' مع تسجيله السابق',' with last recording'):''}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):prevRecHtml(k,t,d[t],day)+recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
     const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
