@@ -612,13 +612,13 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.7'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.8'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r.level_en??r.level??2,math:r.level_math??r.level??2},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},motivator:r.motivator==='paper'?'paper':'pet',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
+  lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},motivator:r.motivator==='paper'?'paper':'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
 const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_en:k.levels.en,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
 const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
@@ -717,6 +717,7 @@ const FACE_NAME={neutral:['عادي','Neutral'],happy:['سعيد','Happy'],laugh
 let FACES={};   // kid id -> {mood: picture as a data URL}
 const isPaper=k=>!!k&&k.motivator==='paper'&&!!FACES[k.id]&&Object.keys(FACES[k.id]).length>0;
 const petName=k=>isPaper(k)?k.name:k.pet.name;
+const girl=k=>isPaper(k)&&k.gender==='girl';   // the paper kid speaks as themself, so Arabic needs the right form
 const foodOf=k=>isPaper(k)?'🍎':foodOf(k);
 function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f.neutral||Object.values(f)[0]||''}
 function paperSVG(k,m){const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
@@ -742,15 +743,19 @@ function bakeFace(blob){return new Promise((res,rej)=>{const u=URL.createObjectU
     const s0=Math.min(1,900/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=Math.round(im.width*s0);t.height=Math.round(im.height*s0);
     const tx=t.getContext('2d');tx.drawImage(im,0,0,t.width,t.height);
     const d=tx.getImageData(0,0,t.width,t.height),px=d.data;let x0=t.width,y0=t.height,x1=-1,y1=-1;
-    for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4+3;if(px[i]<90)px[i]=0;else{px[i]=255;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4+3;if(px[i]<170)px[i]=0;else{px[i]=255;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
     if(x1<0)return rej(new Error('empty'));tx.putImageData(d,0,0);
     const sw=x1-x0+1,shh=y1-y0+1,B=9,PAD=B+8,s=Math.min(1,320/sw),w=Math.round(sw*s),h=Math.round(shh*s);
     const mk=()=>{const c=document.createElement('canvas');c.width=w+PAD*2;c.height=h+PAD*2;return c};
     const draw=(ctx,dx,dy)=>ctx.drawImage(t,x0,y0,sw,shh,dx,dy,w,h);
-    const m=mk(),mx=m.getContext('2d');for(let a=0;a<360;a+=10){const r=a*Math.PI/180;draw(mx,PAD+Math.cos(r)*B,PAD+Math.sin(r)*B)}
+    // shrink and grow the silhouette to blur it, then cut it again: gaps between curls fill in
+    const sm=document.createElement('canvas');sm.width=Math.max(8,Math.round(w/14));sm.height=Math.max(8,Math.round(h/14));sm.getContext('2d').drawImage(t,x0,y0,sw,shh,0,0,sm.width,sm.height);
+    const bl=document.createElement('canvas');bl.width=w;bl.height=h;const blx=bl.getContext('2d');blx.imageSmoothingEnabled=true;blx.drawImage(sm,0,0,w,h);
+    const bd=blx.getImageData(0,0,w,h),bp=bd.data;for(let i=3;i<bp.length;i+=4)bp[i]=bp[i]>40?255:0;blx.putImageData(bd,0,0);
+    const m=mk(),mx=m.getContext('2d');for(let a=0;a<360;a+=10){const r=a*Math.PI/180;mx.drawImage(bl,PAD+Math.cos(r)*B,PAD+Math.sin(r)*B)}mx.drawImage(bl,PAD,PAD)
     mx.globalCompositeOperation='source-in';mx.fillStyle='#fff';mx.fillRect(0,0,m.width,m.height);
     const sh=mk(),sx=sh.getContext('2d');sx.drawImage(m,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#1D2748';sx.fillRect(0,0,sh.width,sh.height);
-    const c=mk(),x=c.getContext('2d');x.globalAlpha=.22;x.drawImage(sh,4,6);x.globalAlpha=1;x.drawImage(m,0,0);draw(x,PAD,PAD);
+    const c=mk(),x=c.getContext('2d');x.globalAlpha=.22;x.drawImage(sh,4,6);x.globalAlpha=1;x.drawImage(m,0,0);const f=mk(),fx=f.getContext('2d');draw(fx,PAD,PAD);fx.globalCompositeOperation='destination-in';fx.drawImage(m,0,0);x.drawImage(f,0,0);   // wisps past the border are trimmed
     let url=c.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');res(url)};
   im.src=u})}
 // one slot (mood given) or many files at once (the mood is read from each file name, like zain-happy.png)
@@ -1137,7 +1142,7 @@ function screenDone(){
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${L('أنهيت مهمّات اليوم!','All done for today!')}</h1>
-    ${UI.leveled?`<div class="levelup">${L(`${esc(petName(kid))} كبر إلى المستوى ${lvl}!`,`${esc(petName(kid))} grew to level ${lvl}!`)}</div>`:''}
+    ${UI.leveled?`<div class="levelup">${L(`${esc(petName(kid))} ${girl(kid)?'كبرت':'كبر'} إلى المستوى ${lvl}!`,`${esc(petName(kid))} grew to level ${lvl}!`)}</div>`:''}
     <div class="pet-wrap happy">${petOf(kid,isPaper(kid)?'proud':'happy')}</div>
     <div class="stats">
       <div class="stat"><b class="ltr">3 / 3</b><span>${L('مهمّات منجزة','tasks done')}</span></div>
@@ -1153,7 +1158,7 @@ function screenDone(){
 
 function screenGrow(){
   const kid=curKid(),g=UI.grow,pn=esc(petName(kid)),lbl=PETS[kid.pet.type].label.toLowerCase();
-  const title=isPaper(kid)?L(`${pn} كبر!`,`${pn} grew up!`):g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
+  const title=isPaper(kid)?L(`${pn} ${girl(kid)?'كبرت':'كبر'}!`,`${pn} grew up!`):g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${title}</h1>
@@ -1263,7 +1268,8 @@ function screenParent(){
         :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
       const paper=k.motivator==='paper',fs=FACES[k.id]||{};
       const mot=`<div class="motbox"><div class="pillrow" role="group" aria-label="${L('ما الذي يعتني به','What they look after')}"><button aria-pressed="${!paper}" data-act="setMot" data-id="${k.id}" data-k="pet">🐾 ${L('حيوان أليف','A pet')}</button><button aria-pressed="${paper}" data-act="setMot" data-id="${k.id}" data-k="paper">✂️ ${L('قصاصة ورق بوجهه','A paper cut-out of them')}</button></div>
-        ${paper?`<div class="faces">${FACE_MOODS.map(m=>`<label class="faceslot">${fs[m]?`<img src="${fs[m]}" alt="">`:'<b>+</b>'}<small>${L(...FACE_NAME[m])}</small><input type="file" accept="image/*" hidden data-face="${m}" data-id="${k.id}"></label>`).join('')}</div>
+        ${paper?`<div class="pillrow" role="group" aria-label="${L('يتكلّم بصيغة','Speaks as')}"><button aria-pressed="${k.gender!=='girl'}" data-act="setGender" data-id="${k.id}" data-k="boy">👦 ${L('ولد','Boy')}</button><button aria-pressed="${k.gender==='girl'}" data-act="setGender" data-id="${k.id}" data-k="girl">👧 ${L('بنت','Girl')}</button></div>
+        <div class="faces">${FACE_MOODS.map(m=>`<label class="faceslot">${fs[m]?`<img src="${fs[m]}" alt="">`:'<b>+</b>'}<small>${L(...FACE_NAME[m])}</small><input type="file" accept="image/*" hidden data-face="${m}" data-id="${k.id}"></label>`).join('')}</div>
         <div class="row"><label class="btn small upbtn">${L('ارفع كل الوجوه مرة واحدة','Upload all faces at once')}<input type="file" accept="image/*" multiple hidden data-face="" data-id="${k.id}"></label></div>
         <p class="note" style="margin:0">${L('صور الوجه بخلفية شفافة (PNG). عند رفع الكل، يحتوي اسم كل ملف على التعبير بالإنجليزية مثل happy أو sleepy. الصور تُحفظ في حساب العائلة فقط.','Face cut-outs with a transparent background (PNG). For "upload all", each file name holds the mood in English, like happy or sleepy. The pictures stay in your family account only.')}</p>
         ${Object.keys(fs).length?'':`<p class="note danger" style="margin:0">${L('لا توجد وجوه بعد، لذلك يظهر الحيوان حتى ترفعها.','No faces yet, so the pet shows until you add some.')}</p>`}`:''}</div>`;
@@ -1442,6 +1448,7 @@ const A={
     }
   },
   pinDel:()=>{UI.pin=UI.pin.slice(0,-1);render()},
+  setGender:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(!k)return;k.gender=el.dataset.k==='girl'?'girl':'boy';sb.from('kids').update({gender:k.gender}).eq('id',k.id).then(failed);sfx('tap');render()},
   setMot:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(!k)return;k.motivator=el.dataset.k==='paper'?'paper':'pet';sb.from('kids').update({motivator:k.motivator}).eq('id',k.id).then(failed);sfx('tap');render()},
   ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;if(UI.ptab==='progress')loadHist();render()},
   dashKid:el=>{UI.dash.kid=el.dataset.k;render()},
@@ -1549,16 +1556,16 @@ const LINES={
   hungry:{ar:f=>[`بطني تقرقر… أريد ${f}!`,'هل نبدأ مهمة؟ أنا جائع!'],en:f=>[`My tummy is rumbling… I want a ${f}!`,'Shall we start a task? I am hungry!']},
 };
 const PAPER_LINES={
-  tap:{ar:n=>['هيهي! تاني!','بص الحركة دي!','إنت أحسن صاحب ليّا!','يلا نلعب؟','واو! أنا سريع!','أنا أقوى واحد في الدنيا!'],en:LINES.tap.en},
+  tap:{ar:(n,g)=>g?['هيهي! تاني!','بصّي الحركة دي!','إنتي أحسن صاحبة ليّا!','يلا نلعب؟','واو! أنا سريعة!','أنا أقوى واحدة في الدنيا!']:['هيهي! تاني!','بص الحركة دي!','إنت أحسن صاحب ليّا!','يلا نلعب؟','واو! أنا سريع!','أنا أقوى واحد في الدنيا!'],en:LINES.tap.en},
   wow:{ar:()=>['إيه ده؟! بجد؟!','واااو!','هه؟ إيه ده؟!'],en:()=>['Whoa! Really?!','Wooow!','Huh? What was that?!']},
-  tickle:{ar:()=>['هههههه بس بقى! بتزغزغني!','لأ لأ لأ! هههههه','حرام عليك! ههههه'],en:LINES.tickle.en},
-  stroke:{ar:()=>['الله! شكراً!','أنا مبسوط خالص!','حلو أوي كده 💕'],en:()=>['Aww, thank you!','I am so happy!','That feels nice 💕']},
-  sleepy:{ar:()=>['أنا نعسان أوي… صحّيني بمهمة!','عايز أنام شوية…','هاااا… مهمة واحدة تصحّيني!'],en:LINES.sleepy.en},
-  hungry:{ar:()=>['أنا جعان أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايز آكل!','يا جماعة أنا هموت من الجوع!'],en:LINES.hungry.en},
+  tickle:{ar:(n,g)=>g?['هههههه بس بقى! بتزغزغيني!','لأ لأ لأ! هههههه','حرام عليكي! ههههه']:['هههههه بس بقى! بتزغزغني!','لأ لأ لأ! هههههه','حرام عليك! ههههه'],en:LINES.tickle.en},
+  stroke:{ar:(n,g)=>['الله! شكراً!',g?'أنا مبسوطة خالص!':'أنا مبسوط خالص!','حلو أوي كده 💕'],en:()=>['Aww, thank you!','I am so happy!','That feels nice 💕']},
+  sleepy:{ar:(n,g)=>g?['أنا نعسانة أوي… صحّيني بمهمة!','عايزة أنام شوية…','هاااا… مهمة واحدة تصحّيني!']:['أنا نعسان أوي… صحّيني بمهمة!','عايز أنام شوية…','هاااا… مهمة واحدة تصحّيني!'],en:LINES.sleepy.en},
+  hungry:{ar:(n,g)=>g?['أنا جعانة أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايزة آكل!','يا جماعة أنا هموت من الجوع!']:['أنا جعان أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايز آكل!','يا جماعة أنا هموت من الجوع!'],en:LINES.hungry.en},
 };
-const petLine=(k,arg)=>pick(((isPaper(curKid())&&PAPER_LINES[k])||LINES[k])[isAr()?'ar':'en'](arg));
+const petLine=(k,arg)=>{const kid=curKid(),P=isPaper(kid)&&PAPER_LINES[k];return pick((P||LINES[k])[isAr()?'ar':'en'](arg,P&&girl(kid)))};
 function moodLine(kid){const n=doneCount(kid),mood=moodOf(kid),food=foodOf(kid);
-  if(isPaper(kid)&&isAr())return {hungry:`أنا جعان! كل مهمة بتديني ${food}`,ok:`حلو أوي! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'}!`,happy:'أنا شبعان ومبسوط خالص! 💕',sleepy:'خخخ… وحشتني امبارح. صحّيني بمهمة!'}[mood];
+  if(isPaper(kid)&&isAr()){const g=girl(kid);return {hungry:`أنا ${g?'جعانة':'جعان'}! كل مهمة بتديني ${food}`,ok:`حلو أوي! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'}!`,happy:g?'أنا شبعانة ومبسوطة خالص! 💕':'أنا شبعان ومبسوط خالص! 💕',sleepy:g?'خخخ… وحشتيني امبارح. صحّيني بمهمة!':'خخخ… وحشتني امبارح. صحّيني بمهمة!'}[mood]}
   return isAr()?{hungry:`أنا جائع! كل مهمة تعطيني ${food}`,ok:`لذيذ! ${n===2?'بقيت مهمة واحدة':'بقيت مهمتان'}!`,happy:'أنا شبعان وسعيد جدًا! المسني 💕',sleepy:'خخخ… اشتقت إليك أمس. أيقظني بمهمة!'}[mood]
     :{hungry:`I'm hungry! Each task gives me a ${food}`,ok:`Yum! ${3-n} more to go!`,happy:"I'm so full and happy! Pet me 💕",sleepy:'Zzz… I missed you yesterday. Wake me with a task!'}[mood]}
 function greetLine(kid){const h=new Date().getHours(),n=esc(kid.name),st=liveStreak(kid);
