@@ -612,7 +612,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.8'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.9'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -720,10 +720,23 @@ const petName=k=>isPaper(k)?k.name:k.pet.name;
 const girl=k=>isPaper(k)&&k.gender==='girl';   // the paper kid speaks as themself, so Arabic needs the right form
 const foodOf=k=>isPaper(k)?'🍎':foodOf(k);
 function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f.neutral||Object.values(f)[0]||''}
+// a girl's paper outfit: lilac dress with puff sleeves, a ribbon at the waist and pink shoes
+const DRESS=W=>`<g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="78,38 162,36 192,184 48,186"/></g>
+  <polygon points="98,178 94,214 112,214 114,178" fill="#C8916A" ${W}/><polygon points="128,178 128,214 146,214 142,178" fill="#C8916A" ${W}/>
+  <polygon points="84,210 116,208 118,226 80,226" fill="#E86AA8" ${W}/><polygon points="124,208 156,210 160,226 122,226" fill="#E86AA8" ${W}/>
+  <polygon points="68,54 28,104 42,113 80,72" fill="#C8916A" ${W}/><circle cx="32" cy="110" r="11" fill="#C8916A" ${W}/>
+  <polygon points="172,54 212,104 198,113 160,72" fill="#C8916A" ${W}/><circle cx="208" cy="110" r="11" fill="#C8916A" ${W}/>
+  <ellipse cx="74" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/><ellipse cx="166" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/>
+  <polygon points="84,96 156,94 192,182 48,184" fill="#B79CF2" ${W}/>
+  <polygon points="80,38 160,36 158,100 82,102" fill="#B79CF2" ${W}/>
+  <polygon points="81,92 159,90 159,104 81,106" fill="#8A6BD8"/>
+  <polygon points="120,98 104,88 104,110" fill="#E86AA8" ${W}/><polygon points="120,98 136,88 136,110" fill="#E86AA8" ${W}/><circle cx="120" cy="98" r="5" fill="#E86AA8"/>
+  <path d="M100,38 q20,14 40,-1" fill="none" stroke="#fff" stroke-width="5"/>
+  <g fill="#fff" opacity=".85"><circle cx="80" cy="160" r="4"/><circle cx="104" cy="140" r="4"/><circle cx="138" cy="146" r="4"/><circle cx="160" cy="166" r="4"/><circle cx="120" cy="170" r="4"/><circle cx="98" cy="122" r="3"/><circle cx="146" cy="122" r="3"/></g>`;
 function paperSVG(k,m){const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
   return `<svg viewBox="0 0 200 200" class="paper"><g class="bodyg">
   <image class="face" href="${faceUrl(k,m)}" x="44" y="0" width="112" height="114" preserveAspectRatio="xMidYMax meet"/>
-  <g transform="translate(35.5 76) scale(.5375)">
+  <g transform="translate(35.5 76) scale(.5375)">${girl(k)?DRESS(W):`
   <g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="60,40 180,36 172,170 68,172"/></g>
   <polygon points="88,165 82,214 108,216 112,166" fill="#3C4A7A" ${W}/><polygon points="130,166 134,216 160,214 154,165" fill="#3C4A7A" ${W}/>
   <polygon points="74,212 112,210 114,226 70,226" fill="#E24B4A" ${W}/><polygon points="128,210 166,212 170,226 126,226" fill="#E24B4A" ${W}/>
@@ -732,6 +745,7 @@ function paperSVG(k,m){const W='stroke="#fff" stroke-width="7" stroke-linejoin="
   <polygon points="60,40 180,36 172,170 68,172" fill="#C9CCD3" ${W}/>
   <path d="M96,40 q24,16 48,-1" fill="none" stroke="#3C4A7A" stroke-width="5"/>
   <g fill="#3C4A7A"><path d="M84,96 q18,-20 40,-6 l14,-10 l-4,14 q8,8 -6,12 l-44,2 z"/><circle cx="132" cy="88" r="2" fill="#fff"/></g>
+`}
   </g></g></svg>`}
 async function loadFaces(){const r=await sb.from('faces').select('kid_id,mood,image');if(r.error){console.warn(r.error);return}
   FACES={};for(const f of r.data)(FACES[f.kid_id]=FACES[f.kid_id]||{})[f.mood]=f.image;
