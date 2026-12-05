@@ -336,6 +336,16 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .pillrow{display:flex;gap:8px;flex-wrap:wrap}
 .pillrow button{padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;color:var(--ink)}
 .pillrow button[aria-pressed="true"]{background:var(--en);border-color:var(--en);color:#fff}
+/* the paper kid: stop-motion "boil" on the face, faces grid in the parent area */
+@keyframes boil{0%{transform:rotate(-1.6deg)}33%{transform:rotate(1.1deg) translate(1px,-1px)}66%{transform:rotate(-.4deg) translate(-1px,1px)}}
+svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;transform-origin:50% 90%}
+.motbox{width:100%;display:flex;flex-direction:column;gap:8px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.faceslot{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px dashed var(--line);border-radius:14px;padding:6px;cursor:pointer;background:var(--card)}
+.faceslot img{width:56px;height:56px;object-fit:contain}
+.faceslot b{width:56px;height:56px;display:grid;place-items:center;font-size:28px;color:var(--ink2)}
+.faceslot small{font-weight:700;font-size:13px;color:var(--ink2)}
+.upbtn{cursor:pointer;display:inline-flex;align-items:center}
 .dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dcard{border-radius:18px;padding:10px 12px;background:var(--cs);color:var(--c);display:flex;flex-direction:column;gap:2px}
 .dcard.ar{--c:var(--ar);--cs:var(--ar-soft)} .dcard.en{--c:var(--en);--cs:var(--en-soft)} .dcard.math{--c:var(--math);--cs:var(--math-soft)}
@@ -602,13 +612,13 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.6'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='2.7'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,levels:{ar:r.level_ar??r.level??2,en:r.level_en??r.level??2,math:r.level_math??r.level??2},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
+  lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined},days:{},motivator:r.motivator==='paper'?'paper':'pet',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
 const kidToRow=k=>({name:k.name,level:k.levels.math,level_ar:k.levels.ar,level_en:k.levels.en,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null});
 const dayFromRow=r=>({ar:{text:r.ar_text,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
@@ -701,10 +711,69 @@ function moodOf(kid){
   if(n===0 && kid.lastCompleteDay && kid.lastCompleteDay<addDays(t,-1)) return 'sleepy';
   return n===0?'hungry':'ok';
 }
-function petOf(kid,mood,wear){const l=petLevel(kid);return petSVG(kid.pet.type,{stage:stageOf(l),acc:accOf(l),mood:mood||moodOf(kid),wear:wear||kid.wearing})}
+/* ---------- the paper kid: the kid's own face on a paper body. Faces live in the faces table (members only), never in this public app. ---------- */
+const FACE_MOODS=['neutral','happy','laughing','hungry','sleepy','thinking','proud','surprised'];
+const FACE_NAME={neutral:['عادي','Neutral'],happy:['سعيد','Happy'],laughing:['يضحك','Laughing'],hungry:['جائع','Hungry'],sleepy:['نعسان','Sleepy'],thinking:['يفكّر','Thinking'],proud:['فخور','Proud'],surprised:['مندهش','Surprised']};
+let FACES={};   // kid id -> {mood: picture as a data URL}
+const isPaper=k=>!!k&&k.motivator==='paper'&&!!FACES[k.id]&&Object.keys(FACES[k.id]).length>0;
+const petName=k=>isPaper(k)?k.name:k.pet.name;
+const foodOf=k=>isPaper(k)?'🍎':foodOf(k);
+function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f.neutral||Object.values(f)[0]||''}
+function paperSVG(k,m){const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
+  return `<svg viewBox="0 0 200 200" class="paper"><g class="bodyg">
+  <image class="face" href="${faceUrl(k,m)}" x="44" y="0" width="112" height="114" preserveAspectRatio="xMidYMax meet"/>
+  <g transform="translate(35.5 76) scale(.5375)">
+  <g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="60,40 180,36 172,170 68,172"/></g>
+  <polygon points="88,165 82,214 108,216 112,166" fill="#3C4A7A" ${W}/><polygon points="130,166 134,216 160,214 154,165" fill="#3C4A7A" ${W}/>
+  <polygon points="74,212 112,210 114,226 70,226" fill="#E24B4A" ${W}/><polygon points="128,210 166,212 170,226 126,226" fill="#E24B4A" ${W}/>
+  <polygon points="64,48 22,104 38,114 76,70" fill="#C9CCD3" ${W}/><circle cx="28" cy="112" r="12" fill="#C8916A" ${W}/>
+  <polygon points="176,48 214,104 200,114 166,70" fill="#C9CCD3" ${W}/><circle cx="208" cy="112" r="12" fill="#C8916A" ${W}/>
+  <polygon points="60,40 180,36 172,170 68,172" fill="#C9CCD3" ${W}/>
+  <path d="M96,40 q24,16 48,-1" fill="none" stroke="#3C4A7A" stroke-width="5"/>
+  <g fill="#3C4A7A"><path d="M84,96 q18,-20 40,-6 l14,-10 l-4,14 q8,8 -6,12 l-44,2 z"/><circle cx="132" cy="88" r="2" fill="#fff"/></g>
+  </g></g></svg>`}
+async function loadFaces(){const r=await sb.from('faces').select('kid_id,mood,image');if(r.error){console.warn(r.error);return}
+  FACES={};for(const f of r.data)(FACES[f.kid_id]=FACES[f.kid_id]||{})[f.mood]=f.image;
+  if(['profiles','home','parent','done'].includes(UI.screen))render()}
+// a face picture -> trimmed, small, with a white paper-cut border and a soft shadow (drawn here, before saving)
+function bakeFace(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};
+  im.onload=()=>{URL.revokeObjectURL(u);
+    const s0=Math.min(1,900/Math.max(im.width,im.height)),t=document.createElement('canvas');t.width=Math.round(im.width*s0);t.height=Math.round(im.height*s0);
+    const tx=t.getContext('2d');tx.drawImage(im,0,0,t.width,t.height);
+    const d=tx.getImageData(0,0,t.width,t.height),px=d.data;let x0=t.width,y0=t.height,x1=-1,y1=-1;
+    for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4+3;if(px[i]<90)px[i]=0;else{px[i]=255;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<0)return rej(new Error('empty'));tx.putImageData(d,0,0);
+    const sw=x1-x0+1,shh=y1-y0+1,B=9,PAD=B+8,s=Math.min(1,320/sw),w=Math.round(sw*s),h=Math.round(shh*s);
+    const mk=()=>{const c=document.createElement('canvas');c.width=w+PAD*2;c.height=h+PAD*2;return c};
+    const draw=(ctx,dx,dy)=>ctx.drawImage(t,x0,y0,sw,shh,dx,dy,w,h);
+    const m=mk(),mx=m.getContext('2d');for(let a=0;a<360;a+=10){const r=a*Math.PI/180;draw(mx,PAD+Math.cos(r)*B,PAD+Math.sin(r)*B)}
+    mx.globalCompositeOperation='source-in';mx.fillStyle='#fff';mx.fillRect(0,0,m.width,m.height);
+    const sh=mk(),sx=sh.getContext('2d');sx.drawImage(m,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#1D2748';sx.fillRect(0,0,sh.width,sh.height);
+    const c=mk(),x=c.getContext('2d');x.globalAlpha=.22;x.drawImage(sh,4,6);x.globalAlpha=1;x.drawImage(m,0,0);draw(x,PAD,PAD);
+    let url=c.toDataURL('image/webp',.86);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');res(url)};
+  im.src=u})}
+// one slot (mood given) or many files at once (the mood is read from each file name, like zain-happy.png)
+async function uploadFaces(kid,files,mood){let ok=0,skipped=0;showToast(L('جارٍ حفظ الوجوه…','Saving faces…'));
+  for(const f of files){const m=mood||FACE_MOODS.find(x=>f.name.toLowerCase().includes(x));if(!m){skipped++;continue}
+    try{const image=await bakeFace(f);const r=await sb.from('faces').upsert({kid_id:kid.id,mood:m,image,updated_at:new Date().toISOString()},{onConflict:'kid_id,mood'});
+      if(failed(r)){skipped++;continue}(FACES[kid.id]=FACES[kid.id]||{})[m]=image;ok++}catch(e){console.warn(e);skipped++}}
+  showToast(L(`حُفظ ${ok} من الوجوه`,`Saved ${ok} face${ok===1?'':'s'}`)+(skipped?L(` · لم يُحفظ ${skipped}`,` · ${skipped} skipped`):''));sfx(ok?'yay':'no');render()}
+/* lively recorded sounds for the paper kid (made with ElevenLabs; plain sound effects, nobody's real voice) */
+const CLIPS={laugh:['laugh1','laugh2','laugh3'],eat:['eat1','eat2','eat3'],yawn:['yawn1','yawn2'],growl:['growl1','growl2'],gasp:['gasp1','gasp2'],cheer:['cheer1','cheer2'],hmm:['hmm1','hmm2'],aww:['aww1','aww2'],flip:['flip'],snore:['snore1']};
+const clipNow={};
+function clip(n,vol=.85){try{const c=CLIPS[n];if(!c)return;if(clipNow[n])clipNow[n].pause();const a=new Audio(`sfx/${pick(c)}.mp3`);a.volume=vol;a.play().catch(()=>{});clipNow[n]=a}catch(e){}}
+// swap the face for a moment (no redraw), with a paper rustle and an optional sound
+function paperReact(mood,sound,ms=2400){const k=curKid();if(!isPaper(k))return;
+  const im=document.querySelector('#petwrap .face');if(im)im.setAttribute('href',faceUrl(k,mood));
+  clearTimeout(paperReact.t);paperReact.t=setTimeout(()=>{const i=document.querySelector('#petwrap .face'),kk=curKid();if(i&&kk&&isPaper(kk))i.setAttribute('href',faceUrl(kk,UI.feed&&UI.feed.kid===kk.id?'hungry':moodOf(kk)))},ms);
+  clip('flip',.35);if(sound)clip(sound)}
+function kidVoice(k){if(isPaper(k))paperReact('happy','laugh',2200);else petVoice(k.pet.type)}
+function petOf(kid,mood,wear){if(isPaper(kid))return paperSVG(kid,mood||moodOf(kid));const l=petLevel(kid);return petSVG(kid.pet.type,{stage:stageOf(l),acc:accOf(l),mood:mood||moodOf(kid),wear:wear||kid.wearing})}
 
 /* ---------- sound + speech ---------- */
 let actx;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 function tone(f0,f1,dur,delay=0,type='triangle',vol=.14){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+delay;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.03)}
 const SFX2={giggle:()=>[900,1150,980,1250,1080].forEach((f,i)=>tone(f,f*1.15,.06,i*.08)),purr:()=>tone(70,58,.45,0,'sawtooth',.05),chomp:()=>[0,.18,.36].forEach(d=>tone(240,120,.08,d,'square',.06)),snore:()=>tone(170,110,.6,0,'sine',.14)};
 // each animal has its own little voice
@@ -951,7 +1020,7 @@ function finishTask(type){
   if(all&&!albumOf(kid).includes(t)){(S.album[kid.id]=S.album[kid.id]||[]).push(t);UI.newSticker=t}
   // the snack is saved already; the kid now feeds it to the pet by hand on the home screen
   const prev=UI.feed&&UI.feed.kid===kid.id?UI.feed:null;
-  UI.feed={kid:kid.id,food:PETS[kid.pet.type].food,leveled:after>before||!!prev?.leveled,grew:stageOf(after)>st0||!!prev?.grew,fromStage:prev?prev.fromStage:st0,all};
+  UI.feed={kid:kid.id,food:foodOf(kid),leveled:after>before||!!prev?.leveled,grew:stageOf(after)>st0||!!prev?.grew,fromStage:prev?prev.fromStage:st0,all};
   sfx('yay');go('home');
 }
 
@@ -964,7 +1033,7 @@ function screenProfiles(){
     return `<button class="kid" data-act="pickKid" data-id="${k.id}" aria-label="${esc(k.name)}">
       <div class="kid-pet">${petOf(k)}</div>
       <div class="kid-name">${esc(k.name)}</div>
-      <div class="kid-meta">${esc(k.pet.name)} · ${L('المستوى','level')} ${petLevel(k)}</div>
+      <div class="kid-meta">${isPaper(k)?'':esc(k.pet.name)+' · '}${L('المستوى','level')} ${petLevel(k)}</div>
       <div class="dots3" aria-label="${L(`أنجز ${doneCount(k)} من 3 اليوم`,`${doneCount(k)} of 3 done today`)}">${dots}</div>
     </button>`}).join('');
   return `<div class="wrap">
@@ -976,7 +1045,7 @@ function screenProfiles(){
 }
 
 function screenHome(){
-  const kid=curKid(),d=getDay(kid),n=doneCount(kid),mood=moodOf(kid),lvl=petLevel(kid),food=PETS[kid.pet.type].food,pn=esc(kid.pet.name);
+  const kid=curKid(),d=getDay(kid),n=doneCount(kid),mood=moodOf(kid),lvl=petLevel(kid),food=foodOf(kid),pn=esc(petName(kid));
   const feedNow=UI.feed&&UI.feed.kid===kid.id;
   const say=feedNow?L(`اسحب ${food} إلى فمي! 😋`,`Drag the ${food} to my mouth! 😋`):UI.greetUntil>Date.now()?greetLine(kid):moodLine(kid);
   const card=(t,title,iconHtml,sub,subCls)=>`<button class="task ${t} ${d[t].done?'done':''}" data-act="openTask" data-t="${t}">
@@ -1068,40 +1137,41 @@ function screenDone(){
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${L('أنهيت مهمّات اليوم!','All done for today!')}</h1>
-    ${UI.leveled?`<div class="levelup">${L(`${esc(kid.pet.name)} كبر إلى المستوى ${lvl}!`,`${esc(kid.pet.name)} grew to level ${lvl}!`)}</div>`:''}
-    <div class="pet-wrap happy">${petOf(kid,'happy')}</div>
+    ${UI.leveled?`<div class="levelup">${L(`${esc(petName(kid))} كبر إلى المستوى ${lvl}!`,`${esc(petName(kid))} grew to level ${lvl}!`)}</div>`:''}
+    <div class="pet-wrap happy">${petOf(kid,isPaper(kid)?'proud':'happy')}</div>
     <div class="stats">
       <div class="stat"><b class="ltr">3 / 3</b><span>${L('مهمّات منجزة','tasks done')}</span></div>
       <div class="stat"><b>${liveStreak(kid)}</b><span>${L('أيام متتالية','days in a row')}</span></div>
       <div class="stat"><b>${lvl}</b><span>${L('مستوى الحيوان','pet level')}</span></div>
     </div>
     ${UI.newSticker?`<div class="newstk"><b>${stickerFor(kid,UI.newSticker)}</b><span>${L('ملصق جديد في ألبومك!','A new sticker for your album!')}</span></div>`:''}
-    ${(()=>{const g=UI.newSticker&&ROOM.find(r=>r.n===albumOf(kid).length);return g?`<div class="newstk"><b>${g.e}</b><span>${L(`هدية جديدة لغرفة ${esc(kid.pet.name)}!`,`A new gift for ${esc(kid.pet.name)}'s room!`)}</span></div>`:''})()}
+    ${(()=>{const g=UI.newSticker&&ROOM.find(r=>r.n===albumOf(kid).length);return g?`<div class="newstk"><b>${g.e}</b><span>${L(`هدية جديدة لغرفة ${esc(petName(kid))}!`,`A new gift for ${esc(petName(kid))}'s room!`)}</span></div>`:''})()}
     <p class="muted" style="font-weight:700;margin:0">${L('سيستمع أهلك لقراءتك ويعطونك نجومًا. مهمّات جديدة عند منتصف الليل.','Your grown-up will listen and give bonus stars. New tasks come at midnight.')}</p>
-    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">${L('شاهد','See')} ${esc(kid.pet.name)}</button><button class="btn" data-act="openAlbum">📒 ${L('ألبومي','My album')}</button><button class="btn" data-act="toProfiles">${L('تغيير المتعلّم','Switch learner')}</button></div>
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">${L('شاهد','See')} ${esc(petName(kid))}</button><button class="btn" data-act="openAlbum">📒 ${L('ألبومي','My album')}</button><button class="btn" data-act="toProfiles">${L('تغيير المتعلّم','Switch learner')}</button></div>
   </div>`;
 }
 
 function screenGrow(){
-  const kid=curKid(),g=UI.grow,pn=esc(kid.pet.name),lbl=PETS[kid.pet.type].label.toLowerCase();
-  const title=g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
+  const kid=curKid(),g=UI.grow,pn=esc(petName(kid)),lbl=PETS[kid.pet.type].label.toLowerCase();
+  const title=isPaper(kid)?L(`${pn} كبر!`,`${pn} grew up!`):g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${title}</h1>
-    <div class="grow-row"><div class="grow-old">${petSVG(kid.pet.type,{stage:g.from,mood:'ok',wear:kid.wearing})}</div><div class="grow-arrow" aria-hidden="true">${L('←','→')}</div><div class="pet-wrap happy">${petOf(kid,'happy')}</div></div>
+    <div class="grow-row"><div class="grow-old">${isPaper(kid)?paperSVG(kid,'neutral'):petSVG(kid.pet.type,{stage:g.from,mood:'ok',wear:kid.wearing})}</div><div class="grow-arrow" aria-hidden="true">${L('←','→')}</div><div class="pet-wrap happy">${petOf(kid,isPaper(kid)?'proud':'happy')}</div></div>
     <p class="muted" style="font-weight:700;margin:0">${g.to>=2?L('انظر كم كبر! أنت تعتني به جيدًا.','Look how big! You take great care of your pet.'):L('انظر كم كبر! استمر في المهمّات ليكبر أكثر.','Look how much it grew! Keep doing your tasks to grow it more.')}</p>
     <div class="row" style="justify-content:center"><button class="btn primary" data-act="growOk">${L('رائع!','Hooray!')}</button></div>
   </div>`;
 }
 
 function screenShop(){
-  const kid=curKid(),sh=UI.shop,pn=esc(kid.pet.name),bal=balance(kid),lv=petLevel(kid),stage=stageOf(lv),acc=accOf(lv),sel=sh.sel;
+  const kid=curKid(),sh=UI.shop,pn=esc(petName(kid)),bal=balance(kid),lv=petLevel(kid),stage=stageOf(lv),acc=accOf(lv),sel=sh.sel;
   const prev={...kid.wearing};if(sel){if(sel==='sky')delete prev.bg;else prev[SLOT_OF[sel]]=sel}
   const worn=id=>SLOT_OF[id]==='bg'?(kid.wearing.bg||'sky')===id:kid.wearing[SLOT_OF[id]]===id;
-  const tabs=Object.keys(SHOP).map(t=>`<button class="ptab" role="tab" aria-selected="${sh.tab===t}" data-act="shopTab" data-k="${t}">${L(...TAB_NAME[t])}</button>`).join('');
+  if(isPaper(kid))sh.tab='bg';
+  const tabs=(isPaper(kid)?['bg']:Object.keys(SHOP)).map(t=>`<button class="ptab" role="tab" aria-selected="${sh.tab===t}" data-act="shopTab" data-k="${t}">${L(...TAB_NAME[t])}</button>`).join('');
   const items=SHOP[sh.tab].map(([id,price])=>{
     const w={...kid.wearing};if(sh.tab!=='bg')w[sh.tab]=id;
-    const pic=sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:kid.wearing})}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
+    const pic=sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${isPaper(kid)?paperSVG(kid,'happy'):petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:kid.wearing})}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
     const tag=worn(id)?`<span class="tag on">${L('مستخدم','In use')}</span>`:owns(kid,id)?`<span class="tag own">${L('عندك','Yours')}</span>`:`<span class="tag price">${ic('star')} ${price}</span>`;
     return `<button class="item" aria-pressed="${sel===id}" data-act="shopSel" data-k="${id}">${pic}<span>${L(...ITEM_NAME[id])}</span>${tag}</button>`}).join('');
   let act;
@@ -1191,10 +1261,16 @@ function screenParent(){
       const del=UI.confirm===k.id
         ?`<span class="danger" style="font-weight:700">${L(`حذف ${esc(k.name)} وحيوانه؟`,`Remove ${esc(k.name)} and their pet?`)}</span><button class="btn small" data-act="delKid" data-id="${k.id}">${L('حذف','Remove')}</button><button class="btn small" data-act="cancelConfirm">${L('إبقاء','Keep')}</button>`
         :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
+      const paper=k.motivator==='paper',fs=FACES[k.id]||{};
+      const mot=`<div class="motbox"><div class="pillrow" role="group" aria-label="${L('ما الذي يعتني به','What they look after')}"><button aria-pressed="${!paper}" data-act="setMot" data-id="${k.id}" data-k="pet">🐾 ${L('حيوان أليف','A pet')}</button><button aria-pressed="${paper}" data-act="setMot" data-id="${k.id}" data-k="paper">✂️ ${L('قصاصة ورق بوجهه','A paper cut-out of them')}</button></div>
+        ${paper?`<div class="faces">${FACE_MOODS.map(m=>`<label class="faceslot">${fs[m]?`<img src="${fs[m]}" alt="">`:'<b>+</b>'}<small>${L(...FACE_NAME[m])}</small><input type="file" accept="image/*" hidden data-face="${m}" data-id="${k.id}"></label>`).join('')}</div>
+        <div class="row"><label class="btn small upbtn">${L('ارفع كل الوجوه مرة واحدة','Upload all faces at once')}<input type="file" accept="image/*" multiple hidden data-face="" data-id="${k.id}"></label></div>
+        <p class="note" style="margin:0">${L('صور الوجه بخلفية شفافة (PNG). عند رفع الكل، يحتوي اسم كل ملف على التعبير بالإنجليزية مثل happy أو sleepy. الصور تُحفظ في حساب العائلة فقط.','Face cut-outs with a transparent background (PNG). For "upload all", each file name holds the mood in English, like happy or sleepy. The pictures stay in your family account only.')}</p>
+        ${Object.keys(fs).length?'':`<p class="note danger" style="margin:0">${L('لا توجد وجوه بعد، لذلك يظهر الحيوان حتى ترفعها.','No faces yet, so the pet shows until you add some.')}</p>`}`:''}</div>`;
       return `<div class="prow"><div class="mini">${petOf(k)}</div>
-        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
+        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isPaper(k)?`${L('قصاصة ورق','Paper cut-out')} · ${L('المستوى','level')} ${petLevel(k)} · ${k.stars||0} ${L('نجوم','stars')}`:isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
         <div class="row">${del}</div>
-        <div class="lvrow">${sels}</div></div>`}).join('');
+        <div class="lvrow">${sels}</div>${mot}</div>`}).join('');
     body=`<div class="panel">${rows||`<div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b>${L('أضف طفلًا لتبدأ.','Add a kid to get started.')}</div>`}</div>
       <div><button class="btn primary" data-act="addKid">${ic('plus')} ${L('أضف متعلّمًا','Add a learner')}</button></div>
       <p class="note">${L('لكل مادة مستوى خاص بها. تغيير مستوى مادة يغيّر مهمّتها اليوم إن لم ينجزها الطفل بعد، وإلا فمن الغد.',"Each subject has its own level. Changing one changes today's task for that subject if the kid hasn't done it yet, otherwise from tomorrow.")}</p>`;
@@ -1311,12 +1387,12 @@ function confetti(){
 
 /* ---------- actions ---------- */
 const A={
-  pickKid:el=>{UI.kidId=el.dataset.id;UI.newSticker=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>petVoice(k.pet.type),250)},
+  pickKid:el=>{UI.kidId=el.dataset.id;UI.newSticker=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},
   shopTab:el=>{UI.shop.tab=el.dataset.k;UI.shop.sel=null;sfx('tap');render()},
   shopSel:el=>{UI.shop.sel=el.dataset.k;sfx('pop');render()},
-  shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>petVoice(k.pet.type),700);showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
-  shopWear:el=>{const k=curKid();wearItem(k,el.dataset.k);saveShop(k);sfx('pop');petVoice(k.pet.type);render()},
+  shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>kidVoice(k),700);showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
+  shopWear:el=>{const k=curKid();wearItem(k,el.dataset.k);saveShop(k);sfx('pop');render();kidVoice(k)},
   shopOff:el=>{const k=curKid(),w={...k.wearing};delete w[SLOT_OF[el.dataset.k]];k.wearing=w;saveShop(k);sfx('tap');render()},
   openAlbum:()=>{sfx('tap');go('album')},
   growOk:()=>{sfx('tap');go(UI.grow?.next||'home')},
@@ -1366,6 +1442,7 @@ const A={
     }
   },
   pinDel:()=>{UI.pin=UI.pin.slice(0,-1);render()},
+  setMot:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(!k)return;k.motivator=el.dataset.k==='paper'?'paper':'pet';sb.from('kids').update({motivator:k.motivator}).eq('id',k.id).then(failed);sfx('tap');render()},
   ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;if(UI.ptab==='progress')loadHist();render()},
   dashKid:el=>{UI.dash.kid=el.dataset.k;render()},
   dashDays:el=>{UI.dash.days=+el.dataset.k;render()},
@@ -1471,9 +1548,17 @@ const LINES={
   sleepy:{ar:()=>['هاه؟ أنا نعسان… أيقظني بمهمة!','خخخ… خمس دقائق أخرى…','أنا نائم… مهمة واحدة توقظني!'],en:()=>['Huh? So sleepy… wake me with a task!','Zzz… five more minutes…','Sleeping… one task will wake me!']},
   hungry:{ar:f=>[`بطني تقرقر… أريد ${f}!`,'هل نبدأ مهمة؟ أنا جائع!'],en:f=>[`My tummy is rumbling… I want a ${f}!`,'Shall we start a task? I am hungry!']},
 };
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const petLine=(k,arg)=>pick(LINES[k][isAr()?'ar':'en'](arg));
-function moodLine(kid){const n=doneCount(kid),mood=moodOf(kid),food=PETS[kid.pet.type].food;
+const PAPER_LINES={
+  tap:{ar:n=>['هيهي! تاني!','بص الحركة دي!','إنت أحسن صاحب ليّا!','يلا نلعب؟','واو! أنا سريع!','أنا أقوى واحد في الدنيا!'],en:LINES.tap.en},
+  wow:{ar:()=>['إيه ده؟! بجد؟!','واااو!','هه؟ إيه ده؟!'],en:()=>['Whoa! Really?!','Wooow!','Huh? What was that?!']},
+  tickle:{ar:()=>['هههههه بس بقى! بتزغزغني!','لأ لأ لأ! هههههه','حرام عليك! ههههه'],en:LINES.tickle.en},
+  stroke:{ar:()=>['الله! شكراً!','أنا مبسوط خالص!','حلو أوي كده 💕'],en:()=>['Aww, thank you!','I am so happy!','That feels nice 💕']},
+  sleepy:{ar:()=>['أنا نعسان أوي… صحّيني بمهمة!','عايز أنام شوية…','هاااا… مهمة واحدة تصحّيني!'],en:LINES.sleepy.en},
+  hungry:{ar:()=>['أنا جعان أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايز آكل!','يا جماعة أنا هموت من الجوع!'],en:LINES.hungry.en},
+};
+const petLine=(k,arg)=>pick(((isPaper(curKid())&&PAPER_LINES[k])||LINES[k])[isAr()?'ar':'en'](arg));
+function moodLine(kid){const n=doneCount(kid),mood=moodOf(kid),food=foodOf(kid);
+  if(isPaper(kid)&&isAr())return {hungry:`أنا جعان! كل مهمة بتديني ${food}`,ok:`حلو أوي! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'}!`,happy:'أنا شبعان ومبسوط خالص! 💕',sleepy:'خخخ… وحشتني امبارح. صحّيني بمهمة!'}[mood];
   return isAr()?{hungry:`أنا جائع! كل مهمة تعطيني ${food}`,ok:`لذيذ! ${n===2?'بقيت مهمة واحدة':'بقيت مهمتان'}!`,happy:'أنا شبعان وسعيد جدًا! المسني 💕',sleepy:'خخخ… اشتقت إليك أمس. أيقظني بمهمة!'}[mood]
     :{hungry:`I'm hungry! Each task gives me a ${food}`,ok:`Yum! ${3-n} more to go!`,happy:"I'm so full and happy! Pet me 💕",sleepy:'Zzz… I missed you yesterday. Wake me with a task!'}[mood]}
 function greetLine(kid){const h=new Date().getHours(),n=esc(kid.name),st=liveStreak(kid);
@@ -1483,19 +1568,25 @@ function petSay(t){const b=document.getElementById('petsay');if(b){b.textContent
 function fxAt(x,y,ch){const st=document.querySelector('.stage');if(!st)return;const r=st.getBoundingClientRect(),e=document.createElement('span');e.className='fx';e.textContent=ch;e.style.left=(x-r.left-14)+'px';e.style.top=(y-r.top-24)+'px';st.appendChild(e);setTimeout(()=>e.remove(),1100)}
 function trick(el,c,ms){el.classList.remove('t-hop','t-spin','t-squish','t-wiggle','t-jump');void el.offsetWidth;el.classList.add(c);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove(c),ms||1300)}
 function petTap(e,el){const kid=curKid();if(!kid)return;const r=el.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,mood=moodOf(kid);
+  if(isPaper(kid)){
+    if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine('sleepy'));paperReact('sleepy','yawn');return}
+    if(fy>.55&&fx>.25&&fx<.75){trick(el,'t-wiggle',1200);petSay(petLine('tickle'));paperReact('laughing','laugh',2800);fxAt(e.clientX,e.clientY,'✨');return}
+    if(mood==='hungry'&&Math.random()<.5){trick(el,'t-squish',900);petSay(petLine('hungry',foodOf(kid)));paperReact('hungry','growl');return}
+    const [m,snd]=pick([['laughing','laugh'],['surprised','gasp'],['thinking','hmm'],['happy',null]]);
+    trick(el,pick(['t-hop','t-jump','t-squish']));petSay(petLine(m==='laughing'?'tickle':m==='surprised'?'wow':'tap',kid.name));paperReact(m,snd);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']));return}
   if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine('sleepy'));sfx('snore');return}
   if(fy>.62&&fx>.3&&fx<.7){trick(el,'t-wiggle',1200);petSay(petLine('tickle'));sfx('giggle');fxAt(e.clientX,e.clientY,'✨');return}
-  if(mood==='hungry'&&Math.random()<.4){trick(el,'t-squish',900);petSay(petLine('hungry',PETS[kid.pet.type].food));petVoice(kid.pet.type);return}
+  if(mood==='hungry'&&Math.random()<.4){trick(el,'t-squish',900);petSay(petLine('hungry',foodOf(kid)));petVoice(kid.pet.type);return}
   trick(el,pick(['t-hop','t-spin','t-jump','t-squish']));petSay(petLine('tap',kid.name));petVoice(kid.pet.type);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']))}
 function feedPet(el){const kid=curKid();if(!kid||!UI.feed||el._eaten)return;el._eaten=true;
   const pet=document.getElementById('petwrap'),st=el.parentElement.getBoundingClientRect(),pr=pet.getBoundingClientRect(),fr=el.getBoundingClientRect();
   el.style.cssText=`left:${fr.left-st.left}px;top:${fr.top-st.top}px;right:auto`;void el.offsetWidth;
   el.classList.remove('drag');el.classList.add('go');el.style.left=(pr.left-st.left+pr.width/2-44)+'px';el.style.top=(pr.top-st.top+pr.height*.62-44)+'px';
-  setTimeout(()=>{el.remove();pet.classList.add('munch');sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)},350);
+  setTimeout(()=>{el.remove();pet.classList.add('munch');if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
   setTimeout(()=>afterFeed(kid),1800)}
 function afterFeed(kid){const f=UI.feed;if(!f||UI.screen!=='home'||UI.kidId!==kid.id)return;UI.feed=null;
-  if(f.grew){UI.grow={from:f.fromStage,to:stageOf(petLevel(kid)),next:f.all?'done':'home'};UI.leveled=f.leveled;sfx('fanfare');go('grow');return}
-  if(f.all){UI.leveled=f.leveled;sfx('fanfare');go('done');return}
+  if(f.grew){UI.grow={from:f.fromStage,to:stageOf(petLevel(kid)),next:f.all?'done':'home'};UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('grow');return}
+  if(f.all){UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('done');return}
   UI.fed={leveled:f.leveled};render();setTimeout(()=>{UI.fed=null},2600)}
 let PT=null,DRAG=null,lastPurr=0;
 app.addEventListener('pointerdown',e=>{
@@ -1512,8 +1603,8 @@ app.addEventListener('pointermove',e=>{
   PT.dist+=Math.hypot(e.clientX-PT.lx,e.clientY-PT.ly);PT.lx=e.clientX;PT.ly=e.clientY;
   if(PT.dist>30){const now=Date.now();
     if(now-PT.lastFx>150){PT.lastFx=now;fxAt(e.clientX,e.clientY,'💕')}
-    if(!PT.stroked){PT.stroked=true;petSay(petLine('stroke'))}
-    if(now-lastPurr>700){lastPurr=now;sfx('purr')}}
+    if(!PT.stroked){PT.stroked=true;petSay(petLine('stroke'));paperReact('happy',null,2200)}
+    if(now-lastPurr>700&&!isPaper(curKid())){lastPurr=now;sfx('purr')}}
 });
 function endPointer(e){
   if(DRAG){const d=DRAG;DRAG=null;
@@ -1529,7 +1620,8 @@ app.addEventListener('pointercancel',endPointer);
 
 app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;const f=A[el.dataset.act];if(f)f(el)});
 app.addEventListener('input',e=>{if(e.target.classList.contains('seek')&&PL.a){PL.dragging=true;PL.a.currentTime=+e.target.value;syncPlayer();return}const b=e.target.dataset.bind;if(b&&UI.add){UI.add[b]=e.target.value;const er=document.getElementById('adderr');if(er)er.textContent=''}});
-app.addEventListener('change',e=>{if(e.target.classList.contains('seek')){PL.dragging=false;return}if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
+app.addEventListener('change',e=>{if(e.target.classList.contains('seek')){PL.dragging=false;return}
+  if(e.target.dataset.face!==undefined&&e.target.files&&e.target.files.length){const k=S.kids.find(x=>x.id===e.target.dataset.id);if(k)uploadFaces(k,[...e.target.files],e.target.dataset.face||null);e.target.value='';return}if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
 // remember when recording stopped, for the duration shown to parents
 const _stop=stopRec;stopRec=function(){REC.stopAt=Date.now();_stop()};
 // new day at midnight: refresh the home and profile screens
@@ -1560,7 +1652,7 @@ async function onSession(session){
     const me=(m.data||[]).find(x=>x.user_id===id);
     if(!me){notice(L('هذا الحساب غير مضاف إلى خمبولاتة بعد.',"This account isn't set up for خمبولاتة yet."),true);return}
     myName=me.display_name||session.user.email;
-    await loadAll();
+    await loadAll();loadFaces();
   }catch(e){console.warn(e);notice(L('تعذّر الوصول إلى حساب العائلة. تأكد من الإنترنت وأعد فتح التطبيق.',"Couldn't reach the family account. Check the internet and reopen the app."),true);return}
   UI.screen='profiles';render();subscribeLive();
 }
