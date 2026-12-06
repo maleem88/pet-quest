@@ -317,12 +317,6 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .player{width:100%;display:flex;align-items:center;gap:12px}
 .player .seek{flex:1;min-width:0;height:32px;accent-color:var(--en);margin:0}
 .player .ptime{font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
-.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
-.stk{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
-.stk b{font-size:46px;line-height:1.1}
-.stk span{font-size:13px;color:var(--ink2);font-weight:700}
-.stk.new{border-color:var(--sun);border-width:3px;animation:pop .5s both}
-.stk.locked b{filter:grayscale(1);opacity:.35}
 .newstk{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--sun);border-radius:20px;padding:8px 18px;font-weight:800;animation:pop .5s .6s both}
 .newstk b{font-size:44px;line-height:1}
 .grow-row{display:flex;align-items:flex-end;gap:10px;justify-content:center}
@@ -382,6 +376,65 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .hintbox .hb-ic{font-size:30px;line-height:1}
 .hintbox .hb-go{margin-inline-start:auto;display:inline-flex;gap:6px;align-items:center;background:var(--sun);border-radius:14px;padding:6px 14px;font-size:17px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* hero story */
+.stage.herostage{--grass:#3A2F6E;--grass2:#2A2150;background:radial-gradient(circle at 70% 40%,#8E7CC3,#2A2150 75%);border-color:#4C4870}
+.herostage>.hs-sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.herostage>.hs-shadow{position:absolute;left:3%;top:20%;width:34%;max-width:190px;z-index:0;pointer-events:none}
+.herostage>.stplay{position:absolute;left:calc(3% + min(17%,95px));top:calc(20% + min(16vw,90px));transform:translate(-50%,-50%);z-index:4}
+.herostage>.stplay{position:absolute}
+.herostage.playing>.stplay{animation:none;width:52px;height:52px;font-size:20px;left:14px;top:14px;transform:none;background:rgba(29,39,72,.75)}
+.hs-pw .stpwi.on{box-shadow:0 0 0 4px #FFD34D,0 0 18px #FFD34D}
+.herostage>.hs-pw{position:absolute;right:14px;top:18%;z-index:3;display:flex;flex-direction:column;gap:10px}
+.hs-pw .stpwi{width:46px;height:46px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.herostage .pet-wrap{transform:translateX(10%)}
+.herostage .petinfo,.herostage .snacks,.herostage .bubble{z-index:2}
+.herostage.playing .stshadow{animation:stshade 2.4s ease-in-out infinite}
+.stintro{position:relative;border:5px solid #fff;border-radius:18px;overflow:hidden;margin:0 auto 12px;max-width:440px;box-shadow:0 3px 0 rgba(29,39,72,.12),0 10px 24px rgba(29,39,72,.15);cursor:pointer}
+.stintro svg{display:block;width:100%;height:auto}
+.stplay{position:absolute;left:24%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#E8434F;font-size:30px;box-shadow:0 4px 0 #A3202B,0 8px 20px rgba(0,0,0,.3);animation:stpulse 1.4s ease-in-out infinite;cursor:pointer}
+.stintro.playing .stplay{animation:none;width:52px;height:52px;font-size:20px;left:8px;top:8px;transform:none;background:rgba(29,39,72,.75)}
+.stpwi{opacity:.35;transition:opacity .4s}.stpwi.on{opacity:1}.stpwi.on circle{filter:drop-shadow(0 0 8px #FFD34D)}
+.stintro.playing .stshadow{animation:stshade 2.4s ease-in-out infinite}@keyframes stshade{50%{opacity:.7}}
+
+.story .who{font-family:"Lalezar",var(--f-ar);font-weight:400;font-size:22px}
+.strank{background:#1D2748;color:#fff}.strank small{opacity:.7}
+.stsub{font-weight:700;opacity:.7;margin:2px 4px 10px;line-height:1.5}
+.stpowers{background:#fff;border-radius:18px;box-shadow:0 3px 0 rgba(29,39,72,.12),0 8px 20px rgba(29,39,72,.12);padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stpw{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;font-size:13.5px;text-align:center;line-height:1.2}
+.stico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:19px}
+.stsm{font-size:12px;opacity:.6}
+.stbar{height:10px;width:100%;border-radius:8px;background:#ECE7F3;overflow:hidden;margin-top:2px}.stbar i{display:block;height:100%;border-radius:8px;transition:width 1.1s cubic-bezier(.3,1.4,.5,1)}
+.stmap{overflow:hidden;border-radius:22px;box-shadow:0 3px 0 rgba(29,39,72,.12),0 10px 24px rgba(29,39,72,.15);border:5px solid #fff;max-width:440px;margin:0 auto}
+.stmap svg{display:block;width:100%;height:auto}
+.ststop{cursor:pointer}
+.stpulse{animation:stpulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes stpulse{50%{transform:scale(1.18)}}
+.stbob{animation:stbob 1.6s ease-in-out infinite}@keyframes stbob{50%{transform:translateY(-3px)}}
+.stcomic{position:fixed;inset:0;background:#F1E6D2 repeating-linear-gradient(35deg,rgba(0,0,0,.02) 0 2px,transparent 2px 6px);z-index:60;overflow-y:auto;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:#1D2748}
+.stcwrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+.stchead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.stctitle{font-family:Lalezar,system-ui;font-size:21px;flex:1;line-height:1.2}
+.stpg{font-weight:800;opacity:.55}
+.stx{width:42px;height:42px;border-radius:14px;border:0;background:#fff;font-size:20px;box-shadow:0 3px 0 rgba(29,39,72,.18);cursor:pointer}
+.stbtn{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:14px;padding:9px 14px;background:#fff;color:#1D2748;box-shadow:0 3px 0 rgba(29,39,72,.18);cursor:pointer}
+.stbtn.go{background:#E8434F;color:#fff;box-shadow:0 3px 0 #A3202B}
+.stpanel{position:relative;border:5px solid #fff;border-radius:10px;overflow:hidden;margin:0 0 14px;box-shadow:0 3px 0 rgba(29,39,72,.15),0 8px 18px rgba(29,39,72,.14);opacity:0;transform:translateY(16px) rotate(var(--r,0deg));transition:opacity .45s,transform .55s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
+.stpanel.in{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}
+.stpanel svg{display:block;width:100%;height:auto}
+.stcap{position:absolute;top:8px;right:8px;max-width:78%;background:#FFE58A;border:2.5px solid #1D2748;border-radius:6px;padding:4px 9px;font-weight:800;font-size:14.5px;line-height:1.45;box-shadow:2px 2px 0 #1D2748}
+.stbub{position:absolute;background:#fff;border:2.5px solid #1D2748;border-radius:16px;padding:5px 11px;font-weight:800;font-size:15px;line-height:1.4;max-width:62%;box-shadow:2px 2px 0 #1D2748}
+.stbub::after{content:"";position:absolute;bottom:-11px;width:14px;height:14px;background:#fff;border-right:2.5px solid #1D2748;border-bottom:2.5px solid #1D2748;transform:rotate(45deg)}
+.stbub.sttl::after{right:22px}.stbub.sttr::after{left:22px}
+.stbub.stsleepy{background:#E6E1F3;font-style:italic}.stbub.stsleepy::after{background:#E6E1F3}
+.stbub.stshout{background:#FFF2F2;font-size:17px}.stbub.stshout::after{background:#FFF2F2}
+.stcliff{text-align:center;font-family:Lalezar;font-size:20px;color:#A3202B;margin:4px 0 14px;opacity:0;transition:opacity .6s}.stcliff.in{opacity:1}
+.stnav{display:flex;gap:10px;justify-content:center}
+.stboil{animation:stboil .42s steps(1) infinite;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes stboil{0%{transform:rotate(-1deg)}33%{transform:rotate(1deg) translateY(-1px)}66%{transform:rotate(-.4deg) translateX(1px)}}
+.stzz{animation:stzz 2.4s ease-in infinite;opacity:0}@keyframes stzz{20%{opacity:1}100%{opacity:0;transform:translate(-14px,-26px)}}
+.stshoot line{stroke-dasharray:300;stroke-dashoffset:300;animation:stshoot .5s .3s forwards}@keyframes stshoot{to{stroke-dashoffset:0}}
+.stglow{animation:stglow 1.6s ease-in-out infinite}@keyframes stglow{50%{filter:drop-shadow(0 0 8px #FFD34D)}}
+@media (prefers-reduced-motion: reduce){.stboil,.stzz,.stglow,.stpulse,.stbob{animation:none}.stzz{opacity:1}}
 </style>
 </head>
 <body>
@@ -578,7 +631,7 @@ function petSVG(type, opt={}){
   </g></g>${zzz}</svg>`;
 }
 
-/* ---------- star shop, pet room, sticker album ---------- */
+/* ---------- star shop, pet room ---------- */
 const heartSVG=(x,y)=>`<path d="M${x} ${y+12} C ${x-24} ${y-2} ${x-12} ${y-20} ${x} ${y-6} C ${x+12} ${y-20} ${x+24} ${y-2} ${x} ${y+12}Z" fill="#FF5A7A" stroke="#C93A55" stroke-width="2"/>`;
 const WEAR_SVG={
   party:`<path d="M100 14 L80 66 L120 66Z" fill="#FF5A52"/><path d="M92 38 L108 38 M86 52 L114 52" stroke="#FFC23A" stroke-width="5"/><circle cx="100" cy="14" r="7" fill="#FFC23A"/>`,
@@ -592,9 +645,9 @@ const WEAR_SVG={
   scarf:`<path d="M58 158 Q100 176 142 158 L142 171 Q100 189 58 171Z" fill="#FF5A52"/><path d="M118 170 l4 26 h13 l-3 -28z" fill="#E0443C"/><path d="M72 164 v10 M88 168 v10 M104 169 v10" stroke="#fff" stroke-width="3" opacity=".5"/>`,
   medal:`<path d="M84 148 L95 176 M116 148 L105 176" stroke="#4CC0FF" stroke-width="6"/><circle cx="100" cy="180" r="12" fill="#FFC23A" stroke="#C98A00" stroke-width="3"/><path d="M100 173 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0z" fill="#fff"/>`,
 };
-const SHOP={head:[['party',4],['flowers',5],['tophat',6],['wizard',8]],eyes:[['round',4],['sunglasses',5],['hearts',6]],neck:[['bowtie',3],['scarf',4],['medal',6]],bg:[['sky',0],['garden',6],['sunset',6],['beach',8],['snow',8],['space',10]]};
-const TAB_NAME={head:['قبعات','Hats'],eyes:['نظارات','Glasses'],neck:['للرقبة','Neck'],bg:['خلفيات','Backgrounds']};
-const ITEM_NAME={party:['قبعة الحفلة','Party hat'],tophat:['القبعة الطويلة','Top hat'],flowers:['تاج الزهور','Flower crown'],wizard:['قبعة الساحر','Wizard hat'],round:['نظارة دائرية','Round glasses'],sunglasses:['نظارة شمسية','Sunglasses'],hearts:['نظارة القلوب','Heart glasses'],bowtie:['ربطة عنق','Bow tie'],scarf:['وشاح','Scarf'],medal:['ميدالية','Medal'],sky:['السماء','Sky'],garden:['الحديقة','Garden'],sunset:['الغروب','Sunset'],beach:['الشاطئ','Beach'],snow:['الثلج','Snow'],space:['الفضاء','Space']};
+const SHOP={head:[['party',4],['flowers',5],['tophat',6],['wizard',8]],eyes:[['round',4],['sunglasses',5],['hearts',6]],neck:[['bowtie',3],['scarf',4],['medal',6]],suit:[['spider',20]],bg:[['sky',0],['garden',6],['sunset',6],['beach',8],['snow',8],['space',10]]};
+const TAB_NAME={suit:['أزياء','Costumes'],head:['قبعات','Hats'],eyes:['نظارات','Glasses'],neck:['للرقبة','Neck'],bg:['خلفيات','Backgrounds']};
+const ITEM_NAME={spider:['بدلة البطل العنكبوت','Spider hero suit'],party:['قبعة الحفلة','Party hat'],tophat:['القبعة الطويلة','Top hat'],flowers:['تاج الزهور','Flower crown'],wizard:['قبعة الساحر','Wizard hat'],round:['نظارة دائرية','Round glasses'],sunglasses:['نظارة شمسية','Sunglasses'],hearts:['نظارة القلوب','Heart glasses'],bowtie:['ربطة عنق','Bow tie'],scarf:['وشاح','Scarf'],medal:['ميدالية','Medal'],sky:['السماء','Sky'],garden:['الحديقة','Garden'],sunset:['الغروب','Sunset'],beach:['الشاطئ','Beach'],snow:['الثلج','Snow'],space:['الفضاء','Space']};
 const SLOT_OF={},PRICE={};for(const t in SHOP)for(const [id,pr] of SHOP[t]){SLOT_OF[id]=t;PRICE[id]=pr}
 const bgClass=id=>id&&id!=='sky'?'bg-'+id:'';
 const balance=k=>Math.max(0,(k.stars||0)-(k.starsSpent||0));
@@ -602,8 +655,6 @@ const owns=(k,id)=>id==='sky'||(k.owned||[]).includes(id);
 function wearItem(k,id){const w={...k.wearing};if(id==='sky')delete w.bg;else w[SLOT_OF[id]]=id;k.wearing=w}
 // room gifts appear after this many full days (all three tasks done); they never go away
 const ROOM=[{n:2,e:'🪴',p:'left:5%;bottom:64px'},{n:4,e:'⚽',p:'right:7%;bottom:26px'},{n:6,e:'🧸',p:'left:7%;bottom:20px'},{n:9,e:'🪁',p:'right:5%;top:96px'},{n:12,e:'🏡',p:'right:3%;bottom:84px'},{n:16,e:'🌈',p:'left:3%;top:96px'},{n:20,e:'🌳',p:'left:2%;bottom:120px'},{n:25,e:'🎡',p:'right:2%;top:170px'},{n:30,e:'🏰',p:'left:2%;top:170px'}];
-const STICKERS=['🦄','🌈','🚀','🐳','🦋','🍉','🌻','🐙','🎈','🦖','🍩','⭐','🐝','🌵','🍓','🐧','🎨','🪐','🦊','🍦','🐢','🌙','🎸','🦜','🍒','🐞','🏖️','🦁','🍭','⚽','🐬','🌋','🎁','🦒','🍕','🐼','🛸','🌸','🐠','🏆'];
-const stickerFor=(kid,day)=>STICKERS[hash(kid.id+day)%STICKERS.length];
 const albumOf=kid=>S.album[kid.id]||[];
 function shortDay(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(isAr()?'ar-u-nu-latn':'en-GB',{day:'numeric',month:'short'})}
 function roomHtml(kid){const n=albumOf(kid).length;return ROOM.filter(r=>n>=r.n).map(r=>`<button class="room" data-act="roomTap" style="${r.p}" aria-label="${L('هدية في الغرفة','Room gift')}">${r.e}</button>`).join('')}
@@ -612,7 +663,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='2.9'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='3.1'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -718,8 +769,9 @@ let FACES={};   // kid id -> {mood: picture as a data URL}
 const isPaper=k=>!!k&&k.motivator==='paper'&&!!FACES[k.id]&&Object.keys(FACES[k.id]).length>0;
 const petName=k=>isPaper(k)?k.name:k.pet.name;
 const girl=k=>isPaper(k)&&k.gender==='girl';   // the paper kid speaks as themself, so Arabic needs the right form
-const foodOf=k=>isPaper(k)?'🍎':foodOf(k);
-function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f.neutral||Object.values(f)[0]||''}
+const foodOf=k=>heroOn(k)?'⚡':isPaper(k)?'🍎':PETS[k.pet.type].food;
+const heroOn=k=>typeof STORY_HAS!=='undefined'&&isPaper(k)&&(STORY_HAS[k.id]||[]).includes('s0a0');   // the home card is the hero scene
+function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f[{proud:'happy',surprised:'laughing',neutral:'happy'}[m]]||f.neutral||f.happy||Object.values(f)[0]||''}
 // a girl's paper outfit: lilac dress with puff sleeves, a ribbon at the waist and pink shoes
 const DRESS=W=>`<g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="78,38 162,36 192,184 48,186"/></g>
   <polygon points="98,178 94,214 112,214 114,178" fill="#C8916A" ${W}/><polygon points="128,178 128,214 146,214 142,178" fill="#C8916A" ${W}/>
@@ -733,10 +785,50 @@ const DRESS=W=>`<g fill="#1D2748" opacity=".18" transform="translate(6 8)"><poly
   <polygon points="120,98 104,88 104,110" fill="#E86AA8" ${W}/><polygon points="120,98 136,88 136,110" fill="#E86AA8" ${W}/><circle cx="120" cy="98" r="5" fill="#E86AA8"/>
   <path d="M100,38 q20,14 40,-1" fill="none" stroke="#fff" stroke-width="5"/>
   <g fill="#fff" opacity=".85"><circle cx="80" cy="160" r="4"/><circle cx="104" cy="140" r="4"/><circle cx="138" cy="146" r="4"/><circle cx="160" cy="166" r="4"/><circle cx="120" cy="170" r="4"/><circle cx="98" cy="122" r="3"/><circle cx="146" cy="122" r="3"/></g>`;
-function paperSVG(k,m){const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
+// costumes for the paper kid (they replace the clothes). Spider hero: a heroic pose, fists on hips, red and blue with a web
+let SPN=0;
+const SP={torso:'M74,42 C94,36 146,36 166,42 C178,46 182,58 178,72 C172,92 162,104 158,122 C140,128 100,128 82,122 C78,104 68,92 62,72 C58,58 62,46 74,42 Z',
+  red:'M74,42 C94,36 146,36 166,42 C178,46 182,58 178,72 C168,82 156,98 150,120 C130,126 110,126 90,120 C84,98 72,82 62,72 C58,58 62,46 74,42 Z',
+  hips:'M82,118 C100,126 140,126 158,118 L160,148 C140,154 100,154 80,148 Z',belt:'M82,114 C100,122 140,122 158,114 L158,125 C140,132 100,132 82,125 Z',
+  legL:'M81,140 C78,166 82,190 88,204 L108,204 C110,184 114,162 119,148 Z',legR:'M121,148 C126,162 130,184 132,204 L152,204 C158,190 162,166 159,140 Z',
+  bootL:'M85,184 C94,187 102,187 110,185 L108,213 C117,215 119,226 112,226 L80,226 C75,220 80,214 87,212 Z',bootR:'M155,184 C146,187 138,187 130,185 L132,213 C123,215 121,226 128,226 L160,226 C165,220 160,214 153,212 Z',
+  armL:'M70,50 C58,66 52,84 52,100 C52,114 56,126 60,134',armR:'M170,50 C182,66 188,84 188,100 C188,114 184,126 180,134'};
+function spiderWeb(cx,cy){let d='';const sp=[];for(let a=-180;a<180;a+=20){const r=a*Math.PI/180;sp.push([Math.cos(r),Math.sin(r)])}
+  for(const [x,y] of sp)d+=`M${cx},${cy}L${(cx+x*150).toFixed(1)},${(cy+y*150).toFixed(1)}`;
+  for(const R of [12,25,40,57,76,97,120]){for(let i=0;i<sp.length;i++){const [x1,y1]=sp[i],[x2,y2]=sp[(i+1)%sp.length],mx=(x1+x2)/2,my=(y1+y2)/2,k=R*.86;
+    d+=`M${(cx+x1*R).toFixed(1)},${(cy+y1*R).toFixed(1)}Q${(cx+mx*k).toFixed(1)},${(cy+my*k).toFixed(1)} ${(cx+x2*R).toFixed(1)},${(cy+y2*R).toFixed(1)}`}}
+  return d}
+const SPIDER_WEB=spiderWeb(120,62);
+const SPIDER=()=>{const n=++SPN,o='fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"',
+  sil=`<path d="${SP.legL}"/><path d="${SP.legR}"/><path d="${SP.bootL}"/><path d="${SP.bootR}"/><path d="${SP.hips}"/><path d="${SP.torso}"/>`,
+  arms=w=>`<path d="${SP.armL}" stroke-width="${w}"/><path d="${SP.armR}" stroke-width="${w}"/>`;
+  return `<defs><clipPath id="spc${n}"><path d="${SP.red}"/></clipPath><clipPath id="spt${n}"><path d="${SP.torso}"/><path d="${SP.hips}"/></clipPath>
+  <linearGradient id="spg${n}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>
+  <g fill="#1D2748" stroke="#1D2748" opacity=".18" transform="translate(6 8)">${sil}<g fill="none" stroke-linecap="round">${arms(17)}</g></g>
+  <g ${o}>${sil}<g fill="none" stroke-linecap="round">${arms(28)}</g></g>
+  <path d="${SP.legL}" fill="#2A4AA8"/><path d="${SP.legR}" fill="#2A4AA8"/>
+  <path d="M97,152 C98,170 100,188 101,186 M143,152 C142,170 140,188 139,186" stroke="#1A2F75" stroke-width="2" fill="none" opacity=".7"/>
+  <path d="${SP.bootL}" fill="#D21F35"/><path d="${SP.bootR}" fill="#D21F35"/>
+  <path d="M85,185 C94,188 102,188 110,186 M155,185 C146,188 138,188 130,186" stroke="#1B1B2F" stroke-width="2.4" fill="none"/>
+  <path d="M84,220 L110,220 M130,220 L156,220" stroke="#8E1424" stroke-width="2" opacity=".6"/>
+  <path d="${SP.torso}" fill="#2A4AA8"/><path d="${SP.hips}" fill="#2A4AA8"/>
+  <path d="${SP.red}" fill="#D21F35"/><path d="${SP.belt}" fill="#D21F35"/>
+  <g clip-path="url(#spc${n})"><path d="${SPIDER_WEB}" fill="none" stroke="#1B1B2F" stroke-width="1.5" opacity=".55"/></g>
+  <path d="M92,124 L148,124" stroke="#1B1B2F" stroke-width="1.5" opacity=".5"/>
+  <path d="${SP.red}" fill="none" stroke="#1B1B2F" stroke-width="2.2" opacity=".75"/>
+  <g fill="none" stroke="#8E1424" stroke-width="2.4" stroke-linecap="round" opacity=".55"><path d="M90,56 C102,70 114,70 120,62 M150,56 C138,70 126,70 120,62"/><path d="M120,72 V116 M106,88 Q120,93 134,88 M108,104 Q120,108 132,104"/></g>
+  <rect x="40" y="30" width="160" height="200" fill="url(#spg${n})" clip-path="url(#spt${n})"/>
+  <g fill="#1B1B2F" stroke="#1B1B2F" stroke-linecap="round" transform="translate(0 -12)"><ellipse cx="120" cy="80" rx="5.5" ry="9"/><circle cx="120" cy="68" r="4.2"/>
+  <path d="M116,74 C110,68 106,62 104,54 M116,78 C108,76 100,72 96,64 M116,84 C108,88 102,94 100,102 M117,88 C112,96 110,104 110,112 M124,74 C130,68 134,62 136,54 M124,78 C132,76 140,72 144,64 M124,84 C132,88 138,94 140,102 M123,88 C128,96 130,104 130,112" fill="none" stroke-width="2.4"/></g>
+  <g fill="none" stroke-linecap="round">${arms(17).replace(/<path/g,'<path stroke="#8E1424"')}${arms(13.5).replace(/<path/g,'<path stroke="#D21F35"')}
+  ${arms(13.5).replace(/<path/g,'<path stroke="#1B1B2F" stroke-dasharray="1.4 7" opacity=".55"')}${arms(1.5).replace(/<path/g,'<path stroke="#1B1B2F" opacity=".5"')}
+  <path d="M66,58 C58,70 55,84 55,98 M174,58 C182,70 185,84 185,98" stroke="#fff" stroke-width="3" opacity=".25"/></g>
+  <g fill="#D21F35" stroke="#8E1424" stroke-width="2"><ellipse cx="60" cy="140" rx="9" ry="11"/><ellipse cx="180" cy="140" rx="9" ry="11"/></g>
+  <path d="M55,137 h10 M55,142 h10 M175,137 h10 M175,142 h10" stroke="#8E1424" stroke-width="1.6" opacity=".7"/>`};
+function paperSVG(k,m,wear){wear=wear||k.wearing||{};const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
   return `<svg viewBox="0 0 200 200" class="paper"><g class="bodyg">
   <image class="face" href="${faceUrl(k,m)}" x="44" y="0" width="112" height="114" preserveAspectRatio="xMidYMax meet"/>
-  <g transform="translate(35.5 76) scale(.5375)">${girl(k)?DRESS(W):`
+  <g transform="translate(35.5 76) scale(.5375)">${wear.suit==='spider'?SPIDER():girl(k)?DRESS(W):`
   <g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="60,40 180,36 172,170 68,172"/></g>
   <polygon points="88,165 82,214 108,216 112,166" fill="#3C4A7A" ${W}/><polygon points="130,166 134,216 160,214 154,165" fill="#3C4A7A" ${W}/>
   <polygon points="74,212 112,210 114,226 70,226" fill="#E24B4A" ${W}/><polygon points="128,210 166,212 170,226 126,226" fill="#E24B4A" ${W}/>
@@ -778,6 +870,344 @@ async function uploadFaces(kid,files,mood){let ok=0,skipped=0;showToast(L('جا�
     try{const image=await bakeFace(f);const r=await sb.from('faces').upsert({kid_id:kid.id,mood:m,image,updated_at:new Date().toISOString()},{onConflict:'kid_id,mood'});
       if(failed(r)){skipped++;continue}(FACES[kid.id]=FACES[kid.id]||{})[m]=image;ok++}catch(e){console.warn(e);skipped++}}
   showToast(L(`حُفظ ${ok} من الوجوه`,`Saved ${ok} face${ok===1?'':'s'}`)+(skipped?L(` · لم يُحفظ ${skipped}`,` · ${skipped} skipped`):''));sfx(ok?'yay':'no');render()}
+
+/* ---------- the hero story: one act opens per full day (Arabic + English + math) ---------- */
+const STORY_START='2026-12-06';
+let STORY_HAS={},STK=null;const STORY_AUDIO={};
+async function loadStory(){const r=await sb.from('story_audio').select('kid_id,act');if(r.error){console.warn(r.error);return}
+  STORY_HAS={};for(const x of r.data)(STORY_HAS[x.kid_id]=STORY_HAS[x.kid_id]||[]).push(x.act);
+  if(['home','done'].includes(UI.screen))render()}
+const storyOn=k=>!!k&&isPaper(k)&&(STORY_HAS[k.id]||[]).length>0;
+const storyDone=k=>Math.min(7,albumOf(k).filter(d=>d>=STORY_START).length);
+const arN=n=>n.toLocaleString('ar-EG');
+function stSnd(n,v=.85){if(!n||n==='star')return;if(n==='snore2')n='snore1';try{const a=new Audio(`sfx/${n}.mp3`);a.volume=v;a.play().catch(()=>{})}catch(e){}}
+const heroAt=(x,y,w,m,rot=0)=>{const inner=paperSVG(STK,m).replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+  return `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 200 200" overflow="visible"><g transform="rotate(${rot} 100 120)"><g class="stboil">${inner}</g></g></svg>`};
+const P='stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"';
+// خمول: the sleepy monster who steals letters. o: sack, yawn, awake (angry brows), blow
+function khmol(x,y,s,o={}){return `<g transform="translate(${x} ${y}) scale(${s})"><g stroke="#fff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">
+  <path d="M10,150 C0,90 30,40 80,38 C130,36 160,86 152,150 C120,162 40,162 10,150Z" fill="#8C86A8"/>
+  <path d="M40,46 C60,8 108,4 124,40 C100,30 64,32 40,46Z" fill="#4C4870"/><circle cx="128" cy="38" r="10" fill="#fff"/>
+  ${o.sack?`<path d="M120,96 C150,80 186,96 182,140 C176,160 132,162 122,140Z" fill="#C79A5B"/><g font-family="Lalezar" fill="#1D2748" stroke="none"><text x="138" y="128" font-size="22">ب</text><text x="156" y="146" font-size="18">م</text><text x="150" y="114" font-size="16">ح</text></g>`:''}</g>
+  <g fill="#fff"><ellipse cx="58" cy="86" rx="16" ry="14"/><ellipse cx="104" cy="86" rx="16" ry="14"/></g>
+  <g fill="#1D2748"><circle cx="60" cy="90" r="6"/><circle cx="102" cy="90" r="6"/></g>
+  ${o.awake?`<path d="M40,68 L76,78 M122,68 L86,78" stroke="#4C4870" stroke-width="6" stroke-linecap="round"/>`:`<g fill="#8C86A8"><path d="M40,84 Q58,70 76,84 L76,72 L40,72Z"/><path d="M86,84 Q104,70 122,84 L122,72 L86,72Z"/></g><path d="M40,84 Q58,74 76,84 M86,84 Q104,74 122,84" stroke="#4C4870" stroke-width="3" fill="none"/>`}
+  ${o.yawn?`<ellipse cx="81" cy="122" rx="16" ry="20" fill="#4C2240"/><ellipse cx="81" cy="134" rx="9" ry="6" fill="#E26A8A"/>`:o.blow?`<circle cx="81" cy="122" r="8" fill="#4C2240"/>`:`<path d="M66,122 Q81,130 96,122" stroke="#4C4870" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+  ${o.awake?'':`<g font-family="Lalezar" fill="#4C4870" stroke="none"><text class="stzz" x="140" y="40" font-size="22">z</text><text class="stzz" x="150" y="20" font-size="16" style="animation-delay:.8s">z</text><text class="stzz" x="130" y="10" font-size="12" style="animation-delay:1.6s">z</text></g>`}</g>`}
+// scenery
+const sky=(c1='#9ED3F0',c2='#D8F0FA')=>`<defs><linearGradient id="sk${c1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="360" height="230" fill="url(#sk${c1.slice(1)})"/>`;
+const skyline=`<g fill="#C9B8E6" opacity=".7"><rect x="0" y="90" width="40" height="120"/><path d="M60,110 a24,24 0 0 1 48,0 v100 h-48z"/><rect x="82" y="50" width="6" height="60"/><circle cx="85" cy="48" r="5"/><rect x="120" y="80" width="34" height="130"/><rect x="250" y="70" width="40" height="140"/><path d="M300,100 a22,22 0 0 1 44,0 v110 h-44z"/></g>`;
+const sign=(x,y,w,t,o={})=>`<g><rect x="${x}" y="${y}" width="${w}" height="24" rx="5" fill="${o.glow?'#FFF6C9':'#fff'}" stroke="#1D2748" stroke-width="2" ${o.glow?'class="stglow"':''}/><text x="${x+w/2}" y="${y+18}" text-anchor="middle" font-family="Lalezar" font-size="${o.fs||17}" fill="#1D2748">${t}</text></g>`;
+function building(x,w,h,c,s){let win='';for(let yy=230-h+34;yy<196;yy+=26)for(let xx=x+10;xx<x+w-14;xx+=22)win+=`<rect x="${xx}" y="${yy}" width="10" height="13" rx="2" fill="#FFF6D8"/>`;
+  return `<rect x="${x}" y="${230-h}" width="${w}" height="${h}" fill="${c}" ${P}/>${win}${s?sign(x+6,230-h+4,w-12,s):''}`}
+const ground=c=>`<rect y="200" width="360" height="30" fill="${c||'#E8D5B0'}"/><path d="M0,200 H360" stroke="#fff" stroke-width="4"/>`;
+function stall(x,c,s){return `<rect x="${x}" y="140" width="110" height="62" fill="#B98552" ${P}/>${[0,1,2,3,4].map(i=>`<path d="M${x-6+i*24.4},112 h24.4 l0,26 a12.2,10 0 0 1 -24.4,0z" fill="${i%2?'#fff':c}" stroke="#fff" stroke-width="2"/>`).join('')}${s?sign(x+15,150,80,s):''}`}
+const melon=(x,y,r=13)=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.25}" ry="${r}" fill="#2F8F46" stroke="#fff" stroke-width="3" paint-order="stroke"/><path d="M${x-r},${y} Q${x},${y-6} ${x+r},${y}" stroke="#8FD18F" stroke-width="2" fill="none"/>`;
+const glowL=(x,y,t,fs=40,r=30)=>`<g transform="translate(${x} ${y})"><g stroke="#FFD34D" stroke-width="3" stroke-linecap="round" opacity=".8">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${(r+4)*Math.cos(a*Math.PI/180)}" y1="${(r+4)*Math.sin(a*Math.PI/180)}" x2="${(r+14)*Math.cos(a*Math.PI/180)}" y2="${(r+14)*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle r="${r}" fill="#FFF6C9" class="stglow"/><text y="${fs*.3}" text-anchor="middle" font-family="Lalezar" font-size="${fs}" fill="#E8434F">${t}</text></g>`;
+const word=(x,y,t,fs=22,rot=0)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Lalezar" font-size="${fs}" fill="#E8434F" stroke="#FFF6C9" stroke-width="6" paint-order="stroke" transform="rotate(${rot} ${x} ${y})" class="stglow">${t}</text>`;
+const sfxT=(x,y,t,fs=36,rot=-8,c='#E8434F')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Lalezar" font-size="${fs}" fill="${c}" stroke="#fff" stroke-width="5" paint-order="stroke" transform="rotate(${rot} ${x} ${y})">${t}</text>`;
+function person(x,y,s,c,o={}){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22,80 C-22,40 22,40 22,80Z" fill="${c}" ${P}/><circle cy="22" r="20" fill="#E0A877" ${P}/>
+  ${o.cap?`<path d="M-20,16 C-18,-4 18,-4 20,16Z" fill="#fff" stroke="#ddd"/>`:''}<circle cx="-7" cy="20" r="2.6" fill="#1D2748"/><circle cx="7" cy="20" r="2.6" fill="#1D2748"/>
+  ${o.must?`<path d="M-11,29 Q0,24 11,29 Q0,33 -11,29Z" fill="#6B6B6B"/>`:''}<path d="M-7,33 Q0,${o.open?42:37} 7,33" stroke="#1D2748" stroke-width="2.4" fill="${o.open?'#7A2E2E':'none'}"/>${o.arms?`<path d="M-20,52 L-32,24 M20,52 L32,24" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`:''}</g>`}
+function car(x,y,c,o={}){return `<g transform="translate(${x} ${y})"><path d="M6,26 L14,8 Q17,2 26,2 L50,2 Q58,2 62,8 L70,26Z" fill="${c}" ${P}/><rect x="0" y="22" width="78" height="18" rx="7" fill="${c}" ${P}/>
+  <rect x="18" y="7" width="20" height="14" rx="3" fill="#CFEFFF"/><rect x="42" y="7" width="20" height="14" rx="3" fill="#CFEFFF"/><circle cx="16" cy="42" r="8" fill="#1D2748" stroke="#fff" stroke-width="3"/><circle cx="62" cy="42" r="8" fill="#1D2748" stroke="#fff" stroke-width="3"/>
+  ${o.zz?`<g font-family="Lalezar" fill="#6E5BAA"><text class="stzz" x="30" y="0" font-size="16">z</text><text class="stzz" x="40" y="-10" font-size="12" style="animation-delay:.9s">z</text></g>`:''}${o.beep?sfxT(40,-6,'بيب!',18,-6,'#2A6FE0'):''}</g>`}
+const water=(y,c='#5FB4E6')=>`<rect y="${y}" width="360" height="${230-y}" fill="${c}"/><path d="M0,${y} H360" stroke="#fff" stroke-width="4"/><g stroke="#fff" stroke-width="2.5" fill="none" opacity=".6">${[30,120,210,300].map((x,i)=>`<path d="M${x},${y+14+i%2*14} q8,-6 16,0 t16,0"/>`).join('')}</g>`;
+const bridge=`<rect x="0" y="150" width="360" height="14" fill="#B8A07A" ${P}/><g fill="none" stroke="#9C8460" stroke-width="5">${[0,90,180,270].map(x=>`<path d="M${x+6},230 Q${x+45},172 ${x+84},230"/>`).join('')}</g><path d="M0,140 H360 M0,150 H360" stroke="#7A6A50" stroke-width="2"/>${[...Array(19)].map((_,i)=>`<line x1="${i*20}" y1="140" x2="${i*20}" y2="150" stroke="#7A6A50" stroke-width="2"/>`).join('')}`;
+function boat(x,y,s,c='#B5703A'){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60,0 L60,0 L44,22 L-44,22Z" fill="${c}" ${P}/><line x1="0" y1="0" x2="0" y2="-96" stroke="#6B4A2A" stroke-width="5"/><path d="M4,-92 L56,-8 L4,-8Z" fill="#fff" stroke="#E6DCC8" stroke-width="2"/></g>`}
+function owl(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30,-20 L-22,-46 L-8,-34 M30,-20 L22,-46 L8,-34" fill="#8A5A3B" stroke="#8A5A3B" stroke-width="6" stroke-linejoin="round"/><ellipse rx="34" ry="44" fill="#A8734F" ${P}/><ellipse cy="14" rx="22" ry="26" fill="#F1DDB8"/>
+  <circle cx="-13" cy="-16" r="13" fill="#fff" stroke="#1D2748" stroke-width="3"/><circle cx="13" cy="-16" r="13" fill="#fff" stroke="#1D2748" stroke-width="3"/><line x1="0" y1="-16" x2="0" y2="-16" stroke="#1D2748" stroke-width="3"/><circle cx="-12" cy="-14" r="5" fill="#1D2748"/><circle cx="14" cy="-14" r="5" fill="#1D2748"/><path d="M-5,-4 L5,-4 L0,6Z" fill="#F2A516"/></g>`}
+function shelf(x,y,w,h){let b='';const cs=['#E8434F','#2A6FE0','#F2A516','#2F8F46','#6247B8','#1FA3A0'];for(let r=0;r<Math.floor(h/40);r++){let xx=x+6,i=r*3;while(xx<x+w-14){const bw=8+((i*7)%7);b+=`<rect x="${xx}" y="${y+r*40+8}" width="${bw}" height="30" fill="${cs[i%6]}"/>`;xx+=bw+2;i++}b+=`<rect x="${x}" y="${y+r*40+38}" width="${w}" height="5" fill="#7A5232"/>`}
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9C6B43" ${P}/>${b}`}
+const openBook=(x,y,s,lines)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,0 C-20,-8 -50,-8 -60,-2 L-60,40 C-50,34 -20,34 0,42Z M0,0 C20,-8 50,-8 60,-2 L60,40 C50,34 20,34 0,42Z" fill="#fff" stroke="#1D2748" stroke-width="2.5"/>${lines?`<g stroke="#8892B0" stroke-width="2">${[6,14,22].map(yy=>`<line x1="-50" y1="${yy}" x2="-10" y2="${yy}"/><line x1="10" y1="${yy}" x2="50" y2="${yy}"/>`).join('')}</g>`:''}</g>`;
+function tower(x,s){return `<g transform="translate(${x} 230) scale(${s})"><path d="M-14,0 L-8,-150 L8,-150 L14,0Z" fill="#E7A86B" ${P}/><g stroke="#B9763E" stroke-width="1.5">${[...Array(12)].map((_,i)=>`<path d="M${-13+i*.5},${-i*12} L${13-i*.5},${-i*12-12} M${13-i*.5},${-i*12} L${-13+i*.5},${-i*12-12}"/>`).join('')}</g><path d="M-18,-150 C-18,-172 18,-172 18,-150Z" fill="#D9874B" ${P}/><line x1="0" y1="-170" x2="0" y2="-196" stroke="#B9763E" stroke-width="3"/></g>`}
+function door(x,y,t,o={}){return `<g><rect x="${x}" y="${y}" width="64" height="100" rx="30" fill="${o.dark?'#2A2445':o.open?'#FFF6C9':'#8A5A3B'}" ${P}/>${o.open?`<rect x="${x+6}" y="${y+6}" width="18" height="94" rx="6" fill="#8A5A3B" transform="skewY(-10)" transform-origin="${x} ${y}"/>`:`<circle cx="${x+50}" cy="${y+60}" r="4" fill="#FFC94D"/>`}${t?sign(x+2,y-30,60,t,{glow:o.glow}):''}</g>`}
+const cloud=(x,y,s,c='#B7B2C9')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke"><circle cx="0" cy="0" r="26"/><circle cx="30" cy="-10" r="32"/><circle cx="62" cy="2" r="24"/><rect x="-10" y="0" width="80" height="22" rx="11"/></g>`;
+const star=(x,y,r,c='#FFC94D')=>`<path transform="translate(${x} ${y})" d="${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return (i?'L':'M')+(rr*Math.cos(a)).toFixed(1)+','+(rr*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke"/>`;
+const feet=(x,y)=>`<g fill="#6E6488" opacity=".6">${[0,1,2,3].map(i=>`<ellipse cx="${x+i*44}" cy="${y+(i%2)*8}" rx="13" ry="7"/>`).join('')}</g>`;
+const beams=(x,y,c='#FFE58A')=>`<g opacity=".75">${[-60,-35,-10,15,40].map(a=>`<path d="M${x},${y} L${x+300*Math.cos(a*Math.PI/180)},${y+300*Math.sin(a*Math.PI/180)-20} L${x+300*Math.cos(a*Math.PI/180)},${y+300*Math.sin(a*Math.PI/180)+20}Z" fill="${c}"/>`).join('')}</g>`;
+
+// story 1, one page per act. at = when each panel appears, as a share of the narration
+function storyPagesRaw(){return [
+ {title:'الحروف اختفت!',cliff:'بس خمول هرب ناحية السوق... 👀',at:[0,.46,.68],panels:[
+  {r:'-1deg',snd:'gasp1',svg:`${sky()}${skyline}${building(10,100,150,'#F2B680','مخـ_ـز')}${building(120,110,120,'#9DC6A7','_ـقال')}${building(240,110,165,'#F3A6B5','مـ_ـبة')}${ground()}
+    <g font-family="Lalezar" font-size="26" fill="#E8434F"><text x="64" y="40">؟</text><text x="176" y="86">؟</text><text x="292" y="30">؟</text></g>`,
+   cap:'الناس صحيت... ولقت الحروف اختفت من كل اليافطات!',capPos:'top:auto;bottom:8px'},
+  {r:'1.2deg',snd:'yawn1',svg:`${sky('#B9AEDB','#E6E1F3')}${skyline}${ground('#D7CBE8')}${khmol(96,40,1,{sack:1,yawn:1})}`,
+   bubs:[{c:'sleepy tr',s:'top:16px;left:10px',t:'هاااا... أنا خمول! الحروف دي بقت بتاعتي... ومحدّش هيقرا تاني!'}]},
+  {r:'-.6deg',snd:'cheer1',svg:`${sky('#FFD9A8','#FFF1DC')}<circle cx="300" cy="50" r="30" fill="#FFC94D"/>${skyline}${ground()}${heroAt(170,0,240,'proud')}`,
+   bubs:[{c:'shout tr',s:'top:24px;left:10px;max-width:52%',t:'مش هسيبك يا خمول! كل حرف هقراه هيرجع مكانه!'}]}]},
+ {title:'أول حرف',cliff:'آثار رجلين كبار أوي... رايحة ناحية الكوبري. مين اللي هناك؟ 😮',at:[0,.38,.6],panels:[
+  {r:'.8deg',snd:'hmm1',svg:`${sky()}${stall(14,'#E8434F','_طيخ')}${stall(236,'#2A6FE0','مـ_ـجة')}${ground()}${melon(40,192)}${melon(268,192)}
+    <path d="M120,30 Q230,70 360,36" stroke="#fff" stroke-width="3" fill="none"/><g fill="#9DC6A7" ${P}><rect x="150" y="44" width="20" height="26"/></g><g fill="#F3A6B5" ${P}><path d="M300,44 l26,-2 l2,30 l-28,0z"/></g>
+    ${glowL(240,62,'ب',30,22)}${heroAt(40,40,190,'thinking')}`,
+   cap:'في السوق... حاجة بتنوّر فوق خالص!',capPos:'right:auto;left:8px'},
+  {r:'-1.2deg',snd:'laugh1',svg:`${sky('#FFE0E0','#FFF5F5')}${beams(170,70)}${ground()}${heroAt(-20,20,220,'surprised')}
+    <path d="M200,70 C250,10 300,30 316,110" stroke="#FFC94D" stroke-width="4" stroke-dasharray="3 8" fill="none" stroke-linecap="round"/>${glowL(316,126,'ب',30,22)}
+    ${sfxT(270,210,'بـــاء!',40)}`},
+  {r:'.5deg',snd:'cheer2',svg:`${sky()}<rect x="190" y="120" width="140" height="82" fill="#B98552" ${P}/>${sign(206,96,108,'<tspan fill="#E8434F">ب</tspan>طيخ',{fs:20,glow:1})}${ground()}${melon(214,190)}${melon(250,192,11)}${melon(290,190)}
+    ${person(318,108,1,'#2A6FE0',{cap:1,must:1,open:1,arms:1})}${heroAt(-10,6,200,'happy')}${feet(190,214)}`,
+   bubs:[{c:'tl',s:'top:10px;right:10px;max-width:56%',t:'الله! تسلم إيدك يا بطل!'}]}]},
+ {title:'الكوبري النعسان',cliff:'الخريطة بتشاور على مكان واحد... المكتبة! 📚',at:[0,.32,.55],panels:[
+  {r:'-.8deg',snd:'snore1',svg:`${sky()}${skyline}${water(176)}${bridge}${car(30,104,'#E8434F',{zz:1})}${car(140,104,'#F2A516',{zz:1})}${car(250,104,'#2A6FE0',{zz:1})}`,
+   cap:'العربيات كلها واقفة... والسواقين نايمين!'},
+  {r:'1deg',snd:'hmm2',svg:`${sky()}${water(176)}${bridge}<rect x="60" y="20" width="8" height="130" fill="#7A6A50"/><rect x="292" y="20" width="8" height="130" fill="#7A6A50"/><rect x="50" y="16" width="260" height="50" rx="8" fill="#2F8F46" ${P}/>
+    <g font-family="Lalezar" font-size="34" fill="#fff"><text x="90" y="54" transform="rotate(-10 90 54)">ى</text><text x="150" y="56" transform="rotate(8 150 56)">ح</text><text x="210" y="54" transform="rotate(-6 210 54)">ص</text><text x="266" y="54" transform="rotate(12 266 54)">ا</text></g>${heroAt(160,60,170,'thinking')}`,
+   bubs:[{c:'tr',s:'bottom:16px;left:10px',t:'ألف... صاد... حاء... ياء...'}]},
+  {r:'-.4deg',snd:'cheer1',svg:`${sky('#FFE7B8','#FFF6E2')}${water(176)}${bridge}<rect x="50" y="10" width="260" height="46" rx="8" fill="#2F8F46" ${P}/><text x="180" y="46" text-anchor="middle" font-family="Lalezar" font-size="36" fill="#FFE58A" class="stglow">اصحى!</text>
+    ${car(10,104,'#E8434F',{beep:1})}${car(270,104,'#2A6FE0',{beep:1})}${heroAt(110,40,150,'surprised')}<g transform="translate(236 78) rotate(-14)"><rect x="-22" y="-16" width="44" height="32" rx="3" fill="#6247B8" ${P}/><text y="7" text-anchor="middle" font-size="18">🗺️</text></g>`,
+   cap:'وكتاب وقع من السما... وجواه خريطة!',capPos:'top:auto;bottom:8px'}]},
+ {title:'المكتبة الساكتة',cliff:'من الشباك... ضل كبير ونعسان راكب مركب في النيل! ⛵',at:[0,.27,.6],panels:[
+  {r:'.6deg',snd:'gasp2',svg:`<rect width="360" height="230" fill="#F4E4C4"/>${shelf(250,20,100,170)}<rect y="196" width="360" height="34" fill="#C9A36B"/>
+    <rect x="140" y="166" width="120" height="12" fill="#8A5A3B"/>${openBook(200,140,.85,0)}${heroAt(-20,20,190,'surprised')}`,
+   cap:'فاضي! وده فاضي! كل الصفحات بيضا!',capPos:'top:auto;bottom:8px'},
+  {r:'-1deg',snd:'hmm1',svg:`<rect width="360" height="230" fill="#F4E4C4"/>${shelf(220,20,130,170)}<rect y="196" width="360" height="34" fill="#C9A36B"/>
+    <g ${P}><rect x="60" y="160" width="90" height="16" fill="#E8434F"/><rect x="66" y="176" width="80" height="20" fill="#2A6FE0"/></g>${owl(105,112,1)}`,
+   bubs:[{c:'tr',s:'top:14px;left:150px;max-width:50%',t:'هووو! خمول نفخ على الكتب... والكلام كله طار!'}]},
+  {r:'.4deg',snd:'cheer2',svg:`<rect width="360" height="230" fill="#FFF1D2"/>${shelf(240,20,110,170)}<rect y="196" width="360" height="34" fill="#C9A36B"/>${heroAt(-20,20,200,'proud')}
+    ${word(286,48,'الشمس',24,8)}${word(250,74,'طالعة',22,-4)}${word(214,44,'في',22,6)}${word(170,64,'السما',24,-8)}<path d="M150,90 C200,20 260,10 300,100" stroke="#FFC94D" stroke-width="3" stroke-dasharray="3 8" fill="none"/>${owl(320,170,.5)}`,
+   bubs:[{c:'tl',s:'bottom:60px;right:56px',t:'برافو يا زين!'}]}]},
+ {title:'مطاردة في النيل',cliff:'الحروف بتطير لفوق... ناحية البرج العالي! 🗼',at:[0,.32,.62],panels:[
+  {r:'-.8deg',snd:'yawn2',svg:`${sky()}${water(150)}${boat(230,160,1.1)}${khmol(170,40,.7,{sack:1})}
+    <g font-family="Lalezar" font-size="20" fill="#E8434F" stroke="#fff" stroke-width="4" paint-order="stroke"><text x="290" y="178">ز</text><text x="306" y="200">ي</text><text x="280" y="214">ن</text></g>`,
+   bubs:[{c:'sleepy tr',s:'top:14px;left:10px',t:'هاااا... مش هتلحقني يا زين...'}]},
+  {r:'1.2deg',snd:'laugh2',svg:`${sky()}${water(150)}${boat(70,168,.9,'#C98A2B')}${boat(290,168,.9)}${heroAt(100,0,170,'laughing',-12)}
+    ${glowL(70,50,'ز',22,16)}${glowL(296,60,'ي',22,16)}${glowL(200,190,'ن',22,16)}${sfxT(70,130,'هوب!',30,-10,'#2A6FE0')}`},
+  {r:'-.5deg',snd:'cheer1',svg:`${sky('#FFE7B8','#FFF6E2')}${water(170)}${tower(330,.7)}${heroAt(0,20,200,'happy')}${glowL(216,130,'زين',30,34)}
+    <g font-family="Lalezar" font-size="16" fill="#E8434F" opacity=".7"><text x="300" y="120">م</text><text x="316" y="90">ح</text><text x="306" y="60">ت</text></g>`,
+   bubs:[{c:'tl',s:'top:12px;right:10px',t:'ده اسمي! ز... ي... ن... زين!'}]}]},
+ {title:'برج القاهرة',cliff:'بكرة... المعركة الكبيرة! خلّص مهامك كلها عشان تبقى قوتك كاملة ⚔️',at:[0,.24,.6],panels:[
+  {r:'.6deg',snd:'gasp1',svg:`${sky()}${cloud(30,40,.8,'#fff')}${cloud(250,20,.7,'#fff')}${ground('#CFE8C0')}${tower(180,1.05)}
+    <g font-family="Lalezar" font-size="18" fill="#E8434F" stroke="#fff" stroke-width="4" paint-order="stroke"><text x="210" y="120">ب</text><text x="150" y="80">س</text><text x="214" y="50">ل</text></g>${heroAt(20,110,110,'surprised')}`,
+   cap:'برج القاهرة... عالي أوي لحد السحاب!'},
+  {r:'-1deg',snd:'hmm2',svg:`<rect width="360" height="230" fill="#E9DDF5"/><rect y="200" width="360" height="30" fill="#B9A6D6"/>${door(160,100,'افتح',{open:1,glow:1})}${door(88,100,'اطلع')}${door(16,100,'كمّل')}${heroAt(206,40,170,'proud')}`,
+   bubs:[{c:'shout tr',s:'top:12px;left:120px',t:'افتح!'}]},
+  {r:'.5deg',snd:'snore2',svg:`<rect width="360" height="230" fill="#2A2445"/><rect y="200" width="360" height="30" fill="#1C1830"/>${door(230,80,'',{dark:1})}<rect x="230" y="80" width="64" height="100" rx="30" fill="none" stroke="#6E5BAA" stroke-width="3"/>
+    ${sfxT(262,60,'خخخخ...',28,-4,'#B7B2C9')}<g font-family="Lalezar" fill="#B7B2C9"><text class="stzz" x="300" y="100" font-size="22">z</text><text class="stzz" x="310" y="80" font-size="16" style="animation-delay:.8s">z</text></g>${heroAt(20,40,180,'thinking')}`,
+   cap:'ده صوت خمول...',capPos:'right:auto;left:8px'}]},
+ {title:'المعركة: عرين خمول',boss:1,cliff:'والمغامرة الجاية؟ مستنياك! ✨',at:[0,.3,.55],panels:[
+  {r:'-1deg',snd:'growl1',svg:`<rect width="360" height="230" fill="#3B2F6B"/><rect y="200" width="360" height="30" fill="#2A2445"/>${khmol(200,30,1,{awake:1,blow:1})}${cloud(80,110,1.1)}${cloud(30,150,.8)}${heroAt(-30,56,170,'sleepy')}`,
+   bubs:[{c:'shout tl',s:'top:6px;right:120px',t:'إنت تاني؟! خد دي!'}]},
+  {r:'1deg',snd:'cheer2',svg:`<rect width="360" height="230" fill="#4A3A86"/>${beams(110,80)}<rect y="200" width="360" height="30" fill="#2A2445"/>${heroAt(-10,20,200,'proud')}
+    ${word(326,112,'أنا',24,-6)}${word(262,104,'البطل',26,4)}${word(310,150,'زين',30,-6)}${word(246,160,'بحب',24,6)}${word(190,140,'القراية!',28,-4)}<g opacity=".45">${cloud(290,190,.5)}</g>`,
+   bubs:[{c:'shout tl',s:'top:10px;right:10px;max-width:50%',t:'أنا البطل زين... وأنا بحب القراية!'}]},
+  {r:'-.5deg',snd:'cheer1',svg:`${sky('#FFD9A8','#FFF1DC')}${skyline}${building(200,70,110,'#F2B680','مخبز')}${building(280,80,140,'#F3A6B5','مكتبة')}${ground()}
+    ${person(232,150,.7,'#E8434F',{open:1,arms:1})}${person(300,156,.65,'#2F8F46',{open:1,arms:1})}${heroAt(-10,30,190,'proud')}${star(160,120,22)}<text x="160" y="156" text-anchor="middle" font-family="Lalezar" font-size="13" fill="#A3202B" stroke="#fff" stroke-width="4" paint-order="stroke">نجمة الكلمات</text>
+    <g transform="translate(126 6)">${cloud(0,20,.45,'#C9C4DB')}${khmol(6,-14,.22)}</g>${sfxT(270,212,'زين! زين!',26,-4)}`,
+   bubs:[{c:'sleepy tr',s:'top:6px;right:8px;max-width:40%;font-size:13px',t:'بس الأرقام... لسه معايا...'}]}]}
+]}
+
+// the narration says the kid's name, so the pages do too
+
+// ---- Dalida's saga, story 1: the letter garden. Villain لخبطة (a cheeky little witch), sidekick بسبوسة (a bunny) ----
+function lakh(x,y,s,o={}){return `<g transform="translate(${x} ${y}) scale(${s})"><g stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+  ${o.umb?`<path d="M30,-6 Q80,-50 130,-6Z" fill="#7E6BB0"/><path d="M30,-6 Q45,-14 55,-6 Q67,-14 80,-6 Q93,-14 105,-6 Q117,-14 130,-6" fill="#7E6BB0"/><line x1="80" y1="-6" x2="80" y2="40" stroke="#4C4870" stroke-width="4"/>`:''}
+  <path d="M40,150 L56,74 L104,74 L120,150Z" fill="#8C86A8"/>
+  <circle cx="80" cy="62" r="28" fill="#F1D3B5"/>
+  <path d="M44,44 L80,-10 L112,44Z" fill="#4C4870"/><ellipse cx="80" cy="44" rx="44" ry="9" fill="#4C4870"/><circle cx="96" cy="20" r="5" fill="#FFD34D"/>
+  <path d="M52,56 q-14,20 -6,40 M108,56 q14,20 6,40" stroke="#B39DDB" stroke-width="9" fill="none" stroke-linecap="round"/>
+  ${o.wand?`<line x1="120" y1="104" x2="150" y2="70" stroke="#4C4870" stroke-width="5"/><text x="146" y="70" font-size="20">✨</text>`:''}</g>
+  ${o.sly?`<path d="M64,62 q6,-6 12,0 M84,62 q6,-6 12,0" stroke="#1D2748" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:`<g fill="#1D2748"><ellipse cx="70" cy="62" rx="4" ry="5"/><ellipse cx="90" cy="62" rx="4" ry="5"/></g>`}
+  <circle cx="64" cy="72" r="5" fill="#F3A6B5" opacity=".7"/><circle cx="96" cy="72" r="5" fill="#F3A6B5" opacity=".7"/>
+  ${o.pout?`<path d="M72,80 Q80,74 88,80" stroke="#A3202B" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M70,76 Q80,88 90,76" stroke="#A3202B" stroke-width="3" fill="#fff" stroke-linecap="round"/>`}</g>`}
+function bunny(x,y,s,o={}){return `<g transform="translate(${x} ${y}) scale(${s})" stroke="#fff" stroke-width="4" paint-order="stroke">
+  <ellipse cx="-9" cy="-46" rx="7" ry="22" fill="#fff" stroke="#E6DCC8" stroke-width="2" transform="rotate(${o.happy?-14:-4} -9 -30)"/><ellipse cx="9" cy="-46" rx="7" ry="22" fill="#fff" stroke="#E6DCC8" stroke-width="2" transform="rotate(${o.happy?14:4} 9 -30)"/>
+  <ellipse cx="-9" cy="-44" rx="3" ry="14" fill="#F3A6B5" stroke="none" transform="rotate(${o.happy?-14:-4} -9 -30)"/><ellipse cx="9" cy="-44" rx="3" ry="14" fill="#F3A6B5" stroke="none" transform="rotate(${o.happy?14:4} 9 -30)"/>
+  <ellipse cx="0" cy="0" rx="22" ry="20" fill="#fff" stroke="#E6DCC8" stroke-width="2"/><circle cx="0" cy="-20" r="16" fill="#fff" stroke="#E6DCC8" stroke-width="2"/>
+  <g stroke="none" fill="#1D2748"><circle cx="-6" cy="-22" r="2.6"/><circle cx="6" cy="-22" r="2.6"/></g><circle cx="0" cy="-15" r="2.4" fill="#E26A8A" stroke="none"/></g>`}
+const flower=(x,y,c,o={})=>`<g transform="translate(${x} ${y})"><path d="M0,0 V${o.h||40}" stroke="${o.dead?'#9A9A9A':'#3E9B4F'}" stroke-width="4"/>${o.dead?`<path d="M0,0 q10,4 12,14" stroke="#9A9A9A" stroke-width="3" fill="none"/><circle cx="12" cy="16" r="7" fill="#B5B5B5"/>`:`${[0,72,144,216,288].map(a=>`<ellipse cx="${10*Math.cos(a*Math.PI/180)}" cy="${10*Math.sin(a*Math.PI/180)}" rx="8" ry="8" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}<circle r="6" fill="#FFD34D"/>`}</g>`;
+const tag=(x,y,t,o={})=>`<g transform="translate(${x} ${y})"><line x1="0" y1="0" x2="0" y2="24" stroke="#8A5A3B" stroke-width="3"/><rect x="-26" y="-18" width="52" height="22" rx="5" fill="${o.glow?'#FFF6C9':'#fff'}" stroke="#1D2748" stroke-width="2" ${o.glow?'class="stglow"':''}/><text y="-1" text-anchor="middle" font-family="Lalezar" font-size="15" fill="#1D2748">${t}</text></g>`;
+const lawn=(c='#9BD27A',c2='#7DBE5C')=>`<path d="M0,190 Q90,176 180,188 T360,184 V230 H0Z" fill="${c}" stroke="#fff" stroke-width="4"/><path d="M0,210 Q120,200 240,212 T360,206 V230 H0Z" fill="${c2}"/>`;
+const greyDust=`<g fill="#9A96AE" opacity=".45">${[[40,60],[120,30],[200,70],[290,40],[330,110],[80,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${10+(x%7)}"/>`).join('')}</g>`;
+const fountain=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="40" rx="80" ry="18" fill="#B8C9D9" stroke="#fff" stroke-width="4"/><ellipse cx="0" cy="36" rx="66" ry="12" fill="#7EC8EA"/><rect x="-8" y="-20" width="16" height="56" fill="#D6DDE6" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-20" rx="30" ry="8" fill="#D6DDE6" stroke="#fff" stroke-width="3"/><path d="M0,-24 q-20,-30 -36,6 M0,-24 q20,-30 36,6" stroke="#7EC8EA" stroke-width="4" fill="none"/></g>`;
+const bfly=(x,y,c,t,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0,0 C-26,-30 -40,6 -6,6 C-30,14 -18,34 0,10 C18,34 30,14 6,6 C40,6 26,-30 0,0Z" fill="${c}" stroke="#fff" stroke-width="3"/><line x1="0" y1="-8" x2="0" y2="16" stroke="#1D2748" stroke-width="3"/>${t?`<text x="-20" y="2" font-family="Lalezar" font-size="15" fill="#1D2748">${t}</text>`:''}</g>`;
+function oldTree(x,y,s,o={}){const leaf=o.grey?'#A9A9B5':'#4FAE5A',leaf2=o.grey?'#C3C3CC':'#7BCB6B';return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22,160 C-18,110 -26,80 -14,50 L14,50 C26,80 18,110 22,160Z" fill="#8A5A3B" stroke="#fff" stroke-width="4"/>
+  <g stroke="#fff" stroke-width="4"><circle cx="-50" cy="20" r="42" fill="${leaf}"/><circle cx="40" cy="14" r="46" fill="${leaf}"/><circle cx="0" cy="-20" r="50" fill="${leaf2}"/></g>
+  <g fill="#1D2748">${o.awake?'<circle cx="-8" cy="96" r="4"/><circle cx="10" cy="96" r="4"/>':'<path d="M-14,96 q6,5 12,0 M4,96 q6,5 12,0" stroke="#1D2748" stroke-width="3" fill="none"/>'}</g>${o.awake?'<path d="M-6,110 q8,8 16,0" stroke="#1D2748" stroke-width="3" fill="none"/>':''}</g>`}
+const lotus=(x,y,t,o={})=>`<g transform="translate(${x} ${y})"><ellipse rx="34" ry="11" fill="${o.ok?'#5DBB63':'#7FA88A'}" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Lalezar" font-size="14" fill="#fff" stroke="#1D2748" stroke-width="3" paint-order="stroke">${t}</text>${o.ok?`<text x="22" y="-8" font-size="13">✓</text>`:''}</g>`;
+function hut(x,y,s,o={}){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70,0 L0,-70 L70,0Z" fill="#6E5BAA" stroke="#fff" stroke-width="4"/><rect x="-56" y="0" width="112" height="90" fill="#B9A6D6" stroke="#fff" stroke-width="4"/>
+  <rect x="-44" y="16" width="22" height="22" fill="#FFF6C9" transform="rotate(-12 -33 27)"/><rect x="24" y="14" width="22" height="22" fill="#FFF6C9" transform="rotate(10 35 25)"/>
+  <rect x="-18" y="38" width="36" height="52" rx="16" fill="${o.open?'#2A2445':'#8A5A3B'}" stroke="#fff" stroke-width="3"/>${o.locks?`<text x="0" y="74" text-anchor="middle" font-size="16">🔒</text>`:''}
+  <path d="M40,-40 v-26 h12 v14" fill="#8A5A3B" stroke="#fff" stroke-width="3"/><g fill="#9A96AE" opacity=".7"><circle cx="50" cy="-78" r="8"/><circle cx="58" cy="-94" r="11"/></g></g>`}
+const swirl=(cx,cy)=>`<g transform="translate(${cx} ${cy})" class="stglow"><g fill="none" stroke="#B39DDB" stroke-width="5" opacity=".8"><ellipse rx="130" ry="70"/><ellipse rx="95" ry="50" transform="rotate(12)"/><ellipse rx="60" ry="32" transform="rotate(-10)"/></g>
+  <g font-family="Lalezar" font-size="22" fill="#E85D9A" stroke="#fff" stroke-width="4" paint-order="stroke">${['ب','ت','ث','و','ر','د','ة','ش'].map((l,i)=>`<text x="${120*Math.cos(i*0.8)}" y="${62*Math.sin(i*0.8)}">${l}</text>`).join('')}</g></g>`;
+const gsky=(c1='#BFE6FA',c2='#EAF7FE')=>sky(c1,c2);
+
+function gardenPagesRaw(){return [
+ {title:'الورد نسي اسمه!',cliff:'لخبطة رمت حروف في النافورة وطارت... 👀',at:[0,.43,.67],panels:[
+  {r:'-1deg',snd:'gasp1',svg:`${gsky('#C9C7D6','#ECEAF2')}${greyDust}${lawn('#B5BDA8','#A0A894')}${flower(50,150,'#E85D9A',{dead:1})}${flower(150,140,'#F2A516',{dead:1})}${flower(250,150,'#E8434F',{dead:1})}${tag(80,150,'و_ر_ة')}${tag(280,150,'يـ_ـمون')}
+    <g font-family="Lalezar" font-size="26" fill="#E85D9A"><text x="120" y="60">؟</text><text x="230" y="44">؟</text></g>`,
+   cap:'الحديقة صحيت رمادي... والورد نسي اسمه!',capPos:'top:auto;bottom:8px'},
+  {r:'1.2deg',snd:'laugh2',svg:`${gsky('#D9D0EE','#F3EFFA')}${greyDust}${lawn('#B5BDA8','#A0A894')}${lakh(170,40,.95,{umb:1,sly:1})}<g font-family="Lalezar" font-size="20" fill="#7E6BB0"><text x="120" y="80">هيهي</text></g>`,
+   bubs:[{c:'tl',s:'top:14px;left:10px;max-width:46%',t:'هيهيهي! أنا لخبطة! كل حاجة هتتلخبط!'}]},
+  {r:'-.6deg',snd:'cheer1',svg:`${gsky('#FFE1EE','#FFF5F9')}<circle cx="300" cy="50" r="30" fill="#FFC94D"/>${lawn()}${flower(40,160,'#E85D9A')}${flower(330,166,'#F2A516')}${heroAt(150,0,240,'happy')}`,
+   bubs:[{c:'shout tr',s:'top:24px;left:10px;max-width:50%',t:'مش هسيبك يا لخبطة! كل كلمة هقراها هترجع مكانها!'}]}]},
+ {title:'بسبوسة والنافورة',cliff:'أثر غبار رمادي رايح ناحية بيت الفراشات... 🦋',at:[0,.48,.68],panels:[
+  {r:'.8deg',snd:'aww1',svg:`${gsky()}${lawn()}${fountain(150,120)}<g font-family="Lalezar" font-size="20" fill="#E85D9A" class="stglow"><text x="110" y="162">و</text><text x="140" y="160">ر</text><text x="168" y="164">د</text><text x="196" y="160">ة</text></g>${bunny(250,176,1)}${heroAt(250,10,140,'thinking')}`,
+   cap:'أرنبة صغيرة متعلّقة في النافورة!',capPos:'right:auto;left:8px'},
+  {r:'-1.2deg',snd:'cheer2',svg:`${gsky('#FFE0EE','#FFF5F9')}${beams(200,90,'#FFD6E8')}${lawn()}${glowL(250,80,'وردة',26,40)}${heroAt(-10,20,210,'laughing')}`,
+   bubs:[{c:'shout tl',s:'top:12px;right:8px;max-width:40%',t:'وَرْدَة!'}]},
+  {r:'.6deg',snd:'laugh1',svg:`${gsky()}${lawn()}${flower(60,150,'#E85D9A',{h:46})}${flower(100,156,'#F38BB8',{h:40})}${flower(300,150,'#E85D9A',{h:46})}${heroAt(110,10,190,'happy')}${bunny(270,186,1.1,{happy:1})}`,
+   cap:'الورد فتّح بمبي... وبسبوسة بقت صاحبتها 🐰',capPos:'top:auto;bottom:8px'}]},
+ {title:'الفراشات الملخبطة',cliff:'لخبطة خبّت كتاب الحكايات في الشجرة العجوزة! 🌳',at:[0,.36,.56],panels:[
+  {r:'-.8deg',snd:'gasp2',svg:`${gsky('#D7D3E6','#F1EFF7')}${lawn('#B5BDA8','#A0A894')}${bfly(60,60,'#B5B5C3','ش',-10)}${bfly(140,40,'#B5B5C3','ة',8)}${bfly(220,70,'#B5B5C3','ف',-6)}${bfly(300,46,'#B5B5C3','ر',12)}${bfly(180,130,'#B5B5C3','ا',-4)}`,
+   cap:'الفراشات على جناحاتها حروف ملخبطة!',capPos:'top:auto;bottom:8px'},
+  {r:'1deg',snd:'hmm1',svg:`${gsky()}${lawn()}<g font-family="Lalezar" font-size="30" fill="#E85D9A" stroke="#fff" stroke-width="5" paint-order="stroke"><text x="250" y="70">ف ر ا ش ة</text></g>${heroAt(-10,30,190,'thinking')}${bunny(200,190,.8)}`,
+   bubs:[{c:'tr',s:'top:10px;left:10px;max-width:40%',t:'فاء... راء... ألف...'}]},
+  {r:'-.4deg',snd:'cheer1',svg:`${gsky('#FFF1C9','#FFFBEC')}${lawn()}${bfly(60,50,'#E8434F','',-10)}${bfly(130,90,'#F2A516','',8)}${bfly(300,60,'#2A6FE0','',-6)}${bfly(250,130,'#E85D9A','',12)}${heroAt(90,20,200,'laughing')}${word(300,190,'فَرَاشَة!',30,-6)}`}]},
+ {title:'الشجرة اللي نسيت حكايتها',cliff:'مركب ورق في البحيرة... وجواه رسالة! ✉️',at:[0,.37,.57],panels:[
+  {r:'.6deg',snd:'yawn2',svg:`${gsky('#D7D3E6','#F1EFF7')}${lawn('#B5BDA8','#A0A894')}${oldTree(220,80,.8,{grey:1})}<rect x="250" y="84" width="30" height="22" rx="3" fill="#6247B8" stroke="#fff" stroke-width="3"/>`,
+   bubs:[{c:'sleepy tl',s:'top:10px;left:8px;max-width:44%',t:'نسيت حكايتي يا بنتي... ممكن تقريهالي؟'}]},
+  {r:'-1deg',snd:'hmm2',svg:`${gsky()}${lawn()}${oldTree(280,84,.72,{grey:1})}${openBook(170,120,.9,1)}${heroAt(-10,20,190,'thinking')}`,
+   bubs:[{c:'tr',s:'top:10px;left:120px;max-width:48%',t:'الـ... شجرة... كبيرة... وخضرا.'}]},
+  {r:'.8deg',snd:'cheer2',svg:`${gsky('#E2F7D4','#F5FCEF')}${lawn()}${oldTree(260,80,.8,{awake:1})}${heroAt(-10,20,200,'happy')}`,
+   bubs:[{c:'tl',s:'top:8px;right:8px;max-width:44%',t:'افتكرت! اللي بتقرا عمرها ما تتوه 🌳'}]}]},
+ {title:'رسالة على البحيرة',cliff:'فوق التل... كوخ غريب شبابيكه ملخبطة! 🏚️',at:[0,.25,.72],panels:[
+  {r:'-1deg',snd:'laugh2',svg:`${gsky()}${water(140,'#7EC8EA')}<g transform="translate(70 150)"><path d="M-30,0 L30,0 L18,14 L-18,14Z" fill="#fff" stroke="#1D2748" stroke-width="2"/><path d="M0,0 L0,-26 L20,-4Z" fill="#fff" stroke="#1D2748" stroke-width="2"/></g>${heroAt(170,0,190,'surprised')}`,
+   bubs:[{c:'sleepy tr',s:'top:10px;left:8px;max-width:44%',t:'هيهيهي... تعالي لو تقدري يا داليدا!'}]},
+  {r:'.8deg',snd:'hmm1',svg:`${gsky()}${water(120,'#7EC8EA')}${lotus(300,160,'قطة',{ok:1})}${lotus(230,196,'كرسي')}${lotus(170,160,'أرنب',{ok:1})}${lotus(100,200,'كتاب')}${lotus(50,160,'بطة',{ok:1})}${heroAt(240,20,120,'thinking')}`,
+   cap:'تنط بس على أسامي الحيوانات!',capPos:'right:auto;left:8px'},
+  {r:'-.6deg',snd:'cheer1',svg:`${gsky('#FFF1C9','#FFFBEC')}${water(170,'#7EC8EA')}${lawn()}${hut(300,90,.55)}${heroAt(40,10,190,'laughing')}${bunny(210,190,.9,{happy:1})}`,
+   cap:'وصلوا من غير ما يقعوا في الماية! 🐸',capPos:'top:auto;bottom:8px'}]},
+ {title:'باب الكوخ المقفول',boss:0,cliff:'بكرة المعركة الكبيرة! خلّصي مهامك كلها عشان قوتك تبقى كاملة! ⚡',at:[0,.19,.62],panels:[
+  {r:'.6deg',snd:'hmm2',svg:`${gsky('#E9DDF5','#F7F2FC')}${lawn('#B8A8D6','#A493C6')}${hut(180,90,1,{locks:1})}`,
+   cap:'الباب عليه قفل وتلات كلمات...',capPos:'top:auto;bottom:8px'},
+  {r:'-1deg',snd:'cheer2',svg:`<rect width="360" height="230" fill="#F3ECFB"/><g>${['أنا','بحب','أقرا'].map((w,i)=>`${tag(320-i*74,110,w,{glow:1})}<text x="${320-i*74}" y="160" text-anchor="middle" font-size="22">🔓</text>`).join('')}</g>${heroAt(-20,70,150,'happy')}`,
+   bubs:[{c:'shout tr',s:'top:10px;left:8px;max-width:36%',t:'أنا... بحب... أقرا!'}]},
+  {r:'.8deg',snd:'laugh2',svg:`<rect width="360" height="230" fill="#3B2F6B"/><rect y="200" width="360" height="30" fill="#2A2445"/><rect x="200" y="40" width="110" height="160" rx="50" fill="#2A2445" stroke="#fff" stroke-width="4"/><g fill="#FFD34D"><ellipse cx="240" cy="110" rx="7" ry="4"/><ellipse cx="270" cy="110" rx="7" ry="4"/></g>${heroAt(-10,40,170,'thinking')}${bunny(170,196,.8)}`,
+   bubs:[{c:'sleepy tl',s:'top:8px;right:8px;max-width:44%',t:'هيهيهي... أنا مستنياكي يا داليدا...'}]}]},
+ {title:'المعركة: كوخ لخبطة',boss:1,cliff:'لخبطة: "بس الأرقام في مملكة الحلويات... هلخبطها!" 🍰',at:[0,.29,.52],panels:[
+  {r:'-1deg',snd:'growl1',svg:`<rect width="360" height="230" fill="#3B2F6B"/><rect y="200" width="360" height="30" fill="#2A2445"/>${swirl(150,110)}${lakh(240,30,.9,{wand:1,sly:1})}${heroAt(40,50,150,'surprised')}`,
+   bubs:[{c:'shout tl',s:'top:8px;right:8px;max-width:36%',t:'خدي دي! هيهيهي!'}]},
+  {r:'1deg',snd:'cheer2',svg:`<rect width="360" height="230" fill="#4A3A86"/>${beams(110,80,'#FFD6E8')}<rect y="200" width="360" height="30" fill="#2A2445"/>${heroAt(-10,20,200,'happy')}`,
+   bubs:[{c:'shout tr',s:'top:10px;left:8px;max-width:50%',t:'أنا داليدا... وكل كلمة بقراها بترجع مكانها!'}]},
+  {r:'-.6deg',snd:'cheer1',svg:`${gsky('#FFE1EE','#FFF5F9')}${lawn()}${[30,70,290,330].map((x,i)=>flower(x,160,['#E85D9A','#F2A516','#E8434F','#6247B8'][i])).join('')}${heroAt(80,10,200,'laughing')}${star(270,80,24,'#E85D9A')}<text x="270" y="122" text-anchor="middle" font-family="Lalezar" font-size="13" fill="#A3205B" stroke="#fff" stroke-width="4" paint-order="stroke">وردة الكلمات</text>${bunny(250,190,.8,{happy:1})}`,
+   cap:'"داليدا! داليدا! داليدا!" 🌸',capPos:'top:auto;bottom:8px',
+   bubs:[{c:'sleepy tl',s:'top:8px;right:8px;max-width:40%;font-size:13px',t:'ماشي يا داليدا... بس الأرقام... هلخبطها!'}]}]}
+];}
+
+const STOPS_CITY=[{x:84,y:580,n:'الحارة',e:'🏠'},{x:262,y:518,n:'السوق',e:'🍉'},{x:104,y:440,n:'الكوبري',e:'🌉'},{x:262,y:362,n:'المكتبة',e:'📚'},{x:98,y:282,n:'النيل',e:'⛵'},{x:250,y:200,n:'البرج',e:'🗼'},{x:176,y:96,n:'عرين خمول',e:'😴',boss:1}];
+const STOPS_GARDEN=[{x:84,y:580,n:'البوابة',e:'🌷'},{x:262,y:518,n:'النافورة',e:'⛲'},{x:104,y:440,n:'بيت الفراشات',e:'🦋'},{x:262,y:362,n:'الشجرة العجوزة',e:'🌳'},{x:98,y:282,n:'البحيرة',e:'🪷'},{x:250,y:200,n:'التل',e:'⛰️'},{x:176,y:96,n:'كوخ لخبطة',e:'🏚️',boss:1}];
+const CITY_DECO=`<defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2F6B"/><stop offset=".25" stop-color="#8E7CC3"/><stop offset=".5" stop-color="#BFE3F5"/><stop offset="1" stop-color="#F6E7C8"/></linearGradient></defs>
+  <rect width="360" height="640" fill="url(#msky)"/>
+  <g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.6"/><circle cx="300" cy="50" r="2"/><circle cx="120" cy="20" r="1.4"/><circle cx="330" cy="120" r="1.4"/><circle cx="60" cy="140" r="1.8"/></g>
+  <path d="M0,320 C80,300 140,340 220,318 C280,300 330,316 360,306 L360,346 C320,356 280,340 220,360 C140,380 80,342 0,362Z" fill="#5FB4E6" stroke="#fff" stroke-width="4"/>
+  <g fill="#D9C08A" stroke="#fff" stroke-width="3"><path d="M250,640 L300,560 L350,640Z"/><path d="M300,640 L330,590 L360,640Z"/></g>
+  <g fill="#E4C9A0" opacity=".9" stroke="#fff" stroke-width="3"><rect x="10" y="600" width="40" height="40"/><rect x="140" y="590" width="34" height="50"/><path d="M180,640 v-36 a18,18 0 0 1 36,0 v36z"/></g>
+  <g fill="#6E5BAA" stroke="#fff" stroke-width="3"><rect x="236" y="150" width="28" height="40"/><path d="M232,150 L250,110 L268,150Z"/></g>
+  <g fill="#4C4870" opacity=".85"><path d="M110,120 C110,70 140,50 176,50 C212,50 242,70 242,120Z"/></g>`;
+const GARDEN_DECO=`<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C3F86"/><stop offset=".22" stop-color="#C9A7E0"/><stop offset=".45" stop-color="#FFE1EE"/><stop offset=".55" stop-color="#C8EBB0"/><stop offset="1" stop-color="#8FCB6E"/></linearGradient></defs>
+  <rect width="360" height="640" fill="url(#gsky)"/>
+  <g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.6"/><circle cx="300" cy="50" r="2"/><circle cx="120" cy="20" r="1.4"/><circle cx="330" cy="120" r="1.4"/></g>
+  <ellipse cx="190" cy="300" rx="120" ry="30" fill="#7EC8EA" stroke="#fff" stroke-width="4"/>
+  <path d="M60,170 Q176,40 300,170Z" fill="#9C8BC9" stroke="#fff" stroke-width="4" opacity=".9"/>
+  ${[[30,620,'#E85D9A'],[160,630,'#F2A516'],[320,610,'#E8434F'],[20,480,'#F38BB8'],[340,440,'#6247B8'],[30,370,'#E85D9A'],[330,300,'#F2A516']].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${7*Math.cos(a*Math.PI/180)}" cy="${7*Math.sin(a*Math.PI/180)}" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`).join('')}<circle r="4" fill="#FFD34D"/></g>`).join('')}`;
+const SAGAS={
+  city:{title:'مدينة الحروف',reward:'نجمة الكلمات',token:'زين',pages:()=>storyPagesRaw(),stops:STOPS_CITY,deco:CITY_DECO,introAt:[.41,.5,.59]},
+  garden:{title:'حديقة الحروف',reward:'وردة الكلمات',token:'داليدا',pages:()=>gardenPagesRaw(),stops:STOPS_GARDEN,deco:GARDEN_DECO,introAt:[.42,.5,.6]}};
+const sagaOf=k=>girl(k)?SAGAS.garden:SAGAS.city;
+// the narration says the kid's name, so the pages do too
+function storyPages(kid){STK=kid;const sg=sagaOf(kid),nm=esc(kid.name),R=s=>s&&s.replaceAll(sg.token,nm);
+  return sg.pages().map(p=>({...p,title:R(p.title),cliff:R(p.cliff),panels:p.panels.map(q=>({...q,svg:R(q.svg),cap:R(q.cap),bubs:(q.bubs||[]).map(b=>({...b,t:R(b.t)}))}))}))}
+function stPath(STOPS){let d=`M${STOPS[0].x},${STOPS[0].y}`;for(let i=1;i<STOPS.length;i++){const a=STOPS[i-1],b=STOPS[i];d+=` C${a.x},${(a.y+b.y)/2} ${b.x},${(a.y+b.y)/2} ${b.x},${b.y}`}return d}
+function stMap(kid,cur){const sg=sagaOf(kid),STOPS=sg.stops;
+  let s=sg.deco+`
+  <path d="${stPath(STOPS)}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="${stPath(STOPS)}" fill="none" stroke="#C9A36B" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round"/>`;
+  STOPS.forEach((p,i)=>{const done=i<cur,today=i===cur,lock=i>cur;
+    s+=`<g class="ststop" data-act="stAct" data-i="${i}"><g class="${today?'stpulse':''}"><circle cx="${p.x}" cy="${p.y}" r="${p.boss?30:24}" fill="${done?'#FFC94D':today?'#E8434F':'#fff'}" stroke="#fff" stroke-width="5" opacity="${lock?.75:1}"/>
+      <circle cx="${p.x}" cy="${p.y}" r="${p.boss?30:24}" fill="none" stroke="#1D2748" stroke-opacity=".15" stroke-width="2"/></g>
+      <text x="${p.x}" y="${p.y+8}" text-anchor="middle" font-size="${p.boss?26:21}" opacity="${lock?.45:1}">${lock&&!p.boss?'🔒':p.e}</text>
+      <text x="${p.x}" y="${p.y+(p.boss?50:44)}" text-anchor="middle" font-family="Lalezar" font-size="15" fill="#1D2748" stroke="#fff" stroke-width="4" paint-order="stroke">${arN(i+1)}. ${p.n}</text>
+      ${done?`<text x="${p.x+20}" y="${p.y-16}" font-size="16">⭐</text>`:''}</g>`});
+  const at=STOPS[Math.max(0,Math.min(cur,7)-1)];   // the hero stands on the last act opened (or at the start)
+  s+=`<g transform="translate(${at.x-55} ${at.y-140})"><g class="stbob"><svg width="110" height="110" viewBox="0 0 200 200" overflow="visible">${paperSVG(kid,'happy').replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'')}</svg></g></g>`;
+  return `<svg viewBox="0 0 360 640">${s}</svg>`}
+function screenStory(){
+  const kid=curKid(),d=getDay(kid),cur=storyDone(kid),todayIn=albumOf(kid).includes(todayKey()),nm=esc(kid.name);
+  const pw=(ico,bg,nmA,sub,on,col)=>`<div class="stpw"><div class="stico" style="background:${bg}">${ico}</div><div>${nmA} <span class="stsm">(${sub})</span></div><div class="stsm">${on?'⚡ مشحونة':'مستنية'}</div><div class="stbar"><i style="width:${on?100:6}%;background:${col}"></i></div></div>`;
+  const g=girl(kid),sg=sagaOf(kid);
+  const rank=cur>=7?(g?'🏅 بطلة':'🏅 بطل'):(g?'🛡️ مبتدئة':'🛡️ مبتدئ');
+  const sub=cur>=7?`خلّصت القصة الأولى! ${sg.reward} بقت ${g?'معاكي':'معاك'} ⭐`:todayIn?`فصل النهارده اتفتح! ${g?'دوسي':'دوس'} على النجمة ${g?'تسمعيه':'تسمعه'}. بكرة فصل جديد.`:`${g?'خلّصي':'خلّص'} المهام التلاتة النهارده ويتفتح الفصل ${arN(cur+1)}`;
+  return `<div class="wrap story" dir="rtl" lang="ar">
+    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="رجوع">${ic('back')}</button><div class="who">مغامرة ${g?'البطلة':'البطل'} ${nm}</div><div class="spacer"></div><div class="pill strank">${rank} <small>${arN(cur)}/٧</small></div></div>
+    <div class="stsub">القصة الأولى: ${sg.title} · ${sub}</div>
+    <div class="stpowers">${pw('📖','#FFE3E6','قوة الكلمات','عربي',d.ar.done,'#E8434F')}${pw('🛡️','#DDEBFF','درع الأرقام','حساب',d.math.done,'#2A6FE0')}${pw('🚀','#FFF2C9','قوة الطيران','إنجليزي',d.en.done,'#F2A516')}</div>
+    ${(STORY_HAS[kid.id]||[]).includes('s0a0')?stIntro(kid):''}
+    <div class="stmap">${stMap(kid,cur)}</div>
+  </div>`}
+function stTap(i){if(ST_IN){ST_IN.pause();ST_IN=null}const kid=curKid(),cur=storyDone(kid);
+  if(i<cur){stOpen(i);return}
+  if(i===cur){const d=getDay(kid),left=['ar','en','math'].filter(t=>!d[t].done).length;showToast(left?`فاضل ${left===1?'مهمة واحدة':arN(left)+' مهام'} النهارده ويتفتح الفصل ده!`:'بكرة يتفتح الفصل ده!');stSnd('hmm2');return}
+  showToast(`لسه بدري! ${girl(kid)?'كمّلي':'كمّل'} كل يوم ${girl(kid)?'وتوصلي':'وتوصل'} هنا 🔒`)}
+
+// the welcome: a still picture with a big play button; the voice says to finish today's tasks to power up for the next villain (fits every story)
+function stIntro(kid){STK=kid;
+  const pw=(x,e,c,i)=>`<g class="stpwi" data-i="${i}" transform="translate(${x} 186)"><circle r="21" fill="${c}" stroke="#fff" stroke-width="4"/><text y="8" text-anchor="middle" font-size="21">${e}</text></g>`;
+  return `<div class="stintro" data-act="stIntroPlay"><svg viewBox="0 0 360 230">
+    <defs><radialGradient id="ingl" cx=".72" cy=".5" r=".6"><stop offset="0" stop-color="#8E7CC3"/><stop offset="1" stop-color="#2A2150"/></radialGradient></defs>
+    <rect width="360" height="230" fill="url(#ingl)"/>
+    <g fill="#fff" opacity=".7"><circle cx="30" cy="24" r="1.6"/><circle cx="150" cy="16" r="1.4"/><circle cx="330" cy="30" r="2"/><circle cx="200" cy="60" r="1.2"/><circle cx="90" cy="200" r="1.4"/></g>
+    <g class="stshadow" transform="translate(16 26)"><path d="M10,170 C0,100 30,40 80,38 C130,36 160,100 150,170Z" fill="#14102A" opacity=".92"/><path d="M40,46 C60,8 108,4 124,40 C100,30 64,32 40,46Z" fill="#14102A"/>
+      <g fill="#FFD34D"><ellipse cx="60" cy="92" rx="9" ry="5"/><ellipse cx="100" cy="92" rx="9" ry="5"/></g><text x="80" y="150" text-anchor="middle" font-family="Lalezar" font-size="44" fill="#4C4870">؟</text></g>
+    ${heroAt(176,0,190,'proud')}
+    ${pw(208,'📖','#FFE3E6',0)}${pw(266,'🛡️','#DDEBFF',1)}${pw(324,'🚀','#FFF2C9',2)}
+    <text x="266" y="226" text-anchor="middle" font-family="Lalezar" font-size="14" fill="#fff">قوى ${girl(kid)?'البطلة':'البطل'} ${esc(kid.name)}</text>
+  </svg><button class="stplay" aria-label="شغّل">▶️</button></div>`}
+
+// the home stage for a story kid: night sky, the next villain's shadow, the three powers and the intro's play button
+function heroStageBg(kid,d){
+  const pw=(t,e,c,i)=>`<span class="stpwi ${d[t].done?'on':''}" data-done="${d[t].done?1:0}" style="background:${c}" title="${['قوة الكلمات','درع الأرقام','قوة الطيران'][i]}">${e}</span>`;
+  return `<svg class="hs-sky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff" opacity=".75"><circle cx="8" cy="10" r=".5"/><circle cx="40" cy="6" r=".4"/><circle cx="90" cy="14" r=".6"/><circle cx="62" cy="24" r=".35"/><circle cx="20" cy="40" r=".45"/><circle cx="84" cy="44" r=".4"/></g></svg>
+    <svg class="hs-shadow stshadow" viewBox="0 0 170 180" aria-hidden="true"><path d="M10,170 C0,100 30,40 80,38 C130,36 160,100 150,170Z" fill="#14102A" opacity=".92"/><path d="M40,46 C60,8 108,4 124,40 C100,30 64,32 40,46Z" fill="#14102A"/>
+      <g fill="#FFD34D"><ellipse cx="60" cy="92" rx="9" ry="5"/><ellipse cx="100" cy="92" rx="9" ry="5"/></g><text x="80" y="150" text-anchor="middle" font-family="Lalezar" font-size="44" fill="#4C4870">؟</text></svg>
+    <button class="stplay" data-act="stIntroPlay" aria-label="شغّل المقدمة">▶️</button>
+    <div class="hs-pw">${pw('ar','📖','#FFE3E6',0)}${pw('math','🛡️','#DDEBFF',1)}${pw('en','🚀','#FFF2C9',2)}</div>`}
+function heroNextHtml(kid){const cur=storyDone(kid),today=albumOf(kid).includes(todayKey());
+  return `<button class="roomnext" data-act="openStory" style="cursor:pointer;font:inherit;font-size:15px;font-weight:700">🗺️ ${cur>=7?`خلّصت الحكاية! ${sagaOf(kid).reward} ${girl(kid)?'معاكي':'معاك'} ⭐`:today?`فصل جديد اتفتح! ${girl(kid)?'دوسي هنا تسمعيه':'دوس هنا تسمعه'}`:`الفصل ${arN(cur+1)} يتفتح لما ${girl(kid)?'تخلّصي':'تخلّص'} مهام النهارده`}</button>`}
+let ST_IN=null;
+const ST_IN_AT=[.41,.5,.59];
+// looks up the banner each time, so a redraw of the screen (live sync) doesn't break a playing intro
+function stIntroSync(){const v=ST_IN,el=document.querySelector('.herostage')||document.querySelector('.stintro');if(!el)return;const b=el.querySelector('.stplay');
+  const playing=!!v&&!v.paused&&!v.ended;el.classList.toggle('playing',!!v&&!v.ended);
+  b.textContent=!v?'▶️':v.ended?'🔁':playing?'⏸️':'▶️';
+  el.querySelectorAll('.stpwi').forEach((w,k)=>{const on=v&&!v.ended?v.duration&&v.currentTime>=sagaOf(curKid()).introAt[k]*v.duration:w.dataset.done==='1';if(on&&!w.classList.contains('on')&&playing)stSnd('flip',.3);w.classList.toggle('on',!!on)})}
+async function stIntroPlay(el){const kid=curKid(),b=el.classList.contains('stplay')?el:el.querySelector('.stplay');
+  if(ST_IN&&!ST_IN.ended){if(ST_IN.paused)ST_IN.play().catch(()=>{});else ST_IN.pause();return}
+  stStop();b.textContent='⏳';const src=await stAudio(kid,'s0a0');if(!src){b.textContent='🔇';return}
+  const v=ST_IN=new Audio(src);clearInterval(stIntroPlay.t);stIntroPlay.t=setInterval(stIntroSync,150);
+  v.onplay=v.onpause=stIntroSync;
+  v.onended=()=>{clearInterval(stIntroPlay.t);stIntroSync();ST_IN=null};
+  v.play().catch(()=>{ST_IN=null;stIntroSync()})}
+// the comic sits on top of the app (outside #app, so a redraw never cuts the story)
+let ST_CP=0,ST_VO=null,ST_TICK=0,ST_PAGES=null;
+function stStop(){if(ST_VO){ST_VO.pause();ST_VO=null}clearInterval(ST_TICK);if(typeof ST_IN!=='undefined'&&ST_IN){ST_IN.pause();ST_IN=null;clearInterval(stIntroPlay.t)}}
+function stClose(){if(ST_VO){ST_VO.pause();ST_VO=null}clearInterval(ST_TICK);const c=document.getElementById('stcomic');if(c)c.remove()}
+function stIntroStop(){if(ST_IN){ST_IN.pause();ST_IN=null;clearInterval(stIntroPlay.t)}}
+async function stAudio(kid,n){const act=typeof n==='string'?n:'s1a'+n,k=kid.id+':'+act;if(STORY_AUDIO[k])return STORY_AUDIO[k];
+  const r=await sb.from('story_audio').select('audio').eq('kid_id',kid.id).eq('act',act).maybeSingle();
+  if(r.error||!r.data)return null;return STORY_AUDIO[k]=r.data.audio}
+async function stOpen(i){stStop();const kid=curKid();ST_CP=i;ST_PAGES=storyPages(kid);const p=ST_PAGES[i],cur=storyDone(kid);
+  let c=document.getElementById('stcomic');if(!c){c=document.createElement('div');c.id='stcomic';c.className='stcomic';c.dir='rtl';c.lang='ar';document.body.appendChild(c)}
+  c.innerHTML=`<div class="stcwrap"><div class="stchead"><button class="stx" data-c="close" aria-label="رجوع">✕</button><div class="stctitle">${p.boss?'⚔️ ':''}${p.title}</div><div class="stpg">فصل ${arN(i+1)}</div><button class="stbtn" data-c="play">⏳</button></div>
+    ${p.panels.map((q,k)=>`<div class="stpanel" style="--r:${q.r}" data-k="${k}"><svg viewBox="0 0 360 230">${q.svg}</svg>${q.cap?`<div class="stcap" style="${q.capPos||''}">${q.cap}</div>`:''}${(q.bubs||[]).map(b=>`<div class="stbub ${b.c.split(' ').map(x=>'st'+x).join(' ')}" style="${b.s}">${b.t}</div>`).join('')}</div>`).join('')}
+    <div class="stcliff">${p.cliff}</div>
+    <div class="stnav"><button class="stbtn" data-c="prev" style="visibility:${i>0?'visible':'hidden'}">→ اللي فات</button><button class="stbtn go" data-c="next">${i<6&&i+1<cur?'اللي بعده ←':'رجوع للخريطة'}</button></div></div>`;
+  c.scrollTo(0,0);
+  const ps=[...c.querySelectorAll('.stpanel')],shown=new Set(),cl=c.querySelector('.stcliff'),pb=c.querySelector('[data-c=play]');
+  const show=k=>{if(shown.has(k)||!ps[k])return;shown.add(k);ps[k].classList.add('in');stSnd(p.panels[k].snd,.25);if(k>0)ps[k].scrollIntoView({behavior:'smooth',block:'center'})};
+  c.onclick=e=>{const pn=e.target.closest('.stpanel');if(pn){show(+pn.dataset.k);return}const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c;
+    if(a==='close')stClose();else if(a==='prev')stOpen(ST_CP-1);else if(a==='next'){if(ST_CP<6&&ST_CP+1<storyDone(curKid()))stOpen(ST_CP+1);else stClose()}
+    else if(a==='play'&&ST_VO){if(ST_VO.ended){ST_VO.currentTime=0;ST_VO.play()}else if(ST_VO.paused)ST_VO.play().catch(()=>{});else ST_VO.pause()}};
+  stSnd('flip',.35);setTimeout(()=>show(0),400);
+  const timers=()=>{ps.forEach((_,k)=>setTimeout(()=>show(k),350+k*1300));setTimeout(()=>cl.classList.add('in'),350+ps.length*1300)};
+  const src=await stAudio(kid,i+1);if(ST_CP!==i||!document.getElementById('stcomic'))return;
+  if(!src){pb.textContent='🔇';timers();return}
+  const v=ST_VO=new Audio(src);
+  v.onended=()=>{cl.classList.add('in');pb.textContent='🔁 تاني';clearInterval(ST_TICK)};
+  v.onplay=()=>{pb.textContent='⏸️ وقّف';clearInterval(ST_TICK);ST_TICK=setInterval(()=>{if(!v.duration)return;p.at.forEach((f,k)=>{if(v.currentTime>=f*v.duration)show(k)});if(v.currentTime>=v.duration-4)cl.classList.add('in')},150)};
+  v.onpause=()=>{if(!v.ended)pb.textContent='▶️ كمّل'};
+  v.play().catch(()=>{pb.textContent='▶️ اسمع';timers()})}
 /* lively recorded sounds for the paper kid (made with ElevenLabs; plain sound effects, nobody's real voice) */
 const CLIPS={laugh:['laugh1','laugh2','laugh3'],eat:['eat1','eat2','eat3'],yawn:['yawn1','yawn2'],growl:['growl1','growl2'],gasp:['gasp1','gasp2'],cheer:['cheer1','cheer2'],hmm:['hmm1','hmm2'],aww:['aww1','aww2'],flip:['flip'],snore:['snore1']};
 const clipNow={};
@@ -788,7 +1218,7 @@ function paperReact(mood,sound,ms=2400){const k=curKid();if(!isPaper(k))return;
   clearTimeout(paperReact.t);paperReact.t=setTimeout(()=>{const i=document.querySelector('#petwrap .face'),kk=curKid();if(i&&kk&&isPaper(kk))i.setAttribute('href',faceUrl(kk,UI.feed&&UI.feed.kid===kk.id?'hungry':moodOf(kk)))},ms);
   clip('flip',.35);if(sound)clip(sound)}
 function kidVoice(k){if(isPaper(k))paperReact('happy','laugh',2200);else petVoice(k.pet.type)}
-function petOf(kid,mood,wear){if(isPaper(kid))return paperSVG(kid,mood||moodOf(kid));const l=petLevel(kid);return petSVG(kid.pet.type,{stage:stageOf(l),acc:accOf(l),mood:mood||moodOf(kid),wear:wear||kid.wearing})}
+function petOf(kid,mood,wear){if(isPaper(kid))return paperSVG(kid,mood||moodOf(kid),wear);const l=petLevel(kid);return petSVG(kid.pet.type,{stage:stageOf(l),acc:accOf(l),mood:mood||moodOf(kid),wear:wear||kid.wearing})}
 
 /* ---------- sound + speech ---------- */
 let actx;
@@ -1036,7 +1466,7 @@ function finishTask(type){
   }
   timeStop(true);
   saveDay(kid,t);saveKid(kid);
-  if(all&&!albumOf(kid).includes(t)){(S.album[kid.id]=S.album[kid.id]||[]).push(t);UI.newSticker=t}
+  if(all&&!albumOf(kid).includes(t)){(S.album[kid.id]=S.album[kid.id]||[]).push(t);UI.newDay=t}
   // the snack is saved already; the kid now feeds it to the pet by hand on the home screen
   const prev=UI.feed&&UI.feed.kid===kid.id?UI.feed:null;
   UI.feed={kid:kid.id,food:foodOf(kid),leveled:after>before||!!prev?.leveled,grew:stageOf(after)>st0||!!prev?.grew,fromStage:prev?prev.fromStage:st0,all};
@@ -1065,8 +1495,8 @@ function screenProfiles(){
 
 function screenHome(){
   const kid=curKid(),d=getDay(kid),n=doneCount(kid),mood=moodOf(kid),lvl=petLevel(kid),food=foodOf(kid),pn=esc(petName(kid));
-  const feedNow=UI.feed&&UI.feed.kid===kid.id;
-  const say=feedNow?L(`اسحب ${food} إلى فمي! 😋`,`Drag the ${food} to my mouth! 😋`):UI.greetUntil>Date.now()?greetLine(kid):moodLine(kid);
+  const feedNow=UI.feed&&UI.feed.kid===kid.id,hero=heroOn(kid);
+  const say=feedNow?(hero?`اسحب ${food} عليّا عشان أتشحن!`:L(`اسحب ${food} إلى فمي! 😋`,`Drag the ${food} to my mouth! 😋`)):UI.greetUntil>Date.now()?greetLine(kid):moodLine(kid);
   const card=(t,title,iconHtml,sub,subCls)=>`<button class="task ${t} ${d[t].done?'done':''}" data-act="openTask" data-t="${t}">
       <div class="task-ic">${d[t].done?ic('check'):iconHtml}</div>
       <div class="task-body"><div class="task-title">${title}</div><div class="task-sub ${subCls||''}" ${t==='ar'?'dir="rtl" lang="ar"':t==='en'&&!d.en.done?'dir="ltr" lang="en"':''}>${sub}</div></div>
@@ -1076,19 +1506,19 @@ function screenHome(){
       <button class="iconbtn" data-act="toProfiles" aria-label="${L('تغيير المتعلّم','Switch learner')}">${ic('back')}</button>
       <div class="who">${esc(kid.name)}</div><div class="spacer"></div>
       <button class="pill star" data-act="openShop" aria-label="${L('المتجر','Shop')}">${ic('star')} ${balance(kid)} <span class="pl">${L('المتجر','Shop')}</span></button>
-      <button class="pill" data-act="openAlbum" aria-label="${L('ألبومي','My album')}">📒 ${albumOf(kid).length}</button>
+      ${storyOn(kid)?`<button class="pill" data-act="openStory" aria-label="مغامرة البطل">🗺️ ${storyDone(kid)}/7</button>`:''}
       <div class="pill flame" title="${L('أيام متتالية','Days in a row')}">${ic('flame')} ${liveStreak(kid)}</div>
     </div>
     <div class="home">
-      <section class="stage ${bgClass(kid.wearing.bg)}" aria-label="${L('حيوانك','Your pet')}">
-        ${roomHtml(kid)}
+      <section class="stage ${hero?'herostage':bgClass(kid.wearing.bg)}" aria-label="${L('حيوانك','Your pet')}">
+        ${hero?heroStageBg(kid,d):roomHtml(kid)}
         <div class="bubble" id="petsay">${say}</div>
         <div class="pet-wrap touch ${feedNow?'':mood}" id="petwrap">${petOf(kid,feedNow?'hungry':mood)}</div>
         ${feedNow?`<button class="feed" data-act="feedTap" aria-label="${L(`أطعم ${pn}`,`Feed ${pn}`)}"><span>${food}</span></button>`:''}
-        ${UI.fed?`<div class="toast">${L('+1 وجبة','+1 snack')}${UI.fed.leveled?L(' · مستوى جديد!',' · Level up!'):''}</div>`:''}
+        ${UI.fed?`<div class="toast">${hero?'+1 قوة ⚡':L('+1 وجبة','+1 snack')}${UI.fed.leveled?L(' · مستوى جديد!',' · Level up!'):''}</div>`:''}
         <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">${L('المستوى','Level')} ${lvl} · ${(isAr()?STAGE_AR:STAGE_NAMES)[stageOf(lvl)]}</span></div>
         <div class="snacks">${L('اليوم','Today')} ${[0,1,2].map(i=>`<span class="snack ${i<n?'on':''}">${food}</span>`).join('')}</div>
-        ${roomNextHtml(kid)}
+        ${hero?heroNextHtml(kid):roomNextHtml(kid)}
       </section>
       <section class="tasks">
         <h2>${L('مهمّات اليوم',"Today's quest")}</h2>
@@ -1163,10 +1593,10 @@ function screenDone(){
       <div class="stat"><b>${liveStreak(kid)}</b><span>${L('أيام متتالية','days in a row')}</span></div>
       <div class="stat"><b>${lvl}</b><span>${L('مستوى الحيوان','pet level')}</span></div>
     </div>
-    ${UI.newSticker?`<div class="newstk"><b>${stickerFor(kid,UI.newSticker)}</b><span>${L('ملصق جديد في ألبومك!','A new sticker for your album!')}</span></div>`:''}
-    ${(()=>{const g=UI.newSticker&&ROOM.find(r=>r.n===albumOf(kid).length);return g?`<div class="newstk"><b>${g.e}</b><span>${L(`هدية جديدة لغرفة ${esc(petName(kid))}!`,`A new gift for ${esc(petName(kid))}'s room!`)}</span></div>`:''})()}
+    ${(()=>{const g=UI.newDay&&ROOM.find(r=>r.n===albumOf(kid).length);return g?`<div class="newstk"><b>${g.e}</b><span>${L(`هدية جديدة لغرفة ${esc(petName(kid))}!`,`A new gift for ${esc(petName(kid))}'s room!`)}</span></div>`:''})()}
     <p class="muted" style="font-weight:700;margin:0">${L('سيستمع أهلك لقراءتك ويعطونك نجومًا. مهمّات جديدة عند منتصف الليل.','Your grown-up will listen and give bonus stars. New tasks come at midnight.')}</p>
-    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">${L('شاهد','See')} ${esc(petName(kid))}</button><button class="btn" data-act="openAlbum">📒 ${L('ألبومي','My album')}</button><button class="btn" data-act="toProfiles">${L('تغيير المتعلّم','Switch learner')}</button></div>
+    ${UI.newDay&&storyOn(kid)&&UI.newDay>=STORY_START&&storyDone(kid)<=7&&albumOf(kid).filter(d=>d>=STORY_START).length<=7?`<button class="btn primary" data-act="openStory" style="font-size:19px;margin:0 auto">🗺️ فصل جديد في المغامرة!</button>`:''}
+    <div class="row" style="justify-content:center"><button class="btn primary" data-act="toHome">${L('شاهد','See')} ${esc(petName(kid))}</button><button class="btn" data-act="toProfiles">${L('تغيير المتعلّم','Switch learner')}</button></div>
   </div>`;
 }
 
@@ -1186,11 +1616,11 @@ function screenShop(){
   const kid=curKid(),sh=UI.shop,pn=esc(petName(kid)),bal=balance(kid),lv=petLevel(kid),stage=stageOf(lv),acc=accOf(lv),sel=sh.sel;
   const prev={...kid.wearing};if(sel){if(sel==='sky')delete prev.bg;else prev[SLOT_OF[sel]]=sel}
   const worn=id=>SLOT_OF[id]==='bg'?(kid.wearing.bg||'sky')===id:kid.wearing[SLOT_OF[id]]===id;
-  if(isPaper(kid))sh.tab='bg';
-  const tabs=(isPaper(kid)?['bg']:Object.keys(SHOP)).map(t=>`<button class="ptab" role="tab" aria-selected="${sh.tab===t}" data-act="shopTab" data-k="${t}">${L(...TAB_NAME[t])}</button>`).join('');
+  const tabList=isPaper(kid)?['suit','bg']:Object.keys(SHOP).filter(t=>t!=='suit');if(!tabList.includes(sh.tab))sh.tab=tabList[0];
+  const tabs=tabList.map(t=>`<button class="ptab" role="tab" aria-selected="${sh.tab===t}" data-act="shopTab" data-k="${t}">${L(...TAB_NAME[t])}</button>`).join('');
   const items=SHOP[sh.tab].map(([id,price])=>{
     const w={...kid.wearing};if(sh.tab!=='bg')w[sh.tab]=id;
-    const pic=sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${isPaper(kid)?paperSVG(kid,'happy'):petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:kid.wearing})}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
+    const pic=sh.tab==='suit'?`<div class="swatch ${bgClass(kid.wearing.bg)}">${paperSVG(kid,'happy',w)}</div>`:sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${isPaper(kid)?paperSVG(kid,'happy'):petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:kid.wearing})}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
     const tag=worn(id)?`<span class="tag on">${L('مستخدم','In use')}</span>`:owns(kid,id)?`<span class="tag own">${L('عندك','Yours')}</span>`:`<span class="tag price">${ic('star')} ${price}</span>`;
     return `<button class="item" aria-pressed="${sel===id}" data-act="shopSel" data-k="${id}">${pic}<span>${L(...ITEM_NAME[id])}</span>${tag}</button>`}).join('');
   let act;
@@ -1207,21 +1637,6 @@ function screenShop(){
       <section class="stage shopstage ${bgClass(prev.bg)}"><div class="pet-wrap ${sel?'happy':''}">${petOf(kid,sel?'happy':'ok',prev)}</div><div class="shopact">${act}</div></section>
       <div><div class="ptabs" role="tablist">${tabs}</div><div class="shopgrid">${items}</div></div>
     </div>
-  </div>`;
-}
-
-function screenAlbum(){
-  const kid=curKid(),all=albumOf(kid),n=all.length,pn=esc(kid.pet.name);
-  const stk=all.slice().reverse().map(d=>`<div class="stk ${d===UI.newSticker?'new':''}"><b>${stickerFor(kid,d)}</b><span>${shortDay(d)}</span></div>`).join('');
-  const gifts=ROOM.map(r=>`<div class="stk ${n>=r.n?'':'locked'}"><b>${r.e}</b><span>${n>=r.n?L('في الغرفة','In the room'):`🔒 ${r.n}`}</span></div>`).join('');
-  return `<div class="wrap">
-    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><div class="who">${L(`ألبوم ${esc(kid.name)}`,`${esc(kid.name)}'s album`)}</div></div>
-    <div class="formcard"><div class="label">${L('ملصقاتي','My stickers')} · ${n}</div>
-      <p class="note" style="margin:0">${L('كل يوم تنهي فيه المهمّات الثلاث يعطيك ملصقًا جديدًا.','Every day you finish all three tasks gives you a new sticker.')}</p>
-      ${n?`<div class="album">${stk}</div>`:`<div class="empty"><b>${L('لا ملصقات بعد','No stickers yet')}</b>${L('أنهِ مهمّات اليوم الثلاث لتحصل على أول ملصق!','Finish all three tasks today to get your first sticker!')}</div>`}</div>
-    <div class="formcard"><div class="label">${L(`هدايا غرفة ${pn}`,`Gifts for ${pn}'s room`)}</div>
-      <p class="note" style="margin:0">${L('تظهر الهدايا حول حيوانك عندما تكمل هذا العدد من الأيام الكاملة.','Gifts appear around your pet when you reach that many full days.')}</p>
-      <div class="album">${gifts}</div></div>
   </div>`;
 }
 
@@ -1383,17 +1798,18 @@ function render(){
     : s==='done'?screenDone()
     : s==='grow'?screenGrow()
     : s==='shop'?screenShop()
-    : s==='album'?screenAlbum()
+    : s==='story'?screenStory()
     : s==='pin'?screenPin()
     : s==='parent'?screenParent()
     : s==='add'?screenAdd()
     : s==='signin'?screenSignin()
     : screenNotice();
   if(s==='done'||s==='grow') confetti();
+  if(ST_IN)stIntroSync();
   // the greeting stays a few seconds, then the pet says how it feels
   if(s==='home'&&UI.greetUntil>Date.now()&&!UI.greetTimer)UI.greetTimer=setTimeout(()=>{UI.greetTimer=null;UI.greetUntil=0;const k=curKid();if(UI.screen==='home'&&k&&!(UI.feed&&UI.feed.kid===k.id))petSay(moodLine(k))},UI.greetUntil-Date.now());
 }
-function go(screen){if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
+function go(screen){if(screen!=='story')stClose();if(!['home','story'].includes(screen))stIntroStop();if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
 
 function confetti(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1407,14 +1823,16 @@ function confetti(){
 
 /* ---------- actions ---------- */
 const A={
-  pickKid:el=>{UI.kidId=el.dataset.id;UI.newSticker=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
+  pickKid:el=>{UI.kidId=el.dataset.id;UI.newDay=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},
   shopTab:el=>{UI.shop.tab=el.dataset.k;UI.shop.sel=null;sfx('tap');render()},
   shopSel:el=>{UI.shop.sel=el.dataset.k;sfx('pop');render()},
   shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>kidVoice(k),700);showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
   shopWear:el=>{const k=curKid();wearItem(k,el.dataset.k);saveShop(k);sfx('pop');render();kidVoice(k)},
   shopOff:el=>{const k=curKid(),w={...k.wearing};delete w[SLOT_OF[el.dataset.k]];k.wearing=w;saveShop(k);sfx('tap');render()},
-  openAlbum:()=>{sfx('tap');go('album')},
+  openStory:()=>{sfx('tap');go('story')},
+  stAct:el=>stTap(+el.dataset.i),
+  stIntroPlay:el=>stIntroPlay(el),
   growOk:()=>{sfx('tap');go(UI.grow?.next||'home')},
   roomTap:el=>{el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce');sfx('pop')},
   feedTap:el=>{if(el._skip){el._skip=false;return}feedPet(el)},
@@ -1577,8 +1995,18 @@ const PAPER_LINES={
   sleepy:{ar:(n,g)=>g?['أنا نعسانة أوي… صحّيني بمهمة!','عايزة أنام شوية…','هاااا… مهمة واحدة تصحّيني!']:['أنا نعسان أوي… صحّيني بمهمة!','عايز أنام شوية…','هاااا… مهمة واحدة تصحّيني!'],en:LINES.sleepy.en},
   hungry:{ar:(n,g)=>g?['أنا جعانة أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايزة آكل!','يا جماعة أنا هموت من الجوع!']:['أنا جعان أوي! يلا نعمل مهمة!','عصافير بطني بتصوصو… عايز آكل!','يا جماعة أنا هموت من الجوع!'],en:LINES.hungry.en},
 };
-const petLine=(k,arg)=>{const kid=curKid(),P=isPaper(kid)&&PAPER_LINES[k];return pick((P||LINES[k])[isAr()?'ar':'en'](arg,P&&girl(kid)))};
+// the hero on the home card talks about powers and the villain, not food
+const HERO_LINES={
+  tap:{ar:(n,g)=>g?['شايفة قوتي؟ 💪','أنا بطلة! محدش يقدر عليّا!','يلا نهزم الشرير!','كل مهمة بتخليني أقوى!','هوب! حركة أبطال!','الشرير مستخبي… بس أنا مش خايفة!']:['شايف قوتي؟ 💪','أنا بطل! محدش يقدر عليّا!','يلا نهزم الشرير!','كل مهمة بتخليني أقوى!','هوب! حركة أبطال!','الشرير مستخبي… بس أنا مش خايف!'],en:()=>['See my power? 💪','I am a hero!','Let us beat the villain!','Every task makes me stronger!']},
+  wow:{ar:()=>['إيه ده؟! الشرير؟!','واااو!','سامع حاجة؟ الشرير قريب!'],en:()=>['Whoa! The villain?!','Wooow!','Did you hear that?']},
+  tickle:PAPER_LINES.tickle,
+  stroke:{ar:(n,g)=>['قوتي بتزيد! شكراً!',g?'أنا جاهزة للمعركة!':'أنا جاهز للمعركة!',g?'حاسة بالطاقة ⚡':'حاسس بالطاقة ⚡'],en:()=>['My power is growing!','Ready for battle!','I feel the energy ⚡']},
+  sleepy:{ar:(n,g)=>g?['قوتي نامت… صحّيها بمهمة!','الشرير بيستغل إني نعسانة!','هاااا… مهمة واحدة وأصحى!']:['قوتي نامت… صحّيها بمهمة!','الشرير بيستغل إني نعسان!','هاااا… مهمة واحدة وأصحى!'],en:()=>['My power fell asleep… wake it with a task!']},
+  hungry:{ar:(n,g)=>g?['قوتي ضعيفة! محتاجة مهمة!','الشرير هيكسب لو ما اتشحنتش!','يلا نعمل مهمة ونبقى أقوى!']:['قوتي ضعيفة! محتاج مهمة!','الشرير هيكسب لو ما اتشحنتش!','يلا نعمل مهمة ونبقى أقوى!'],en:()=>['My power is low! I need a task!']},
+};
+const petLine=(k,arg)=>{const kid=curKid(),P=(heroOn(kid)&&isAr()&&HERO_LINES[k])||(isPaper(kid)&&PAPER_LINES[k]);return pick((P||LINES[k])[isAr()?'ar':'en'](arg,P&&girl(kid)))};
 function moodLine(kid){const n=doneCount(kid),mood=moodOf(kid),food=foodOf(kid);
+  if(heroOn(kid)&&isAr()){const g=girl(kid);return {hungry:'قواي فاضية! كل مهمة بتشحن قوة ⚡',ok:`قوتي بتزيد! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'} وأبقى جاهز${g?'ة':''}!`,happy:g?'قواي كلها مشحونة! أنا جاهزة أحارب الشرير 💪':'قواي كلها مشحونة! أنا جاهز أحارب الشرير 💪',sleepy:'خخخ… الشرير نوّمني! صحّيني بمهمة!'}[mood]}
   if(isPaper(kid)&&isAr()){const g=girl(kid);return {hungry:`أنا ${g?'جعانة':'جعان'}! كل مهمة بتديني ${food}`,ok:`حلو أوي! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'}!`,happy:g?'أنا شبعانة ومبسوطة خالص! 💕':'أنا شبعان ومبسوط خالص! 💕',sleepy:g?'خخخ… وحشتيني امبارح. صحّيني بمهمة!':'خخخ… وحشتني امبارح. صحّيني بمهمة!'}[mood]}
   return isAr()?{hungry:`أنا جائع! كل مهمة تعطيني ${food}`,ok:`لذيذ! ${n===2?'بقيت مهمة واحدة':'بقيت مهمتان'}!`,happy:'أنا شبعان وسعيد جدًا! المسني 💕',sleepy:'خخخ… اشتقت إليك أمس. أيقظني بمهمة!'}[mood]
     :{hungry:`I'm hungry! Each task gives me a ${food}`,ok:`Yum! ${3-n} more to go!`,happy:"I'm so full and happy! Pet me 💕",sleepy:'Zzz… I missed you yesterday. Wake me with a task!'}[mood]}
@@ -1603,7 +2031,7 @@ function feedPet(el){const kid=curKid();if(!kid||!UI.feed||el._eaten)return;el._
   const pet=document.getElementById('petwrap'),st=el.parentElement.getBoundingClientRect(),pr=pet.getBoundingClientRect(),fr=el.getBoundingClientRect();
   el.style.cssText=`left:${fr.left-st.left}px;top:${fr.top-st.top}px;right:auto`;void el.offsetWidth;
   el.classList.remove('drag');el.classList.add('go');el.style.left=(pr.left-st.left+pr.width/2-44)+'px';el.style.top=(pr.top-st.top+pr.height*.62-44)+'px';
-  setTimeout(()=>{el.remove();pet.classList.add('munch');if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
+  setTimeout(()=>{el.remove();pet.classList.add('munch');if(heroOn(kid)){paperReact('proud','cheer',2600);petSay(pick(['⚡ قوتي زادت!',girl(kid)?'حاسة بالقوة! 💪':'حاسس بالقوة! 💪','الشرير لازم يخاف دلوقتي!']))}else if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
   setTimeout(()=>afterFeed(kid),1800)}
 function afterFeed(kid){const f=UI.feed;if(!f||UI.screen!=='home'||UI.kidId!==kid.id)return;UI.feed=null;
   if(f.grew){UI.grow={from:f.fromStage,to:stageOf(petLevel(kid)),next:f.all?'done':'home'};UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('grow');return}
@@ -1673,7 +2101,7 @@ async function onSession(session){
     const me=(m.data||[]).find(x=>x.user_id===id);
     if(!me){notice(L('هذا الحساب غير مضاف إلى خمبولاتة بعد.',"This account isn't set up for خمبولاتة yet."),true);return}
     myName=me.display_name||session.user.email;
-    await loadAll();loadFaces();
+    await loadAll();loadFaces();loadStory();
   }catch(e){console.warn(e);notice(L('تعذّر الوصول إلى حساب العائلة. تأكد من الإنترنت وأعد فتح التطبيق.',"Couldn't reach the family account. Check the internet and reopen the app."),true);return}
   UI.screen='profiles';render();subscribeLive();
 }
