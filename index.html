@@ -663,7 +663,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='3.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='3.2'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -1298,7 +1298,7 @@ function recControls(r){
 function recsFor(kid,t,day,done){
   const rs=S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.date===day).sort((a,b)=>b.ts-a.ts);
   if(!rs.length)return done||day!==todayKey()?'':`<div class="recs"><span class="ratenote">${L('لم يسجّل بعد','Not recorded yet')}</span></div>`;
-  return `<div class="recs">${rs.map((r,i)=>`<div class="recbox"><span class="ratenote">${rs.length>1?(i===0?L('الأحدث','Latest'):L('سابقة','Earlier'))+' · ':''}${L('التسجيلة','Recording')} · ${fmtTime(r.secs)}${r.text!==dayFor(kid,day)[t].text?` · <span ${t==='en'?'dir="ltr"':''}>${esc(r.text)}</span>`:''}</span>${recControls(r)}</div>`).join('')}</div>`;
+  return `<div class="recs">${rs.map((r,i)=>`<div class="recbox"><span class="ratenote">${L('التسجيلة','Recording')}${rs.length>1?' '+(rs.length-i)+(i===0?L(' (الأحدث)',' (latest)'):''):''} · ${fmtTime(r.secs)}${r.text!==dayFor(kid,day)[t].text?` · <span ${t==='en'?'dir="ltr"':''}>${esc(r.text)}</span>`:''}</span>${recControls(r)}</div>`).join('')}</div>`;
 }
 // how the kid got to the math answer: every try in order, wrong ones crossed out
 function mathLog(m){
@@ -1531,11 +1531,15 @@ function screenHome(){
   </div>`;
 }
 
+// a kid may send up to 3 readings of the same task each day; the first one finishes the task
+const MAX_RECS=3;
+const recCount=(kid,t)=>S.recordings.filter(r=>r.kidId===kid.id&&r.type===t&&r.date===todayKey()).length;
 function screenReading(t){
   const kid=curKid(),d=getDay(kid),it=d[t],arT=t==='ar';
   const words=it.text.split(/\s+/).map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ');
   let rec='';
-  if(it.done){rec=`<div class="sent">${ic('check')} ${L('وصلت التسجيلة لأهلك!','Sent to your grown-up!')}</div>`}
+  const nRec=recCount(kid,t);
+  if(it.done&&REC.state==='idle'){rec=`<div class="sent">${ic('check')} ${nRec>1?L(`وصلت ${nRec} تسجيلات لأهلك!`,`${nRec} recordings sent to your grown-up!`):L('وصلت التسجيلة لأهلك!','Sent to your grown-up!')}</div>`+(nRec<MAX_RECS?`<button class="btn" data-act="recStart">${ic('mic')} ${L(`سجّل مرة تانية (${nRec+1} من ${MAX_RECS})`,`Record again (${nRec+1} of ${MAX_RECS})`)}</button>`:`<div class="reclabel">${L(`سجّلت ${MAX_RECS} مرات. برافو!`,`You recorded ${MAX_RECS} times. Well done!`)}</div>`)}
   else if(REC.state==='idle') rec=`<button class="recbtn" data-act="recStart" aria-label="${L('ابدأ التسجيل','Start recording')}">${ic('mic')}</button><div class="reclabel">${L('اضغط واقرأ بصوت عالٍ','Tap and read out loud')}</div>`;
   else if(REC.state==='recording') rec=`<button class="recbtn on" data-act="recStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button><div class="timer ltr">0:00</div><div class="reclabel">${L('تقرأ الآن… اضغط عندما تنتهي','Reading… tap when you finish')}</div>`;
   else if(REC.state==='recorded') rec=`<div class="row" style="justify-content:center">
@@ -1659,17 +1663,17 @@ function screenParent(){
     return `<button class="ptab" role="tab" aria-selected="${tab===k}" data-act="ptab" data-k="${k}">${l}${c?` (${c})`:''}</button>`}).join('');
   let body='';
   if(tab==='today'){
-    const tmr=UI.tday==='tomorrow',day=tmr?addDays(todayKey(),1):todayKey();
+    const tmr=UI.tday==='tomorrow',yst=UI.tday==='yesterday',day=tmr?addDays(todayKey(),1):yst?addDays(todayKey(),-1):todayKey();
     const prev=(t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
-    const switcher=`<div class="pillrow">${[['today',L('اليوم','Today'),todayKey()],['tomorrow',L('غدًا','Tomorrow'),addDays(todayKey(),1)]].map(([v,l,k])=>`<button aria-pressed="${(UI.tday||'today')===v}" data-act="tday" data-k="${v}">${l} · ${shortDay(k)}</button>`).join('')}</div>`;
-    body=S.kids.length?S.kids.map(k=>{const d=dayFor(k,day);
+    const switcher=`<div class="pillrow">${[['yesterday',L('أمس','Yesterday'),addDays(todayKey(),-1)],['today',L('اليوم','Today'),todayKey()],['tomorrow',L('غدًا','Tomorrow'),addDays(todayKey(),1)]].map(([v,l,k])=>`<button aria-pressed="${(UI.tday||'today')===v}" data-act="tday" data-k="${v}">${l} · ${shortDay(k)}</button>`).join('')}</div>`;
+    body=S.kids.length?S.kids.map(k=>{if(yst&&!k.days[day])return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div><p class="note" style="margin:0">${L('لم يفتح التطبيق أمس.','Did not open the app yesterday.')}</p></div>`;const d=dayFor(k,day);
       const rows=SUBJECTS.map(t=>{const h=hintOf(k.id,t,day),key=k.id+'|'+t+'|'+day,recOn=HR.key===key&&HR.state==='rec',saving=HR.key===key&&HR.state==='saving',done=d[t].done;
         const ed=UI.edit&&UI.edit.kid===k.id&&UI.edit.t===t&&UI.edit.day===day;
-        const hctl=recOn?`<span class="ptime" id="hrtime">0:00</span><button class="micbtn on" data-act="hintStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button>`
+        const hctl=yst?(h?`<button class="btn small" data-act="hintPlay" data-id="${h.id}">${ic('play')} ${L('استمع للتلميح','Listen to the hint')} ${fmtTime(h.secs)}</button>`:''):recOn?`<span class="ptime" id="hrtime">0:00</span><button class="micbtn on" data-act="hintStop" aria-label="${L('أوقف التسجيل','Stop recording')}">${ic('stop')}</button>`
           :saving?`<span class="ratenote">${L('جارٍ الحفظ…','Saving…')}</span>`
           :h?`<button class="btn small" data-act="hintPlay" data-id="${h.id}">${ic('play')} ${L('استمع','Listen')} ${fmtTime(h.secs)}</button><button class="btn small" data-act="hintDel" data-id="${h.id}">${L('حذف التلميح','Delete hint')}</button><button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" data-day="${day}" aria-label="${L('سجّل تلميحًا من جديد','Record the hint again')}">${ic('mic')}</button>`
           :`<button class="micbtn" data-act="hintRec" data-kid="${k.id}" data-t="${t}" data-day="${day}" aria-label="${L('سجّل تلميحًا','Record a hint')}">${ic('mic')}</button>`;
-        const tctl=done?'':`<button class="btn small" data-act="editTask" data-kid="${k.id}" data-t="${t}" data-day="${day}">${L('تعديل','Edit')}</button><button class="btn small" data-act="swapTask" data-kid="${k.id}" data-t="${t}" data-day="${day}" title="${L('اقتراح آخر من نفس المستوى','Another one at the same level')}">${ic('redo')} ${L('غيّره','Swap')}</button>`;
+        const tctl=done||yst?'':`<button class="btn small" data-act="editTask" data-kid="${k.id}" data-t="${t}" data-day="${day}">${L('تعديل','Edit')}</button><button class="btn small" data-act="swapTask" data-kid="${k.id}" data-t="${t}" data-day="${day}" title="${L('اقتراح آخر من نفس المستوى','Another one at the same level')}">${ic('redo')} ${L('غيّره','Swap')}</button>`;
         const form=!ed?'':t==='math'
           ?`<div class="editbox"><label class="ratenote" for="eq">${L('السؤال','Question')}</label><input class="field" id="eq" dir="auto" maxlength="160" value="${esc(UI.edit.q)}" placeholder="${L('مثال: 12 + 7 = ? أو مسألة كلامية','e.g. 12 + 7 = ? or a word problem')}">
              <label class="ratenote" for="ea">${L('الإجابة (رقم)','Answer (a number)')}</label><input class="field" id="ea" inputmode="numeric" dir="ltr" maxlength="4" value="${esc(UI.edit.a)}" style="max-width:160px">
@@ -1679,9 +1683,9 @@ function screenParent(){
         return `<div class="hintrow"><div class="ht"><small>${subjName(t)}${done?` · ${L('تمّ ✓','Done ✓')}`:''}${taskTime(d,t)!=null?` · ⏱ <span dir="ltr">${fmtTime(taskTime(d,t))}</span>${done?'':L(' حتى الآن',' so far')}`:''}${d[t].again?` · ${L('إعادة','Again')}${t!=='math'&&refFor(k,t,d[t],day)?L(' مع تسجيله السابق',' with last recording'):''}`:''}${h?` · ${L('تلميح من','hint from')} ${esc(h.from)}`:''}</small><div ${t==='en'?'dir="ltr" lang="en"':t==='math'?`dir="${/[\u0600-\u06FF]/.test(prev(t,d))?'rtl':'ltr'}"`:''}>${esc(prev(t,d))}</div></div>${tctl}${hctl}${form}${t==='math'?mathLog(d.math):prevRecHtml(k,t,d[t],day)+recsFor(k,t,day,done)}</div>`}).join('');
       return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div>${rows}</div>`}).join('')
       :`<div class="panel"><div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b></div></div>`;
-    const note=tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
+    const note=yst?L('مهمّات أمس وتسجيلاته. يمكنك سماعها وتقييمها هنا.',"Yesterday's tasks and recordings. Listen and rate them here."):tmr?L('هذه مهمّات الغد. يمكنك تعديلها أو تغييرها أو إضافة تلميح، ولن يراها الأطفال إلا بعد منتصف الليل.',"These are tomorrow's tasks. Edit or swap them, or add a hint; the kids only see them after midnight.")
       :L('مهمّات اليوم. يمكنك تعديل أو تغيير ما لم يُنجز بعد، أو إضافة تلميح صوتي اختياري يراه الطفل في شاشة المهمّة.',"Today's tasks. Edit or swap any task not done yet, or add an optional voice hint the kid sees on the task screen.");
-    const older=tmr?[]:S.recordings.filter(r=>r.status==='pending'&&!r.rating&&r.date<todayKey()).sort((a,b)=>b.ts-a.ts);
+    const older=tmr?[]:S.recordings.filter(r=>r.status==='pending'&&!r.rating&&r.date<(yst?day:todayKey())).sort((a,b)=>b.ts-a.ts);
     const olderHtml=older.length?`<div class="formcard"><div class="label">${L('بانتظار التقييم من أيام سابقة','Waiting for a rating from earlier days')} (${older.length})</div>${older.map(r=>{const k=S.kids.find(x=>x.id===r.kidId);
       return `<div class="hintrow"><div class="ht"><small>${esc(k?k.name:L('متعلّم محذوف','Removed learner'))} · ${subjName(r.type)} · ${prettyDay(r.date)}</small><div ${r.type==='en'?'dir="ltr" lang="en"':''}>${esc(r.text)}</div></div><div class="recs"><div class="recbox">${recControls(r)}</div></div></div>`}).join('')}</div>`:'';
     body=`${switcher}<p class="note" style="margin:0">${note}</p>${body}${olderHtml}`;
@@ -1852,13 +1856,14 @@ const A={
   recPlay:()=>REC.url&&playUrl(REC.url),
   recRedo:()=>{resetRec();render()},
   recSend:async()=>{
-    const kid=curKid(),t=UI.screen,it=getDay(kid)[t];
+    const kid=curKid(),t=UI.screen,it=getDay(kid)[t],again=it.done;
+    if(again&&recCount(kid,t)>=MAX_RECS){resetRec();render();return}
     const secs=Math.max(1,Math.round(((REC.stopAt||Date.now())-REC.t0)/1000));
     REC.state='saving';REC.sendErr='';render();
     let audio='';try{audio=await blobToDataUrl(REC.blob)}catch(e){}
     const r=audio?await sb.from('recordings').insert({kid_id:kid.id,day:todayKey(),type:t,text:it.text,secs,audio}).select('id,kid_id,day,type,text,secs,status,created_at').single():{error:'no audio'};
     if(r.error){console.warn(r.error);REC.state='recorded';REC.sendErr=L('لم تُرسل. تأكد من الإنترنت ثم اضغط أرسلها مرة أخرى.',"Couldn't send. Check the internet, then tap Send again.");render();return}
-    S.recordings.unshift(recFromRow(r.data));resetRec();finishTask(t);
+    S.recordings.unshift(recFromRow(r.data));resetRec();if(again){sfx('yay');showToast(L('وصلت التسجيلة الجديدة!','The new recording was sent!'));render()}else finishTask(t);
   },
   key:el=>{if(UI.input.length<4){UI.input+=el.dataset.k;sfx('tap')}UI.mathMsg=UI.mathMsg&&UI.mathMsg.k==='hint'?UI.mathMsg:null;render()},
   keyDel:()=>{UI.input=UI.input.slice(0,-1);render()},
