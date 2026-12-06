@@ -232,6 +232,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sl-head b{color:var(--c);font-size:19px} .sl-head span{font-weight:700;color:var(--ink2);font-size:15px}
 .lvnums{display:flex;gap:8px}
+.subjlv.ar .lvnums{gap:5px}.subjlv.ar .lvnum{min-width:0;height:44px;font-size:19px;border-radius:12px}
 .lvnum{flex:1;max-width:64px;height:50px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:22px;font-family:inherit}
 .lvnum[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:#fff}
 .sl-desc{color:var(--ink2);font-size:15px;font-weight:600}
@@ -493,11 +494,22 @@ function prettyDay(key){const [y,m,d]=key.split('-').map(Number);return new Date
 
 /* ---------- content banks ---------- */
 const AR = {
-  1:['هَذَا قِطٌّ.','الشَّمْسُ حَارَّةٌ.','أُمِّي تَطْبُخُ.','هَذِهِ وَرْدَةٌ.','البَابُ كَبِيرٌ.','أَنَا أُحِبُّ أَبِي.','التُّفَّاحَةُ حَمْرَاءُ.','القَمَرُ جَمِيلٌ.'],
-  2:['ذَهَبَ أَحْمَدُ إِلَى المَدْرَسَةِ.','القِطَّةُ تَشْرَبُ الحَلِيبَ.','أَنَا أَقْرَأُ كِتَابًا جَمِيلًا.','السَّمَاءُ زَرْقَاءُ صَافِيَةٌ.','يَلْعَبُ الوَلَدُ بِالكُرَةِ.','تَأْكُلُ البِنْتُ تُفَّاحَةً.','أَبِي يَزْرَعُ شَجَرَةً.'],
-  3:['ذَهَبْتُ مَعَ أَبِي إِلَى السُّوقِ.','تَطِيرُ العَصَافِيرُ فَوْقَ الشَّجَرَةِ.','أَغْسِلُ يَدَيَّ قَبْلَ الطَّعَامِ.','يَسْبَحُ السَّمَكُ فِي المَاءِ البَارِدِ.','نَامَ الطِّفْلُ مُبَكِّرًا فِي اللَّيْلِ.','رَسَمَتْ مَرْيَمُ بَيْتًا كَبِيرًا.'],
-  4:['في الصَّباحِ الباكرِ، شربتُ كوبًا من الحليبِ الدافئ.','ساعدتُ أمي في ترتيبِ الغرفةِ بعدَ اللعب.','يحبُّ أخي الصغيرُ قراءةَ قصصِ الحيوانات.','زرعنا شجرةً صغيرةً في حديقةِ البيت.','ذهبنا إلى البحرِ ولعبنا على الرمل.'],
-  5:['في يومِ الجمعة، اجتمعتِ العائلةُ كلُّها على مائدةِ الغداء.','قرأتُ قصةً جميلةً عن أسدٍ شجاعٍ يحمي أصدقاءَه في الغابة.','عندما تمطرُ السماء، تشربُ الأشجارُ وتصبحُ الأرضُ خضراء.','يجبُ أن نحافظَ على نظافةِ مدينتِنا ونرميَ القمامةَ في مكانِها.','تعلمتُ اليومَ كيف أصنعُ طائرةً ورقيةً تطيرُ عاليًا.'],
+  // 1: two words, 3 letters each; marks on the letters, none on the last letter
+  1:['وَلَد لَعِب','كَلب نَبَح','طَير طار','سَمَك سَبَح','نَمِر قَفَز','أَسَد زَأَر','فِيل مَشَى','قِرد ضَحِك','ديك صاح','فَأر هَرَب','جَمَل شَرِب','ذِئب جَرَى','وَلَد كَتَب','قَمَر طَلَع','نَجم لَمَع','وَلَد أَكَل','خال زار','ثَور شَرِب','صَقر صاد','وَلَد قَرَأ'],
+  // 2: + ال you can hear
+  2:['الوَلَد لَعِب','الكَلب نَبَح','القَمَر طَلَع','الفِيل مَشَى','الأَسَد زَأَر','القِرد ضَحِك','الفَأر هَرَب','الجَمَل شَرِب','الخال زار','الكَبش أَكَل','البَحر هاج','الحَمَل نام','الفَرخ أَكَل','الوَلَد قَرَأ','الجَمَل بَرَك','الكَلب حَرَس','الوَلَد رَسَم','القَمَر غاب','الوَلَد كَتَب','الوَرد فاح'],
+  // 3: + silent ال (الشمسية) with the shadda
+  3:['السَّمَك سَبَح','الطَّير طار','الدِّيك صاح','الذِّئب جَرَى','النَّمِر قَفَز','الثَّور شَرِب','الصَّقر صاد','النَّجم لَمَع','الرَّجُل أَكَل','الشَّيخ نام','الضَّيف زار','الزَّرع طَلَع','السَّيل جَرَى','الطِّفل ضَحِك','النَّسر حَلَّق','اللَّيل حَلّ','الصَّيف جاء','الذَّهَب لَمَع','الشَّجَر طال','الثَّلج ذاب'],
+  // 4: + longer words (4–5 letters) and ة
+  4:['البِنت ضَحِكَت','القِطّة نامَت','البَطّة سَبَحَت','الوَردة فَتَحَت','الشَّجَرة طالَت','الأَرنَب قَفَز','العُصفور غَرَّد','الحِصان رَكَض','الأُمّ طَبَخَت','الطّائِرة طارَت','السَّيّارة وَقَفَت','الفَراشة رَقَصَت','البَقَرة شَرِبَت','الكُرة وَقَعَت','المَطَر نَزَل','الدَّجاجة باضَت','الضِّفدَع نَطّ','النَّملة مَشَت','المُعَلِّمة كَتَبَت','الزَّرافة أَكَلَت'],
+  // 5: + a third word (في، على، تحت…)
+  5:['الوَلَد في البَيت','السَّمَك في البَحر','القِطّة على الكُرسي','الطَّير على الشَّجَرة','الكِتاب على المَكتَب','الكَلب تَحت الطّاوِلة','البِنت في الحَديقة','القَمَر في السَّماء','الأَرنَب في الحَقل','الكُرة تَحت السَّرير','العُصفور فَوق البَيت','الماء في الكوب','البَطّة في البُحَيرة','النَّحلة على الوَردة','الحَليب في الكوب','النَّجم في السَّماء','الثَّلج على الجَبَل','أَنا في الصَّفّ','أَبي في العَمَل','الدُّبّ في الكَهف'],
+  // 6: + 4–5 word sentences
+  6:['ذَهَب الوَلَد إلى المَدرَسة','تَقرَأ البِنت قِصّة جَميلة','شَرِبَت القِطّة الحَليب','لَعِب الأَطفال في الحَديقة','طَبَخَت أُمّي الغَداء','زَرَع أَبي شَجَرة في البَيت','يَسبَح السَّمَك في البَحر الكَبير','طارَت الفَراشة فَوق الوَردة','نام الطِّفل في سَريره','رَسَم الوَلَد صورة الشَّمس','أَكَل الأَرنَب الجَزَر','يَجري الحِصان في الحَقل','أَغسِل يَدَيَّ قَبل الأَكل','نَزَل المَطَر على المَدينة','ذَهَبنا إلى البَحر يَوم الجُمعة','تُغَرِّد العَصافير فَوق الشَّجَرة','أُحِبّ أَن أَقرَأ القِصَص','ساعَدتُ أُمّي في المَطبَخ','رَكِب جَدّي القِطار السَّريع','فَتَح الوَلَد باب البَيت'],
+  // 7: less tashkeel, only on the tricky letters
+  7:['في الصباح شربتُ كوبًا من الحليب الدافئ.','ساعدتُ أمي في ترتيب الغرفة بعد اللعب.','يحبّ أخي الصغير قراءة قصص الحيوانات.','زرعنا شجرة صغيرة في حديقة البيت.','ذهبنا إلى البحر ولعبنا على الرمل.','تطير العصافير فوق الشجرة العالية.','نام الطفل مبكرًا لأنه كان متعبًا.','أغسل أسناني كل ليلة قبل النوم.','رسمت مريم بيتًا كبيرًا وشمسًا صفراء.','يسبح السمك الملوّن في الماء البارد.','اشترى أبي خبزًا طازجًا من السوق.','القطة الصغيرة تلعب بكرة من الصوف.','في الشتاء نلبس ملابس ثقيلة ودافئة.','جدتي تحكي لنا حكاية قبل النوم.','ركبنا الدراجة في الحديقة الكبيرة.','الفيل حيوان كبير له خرطوم طويل.','نحبّ أن نزور جدي يوم الجمعة.','تشرق الشمس كل صباح من الشرق.','صنعتُ مع أخي قلعة من المكعبات.','الأرنب يحبّ أكل الجزر الطازج.'],
+  // 8: two linked sentences, almost no tashkeel
+  8:['لعبنا في الحديقة، ثم رجعنا إلى البيت.','في يوم الجمعة اجتمعت العائلة كلها على مائدة الغداء.','قرأت قصة جميلة عن أسد شجاع يحمي أصدقاءه في الغابة.','عندما تمطر السماء تشرب الأشجار وتصبح الأرض خضراء.','يجب أن نحافظ على نظافة مدينتنا ونرمي القمامة في مكانها.','تعلمت اليوم كيف أصنع طائرة ورقية تطير عاليًا.','استيقظت مبكرًا، ثم غسلت وجهي وتناولت الفطور.','ذهبنا إلى حديقة الحيوان، ورأينا زرافة طويلة جدًا.','سقطت الكرة في الماء، فأخرجها أبي بعصا طويلة.','كان الجو حارًا، فشربنا عصير ليمون باردًا.','زرعت بذرة صغيرة، وبعد أيام ظهرت ورقة خضراء.','ساعدت صديقي في حل الواجب، ثم لعبنا معًا.','فتحت النافذة، فدخل هواء بارد ونسيم لطيف.','رتبت ألعابي في الصندوق، ثم قرأت قصة قبل النوم.','طار العصفور من العش، ثم عاد يحمل طعامًا لصغاره.','أحب فصل الربيع، لأن الزهور تتفتح في كل مكان.','خبزت جدتي كعكًا لذيذًا، ووزعته على الجيران.','وجدنا قطة صغيرة تبكي، فأعطيناها حليبًا دافئًا.','ركبنا القطار إلى الإسكندرية، ولعبنا على الشاطئ.','انقطعت الكهرباء ليلًا، فأشعلنا شمعة وحكينا الحكايات.'],
 };
 const EN = {
   1:['I see a cat.','The sun is hot.','I can run.','Look at the dog.','I like red.','Mom is here.','We can hop.','A big pig.'],
@@ -511,8 +523,8 @@ const SUBJECTS=['ar','en','math'];
 const SUBJ_NAME={ar:['قراءة عربية','Arabic reading'],en:['قراءة إنجليزية','English reading'],math:['رياضيات','Math']};
 const subjName=s=>L(...SUBJ_NAME[s]);
 const LVL_TXT={
-  ar:{ar:{1:'جمل من كلمتين أو ثلاث، تشكيل كامل',2:'جمل قصيرة، تشكيل كامل',3:'جمل أطول، تشكيل كامل',4:'جمل كاملة، تشكيل جزئي',5:'جمل طويلة، تشكيل جزئي'},
-      en:{1:'2–3 word sentences, full vowel marks',2:'Short sentences, full vowel marks',3:'Longer sentences, full vowel marks',4:'Full sentences, some vowel marks',5:'Long sentences, some vowel marks'}},
+  ar:{ar:{1:'كلمتين، كل كلمة 3 حروف، تشكيل بسيط',2:'+ ال اللي بتتنطق (القمرية)',3:'+ ال اللي مش بتتنطق والشدّة (الشمسية)',4:'+ كلمات أطول وتاء مربوطة',5:'+ كلمة تالتة: في، على، تحت',6:'جمل من 4 لـ 5 كلمات',7:'تشكيل أقل، على الحروف الصعبة بس',8:'جملتين مربوطين بـ و / ثم، من غير تشكيل تقريبًا'},
+      en:{1:'2 words, 3 letters each, simple marks',2:'+ ال you can hear',3:'+ silent ال with shadda',4:'+ longer words and ة',5:'+ a third word: in, on, under',6:'4–5 word sentences',7:'Fewer marks, tricky letters only',8:'Two linked sentences, almost no marks'}},
   en:{ar:{1:'جمل من 3 أو 4 كلمات',2:'جمل قصيرة بسيطة',3:'جمل أطول',4:'جمل كاملة مع فواصل',5:'جمل طويلة'},
       en:{1:'3–4 word sentences',2:'Short simple sentences',3:'Longer sentences',4:'Full sentences with commas',5:'Long sentences'}},
   math:{ar:{1:'العدّ والجمع حتى 5',2:'الجمع والطرح حتى 10',3:'الأعداد حتى 20',4:'الأعداد حتى 100 ومسائل كلامية',5:'الضرب والقسمة'},
@@ -520,6 +532,9 @@ const LVL_TXT={
 };
 const levelText=(s,l)=>LVL_TXT[s][isAr()?'ar':'en'][l];
 const levelAge=l=>L(`عمر ${l+4}`,`age ${l+4}`);
+const LV_MAX={ar:8,en:5,math:5};
+const lvList=s=>Array.from({length:LV_MAX[s]},(_,i)=>i+1);
+const lvAgeTag=(s,l)=>s==='ar'?'':` · ${levelAge(l)}`;
 
 /* ---------- math generator ---------- */
 function genMath(level, seed){
@@ -663,7 +678,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='3.2'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='3.3'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -1693,7 +1708,7 @@ function screenParent(){
   if(tab==='progress')body=progressHtml();
   if(tab==='kids'){
     const rows=S.kids.map(k=>{
-      const sels=SUBJECTS.map(s=>{const opts=[1,2,3,4,5].map(l=>`<option value="${l}" ${k.levels[s]===l?'selected':''}>${L('المستوى','Level')} ${l} · ${levelAge(l)}</option>`).join('');
+      const sels=SUBJECTS.map(s=>{const opts=lvList(s).map(l=>`<option value="${l}" ${k.levels[s]===l?'selected':''}>${L('المستوى','Level')} ${l}${lvAgeTag(s,l)}</option>`).join('');
         return `<label class="lvsel ${s}"><span>${subjName(s)}</span><select aria-label="${subjName(s)}: ${esc(k.name)}" data-act="setLevel" data-s="${s}" data-id="${k.id}">${opts}</select><small>${levelText(s,k.levels[s])}</small></label>`}).join('');
       const ml=k.levels.math,sug=(k.mathStreak||0)>=5&&ml<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">${L(`حلّ 5 ألغاز من أول محاولة. ننقله إلى المستوى ${ml+1} في الرياضيات؟`,`Solved 5 math puzzles first try. Move to math level ${ml+1}?`)}</button>`:'';
       const del=UI.confirm===k.id
@@ -1744,8 +1759,8 @@ function screenParent(){
 function screenAdd(){
   const a=UI.add;
   if(a.step===1){
-    const lv=SUBJECTS.map(s=>`<div class="subjlv ${s}"><div class="sl-head"><b>${subjName(s)}</b><span>${L('المستوى','Level')} ${a.levels[s]} · ${levelAge(a.levels[s])}</span></div>
-      <div class="lvnums">${[1,2,3,4,5].map(l=>`<button class="lvnum" aria-pressed="${a.levels[s]===l}" aria-label="${subjName(s)}: ${L('المستوى','level')} ${l}" data-act="addLevel" data-s="${s}" data-k="${l}">${l}</button>`).join('')}</div>
+    const lv=SUBJECTS.map(s=>`<div class="subjlv ${s}"><div class="sl-head"><b>${subjName(s)}</b><span>${L('المستوى','Level')} ${a.levels[s]}${lvAgeTag(s,a.levels[s])}</span></div>
+      <div class="lvnums">${lvList(s).map(l=>`<button class="lvnum" aria-pressed="${a.levels[s]===l}" aria-label="${subjName(s)}: ${L('المستوى','level')} ${l}" data-act="addLevel" data-s="${s}" data-k="${l}">${l}</button>`).join('')}</div>
       <div class="sl-desc">${levelText(s,a.levels[s])}</div></div>`).join('');
     return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="toParent" aria-label="${L('إلغاء','Cancel')}">${ic('back')}</button><div class="who">${L('أضف متعلّمًا','Add a learner')}</div></div>
       <div class="formcard">
