@@ -232,7 +232,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sl-head b{color:var(--c);font-size:19px} .sl-head span{font-weight:700;color:var(--ink2);font-size:15px}
 .lvnums{display:flex;gap:8px}
-.subjlv.ar .lvnums{gap:5px}.subjlv.ar .lvnum{min-width:0;height:44px;font-size:19px;border-radius:12px}
+.subjlv.ar .lvnums,.subjlv.en .lvnums{gap:5px}.subjlv.ar .lvnum,.subjlv.en .lvnum{min-width:0;height:44px;font-size:19px;border-radius:12px}
 .lvnum{flex:1;max-width:64px;height:50px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:22px;font-family:inherit}
 .lvnum[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:#fff}
 .sl-desc{color:var(--ink2);font-size:15px;font-weight:600}
@@ -512,11 +512,22 @@ const AR = {
   8:['لعبنا في الحديقة، ثم رجعنا إلى البيت.','في يوم الجمعة اجتمعت العائلة كلها على مائدة الغداء.','قرأت قصة جميلة عن أسد شجاع يحمي أصدقاءه في الغابة.','عندما تمطر السماء تشرب الأشجار وتصبح الأرض خضراء.','يجب أن نحافظ على نظافة مدينتنا ونرمي القمامة في مكانها.','تعلمت اليوم كيف أصنع طائرة ورقية تطير عاليًا.','استيقظت مبكرًا، ثم غسلت وجهي وتناولت الفطور.','ذهبنا إلى حديقة الحيوان، ورأينا زرافة طويلة جدًا.','سقطت الكرة في الماء، فأخرجها أبي بعصا طويلة.','كان الجو حارًا، فشربنا عصير ليمون باردًا.','زرعت بذرة صغيرة، وبعد أيام ظهرت ورقة خضراء.','ساعدت صديقي في حل الواجب، ثم لعبنا معًا.','فتحت النافذة، فدخل هواء بارد ونسيم لطيف.','رتبت ألعابي في الصندوق، ثم قرأت قصة قبل النوم.','طار العصفور من العش، ثم عاد يحمل طعامًا لصغاره.','أحب فصل الربيع، لأن الزهور تتفتح في كل مكان.','خبزت جدتي كعكًا لذيذًا، ووزعته على الجيران.','وجدنا قطة صغيرة تبكي، فأعطيناها حليبًا دافئًا.','ركبنا القطار إلى الإسكندرية، ولعبنا على الشاطئ.','انقطعت الكهرباء ليلًا، فأشعلنا شمعة وحكينا الحكايات.'],
 };
 const EN = {
-  1:['I see a cat.','The sun is hot.','I can run.','Look at the dog.','I like red.','Mom is here.','We can hop.','A big pig.'],
-  2:['The cat sat on the mat.','I have a big red ball.','We go to the park.','The fish can swim fast.','My dad likes to cook.','The bird is in a nest.'],
-  3:['The little bird sang on the tree.','I brush my teeth every night.','We had pizza for lunch today.','The frog jumped into the pond.','My sister reads a funny book.'],
-  4:['After school, we played football in the garden.','The baby elephant walked slowly behind its mother.','I helped my mom bake a chocolate cake.','The stars shine brightly in the dark sky.'],
-  5:['Every morning, my grandfather walks to the market to buy fresh bread.','The clever fox found a way to cross the wide river.','When it rains, we like to jump in the puddles outside.','My favourite book is about a girl who travels to the moon.'],
+  // 1: two words, 3 letters each, short vowels (sound them out)
+  1:['big cat','red hen','hot sun','fat pig','wet dog','cat sat','dog ran','bug dug','fox hid','sad man','tan bag','pup ran','big bus','red cap','hot pot','mud pit','pig dug','bat hid','cub sat','ten men'],
+  // 2: + little sight words: the, a, I, can, am
+  2:['the cat sat','a big dog','I can hop','the pig ran','a red bus','the hen sat','I can sit','a wet cat','the fox hid','I am big','a hot pan','the bug ran','I can dig','a fat hen','the dog dug','a tin can','the pup ran','I can nap','a red cap','the man sat'],
+  // 3: + two letters, one sound: sh, ch, th, ck, ng
+  3:['a red ship','the duck ran','I can sing','the chick sat','a thin rug','the king sat','a big fish','the shop is shut','a hot dish','the moth hid','I can kick','a red sock','the fish is wet','a long song','I had lunch','the rock is big','a thick sock','the chip is hot','I can bang','the bath is hot'],
+  // 4: + blends and longer words (fr, cl, st, nd…)
+  4:['the frog swims','a black crab','stop the clock','the crab is fast','the flag is red','a big tent','the twins jump','a fresh plum','the drum went bang','the gift is pink','a stack of bricks','the crust is crisp','the skunk ran','the cat can jump','I must clap','the dress is pink','the stamp is red','the bell went ding','a crisp chip','I spilt the milk'],
+  // 5: + where words: in, on, under
+  5:['the cat is on the mat','a frog in the pond','the bug is under the cup','the fish is in the tank','a hat on the bed','the dog is under the bed','the duck is in the pond','the ball is in the box','a pen on the desk','the sock is under the rug','the kid is in the bath','a bug on the twig','the jam is in the jar','a cup on the shelf','the pup is in the van','the plum is in the bag','a crab on the rock','the hen is in the hut','the cat is under the bench','a fish in the net'],
+  // 6: + long vowels and magic e, 5–6 word sentences
+  6:['I ride my bike to the lake.','The cake is on the plate.','We play in the rain.','The boat sails on the sea.','My kite is up in the sky.','The green tree is very tall.','I like to read a book.','The bee is on the rose.','We see the moon at night.','The mule ate the hay.','Mom made a big cake.','The snail is very slow.','I can hide in the cave.','The bone is under the tree.','We wait for the train.','The goat eats green grass.','I use a pen to write.','The sheep sleep in the barn.','Jane has a cute white cat.','The rope is long and thin.'],
+  // 7: + tricky words (was, said, they, because, could) and questions
+  7:['They said the cake was very nice.','My friend could not find his shoes.','We were happy because it was sunny.','Where did you put the yellow ball?','Mom said we could go to the park.','They were playing football after school.','There are two birds in the nest.','I want to eat some warm soup.','Who left the door open again?','My little brother laughs at funny faces.','The children walked to school together.','We saw a huge whale at the beach.','Do you know where my book is?','Our teacher read us a story today.','Grandma always bakes cookies on Friday.','Please put your toys away now.','The water was too cold to swim.','Everyone clapped when the show ended.','Some people have a pet parrot.','My father works in a big office.'],
+  // 8: two linked sentences with and, then, so, but, because
+  8:['We played in the park, and then we went home for lunch.','It was raining, so we stayed inside and built a fort.','I was hungry because I did not eat breakfast.','My sister wanted to swim, but the water was too cold.','First we planted the seeds, and then we watered them every day.','The puppy ran after the ball and jumped into the pool.','When the bell rang, the children lined up at the door.','Dad fixed my bike, so I rode it to my friend\'s house.','The sky turned dark, and soon we heard loud thunder.','I lost my tooth today, and I put it under my pillow.','We visited the zoo and saw a lion sleeping in the sun.','She practised every day, so she won the race.','After dinner, we read a story and then went to bed.','The cat was scared, so it hid under the sofa.','I wanted to help Mom, so I set the table.','The wind blew my hat away, but my brother caught it.','We baked a cake for Grandpa because it was his birthday.','The baby was sleeping, so we whispered quietly.','I found a shell on the beach and took it home.','The train was late, so we waited and ate sandwiches.'],
 };
 // each kid has its own level per subject: Arabic reading, English reading, math
 const SUBJECTS=['ar','en','math'];
@@ -525,16 +536,16 @@ const subjName=s=>L(...SUBJ_NAME[s]);
 const LVL_TXT={
   ar:{ar:{1:'كلمتين، كل كلمة 3 حروف، تشكيل بسيط',2:'+ ال اللي بتتنطق (القمرية)',3:'+ ال اللي مش بتتنطق والشدّة (الشمسية)',4:'+ كلمات أطول وتاء مربوطة',5:'+ كلمة تالتة: في، على، تحت',6:'جمل من 4 لـ 5 كلمات',7:'تشكيل أقل، على الحروف الصعبة بس',8:'جملتين مربوطين بـ و / ثم، من غير تشكيل تقريبًا'},
       en:{1:'2 words, 3 letters each, simple marks',2:'+ ال you can hear',3:'+ silent ال with shadda',4:'+ longer words and ة',5:'+ a third word: in, on, under',6:'4–5 word sentences',7:'Fewer marks, tricky letters only',8:'Two linked sentences, almost no marks'}},
-  en:{ar:{1:'جمل من 3 أو 4 كلمات',2:'جمل قصيرة بسيطة',3:'جمل أطول',4:'جمل كاملة مع فواصل',5:'جمل طويلة'},
-      en:{1:'3–4 word sentences',2:'Short simple sentences',3:'Longer sentences',4:'Full sentences with commas',5:'Long sentences'}},
+  en:{ar:{1:'كلمتين، كل كلمة 3 حروف (big cat)',2:'+ كلمات صغيرة: the، a، I، can',3:'+ حرفين بصوت واحد: sh، ch، th، ck، ng',4:'+ حروف متجمعة وكلمات أطول (frog، clock)',5:'+ كلمات المكان: in، on، under',6:'+ الحروف الطويلة وحرف e الساكت، جمل 5–6 كلمات',7:'+ كلمات صعبة (was، said، they) وأسئلة',8:'جملتين مربوطين بـ and، so، but، because'},
+      en:{1:'2 words, 3 letters each (big cat)',2:'+ little sight words: the, a, I, can',3:'+ sh, ch, th, ck, ng',4:'+ blends and longer words (frog, clock)',5:'+ where words: in, on, under',6:'+ long vowels and magic e, 5–6 words',7:'+ tricky words (was, said, they) and questions',8:'Two linked sentences: and, so, but, because'}},
   math:{ar:{1:'العدّ والجمع حتى 5',2:'الجمع والطرح حتى 10',3:'الأعداد حتى 20',4:'الأعداد حتى 100 ومسائل كلامية',5:'الضرب والقسمة'},
       en:{1:'Counting, adding to 5',2:'Add and take away to 10',3:'Numbers to 20',4:'Numbers to 100, word problems',5:'Times and divide'}},
 };
 const levelText=(s,l)=>LVL_TXT[s][isAr()?'ar':'en'][l];
 const levelAge=l=>L(`عمر ${l+4}`,`age ${l+4}`);
-const LV_MAX={ar:8,en:5,math:5};
+const LV_MAX={ar:8,en:8,math:5};
 const lvList=s=>Array.from({length:LV_MAX[s]},(_,i)=>i+1);
-const lvAgeTag=(s,l)=>s==='ar'?'':` · ${levelAge(l)}`;
+const lvAgeTag=(s,l)=>s!=='math'?'':` · ${levelAge(l)}`;
 
 /* ---------- math generator ---------- */
 function genMath(level, seed){
@@ -678,7 +689,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='3.3'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='3.4'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
