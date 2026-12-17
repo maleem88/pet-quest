@@ -47,20 +47,22 @@ const MathCurriculum=(()=>{
     ['🍎','apples','تفاحة'],['⭐','stars','نجمة'],['🐟','fish','سمكة'],
     ['🌸','flowers','زهرة'],['🍪','cookies','قطعة بسكويت'],['🎈','balloons','بالونة']
   ];
-  function generate(kid,position,variant=0){
+  function generate(kid,position,variant=0,challenge=false,initialCount=null){
     const level=kid.levels.math,course=sequence[level],skill=course[position%course.length];
     const random=rng(hash([kid.id,level,position,variant].join('|')));
     const int=(a,b)=>ri(random,a,b);
-    const [em,plural,unit]=!variant&&level===1&&position<7?objects[[0,1,2,5,4,3,0][position]]:pickR(random,objects);
+    const [em,plural,unit]=!variant&&initialCount?objects[[0,1,5][initialCount-1]]:!variant&&level===1&&position<7?objects[[0,1,2,5,4,3,0][position]]:pickR(random,objects);
     const child=kid.name,pet=kid.pet.name;
     const q={level,position,variant,skill};
+    if(initialCount)q.skill=['','one','two','three'][initialCount];
     const visual=(groups,op='')=>({groups,op,em});
     const question=(kind,answer,ar,en,hints,extra={})=>({
       ...q,kind,answer,prompt_ar:ar,prompt:en,hints,...extra
     });
     const equation=(kind,answer,text,hints,extra={})=>question(kind,answer,text,text,hints,extra);
     if(level<=3){
-      const count={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,small:int(1,level===2?3:5)}[skill];
+      const stretch=[0,3,position===0?4:5,Math.min(10,6+position)][level];
+      const count=initialCount??(challenge?stretch:null)??{zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,small:int(1,level===2?3:5)}[skill];
       return question('count',count,`كم ${unit} هنا؟`,`How many ${plural}?`,count===0?[
         ['انظر داخل الإطار. هل فيه أي شيء؟','Look inside the frame. Is anything there?'],
         ['الإطار فارغ. أي رقم يعني لا شيء؟','The frame is empty. Which number means none?'],
@@ -85,7 +87,7 @@ const MathCurriculum=(()=>{
       const low=level===11?9:level===5?1:0,high=level===11?20:level===5?10:100;
       const stride=Math.abs(step),base=!variant&&level===11&&position===0?14:!variant&&level===5&&position===0?1:!variant&&level===16&&position===3?20:int(Math.ceil(low/stride),Math.floor(high/stride)-3)*stride;
       const seq=[0,1,2,3].map(i=>base+(step<0?3-i:i)*stride);
-      const gap=skill==='first'?0:skill==='next'&&position!==0?3:position%2?1:2;
+      const gap=challenge?1:skill==='first'?0:skill==='next'&&position!==0?3:position%2?1:2;
       const answer=seq[gap];seq[gap]='?';
       const anchor=gap?seq[gap-1]:seq[1],delta=gap?step:-step;
       return equation('sequence',answer,seq.join(', '),[
@@ -149,17 +151,18 @@ const MathCurriculum=(()=>{
         ['كل عمود مجموعة. عدّ النقاط في عمود واحد.','Each column is one group. Count the dots in one column.'],
         [`أي عدد إذا ضربته في ${factor} كان الناتج ${total}؟`,`What number times ${factor} makes ${total}?`]
       ];
-      if(initial)return mult?question('word',total,`في كل صف ${starsAr(factor)}. عدد الصفوف ${groups}. كم نجمة في المجموع؟`,`There are ${groups} rows of ${factor} stars. How many stars in all?`,hints,{vis:picture})
-        :question('word',groups,`نوزّع ${total} من النجوم بالتساوي على ${factor} من الأصدقاء. كم نجمة لكل صديق؟`,`Share ${total} stars equally among ${factor} friends. How many does each get?`,hints,{vis:picture});
+      const model=challenge?{support:picture}:{vis:picture};
+      if(initial||challenge)return mult?question('word',total,`في كل صف ${starsAr(factor)}. عدد الصفوف ${groups}. كم نجمة في المجموع؟`,`There are ${groups} rows of ${factor} stars. How many stars in all?`,hints,model)
+        :question('word',groups,`نوزّع ${total} من النجوم بالتساوي على ${factor} من الأصدقاء. كم نجمة لكل صديق؟`,`Share ${total} stars equally among ${factor} friends. How many does each get?`,hints,model);
       return equation(mult?'mul':'div',mult?total:groups,mult?`${groups} × ${factor} = ?`:`${total} ÷ ${factor} = ?`,hints,{support:picture});
     }
-    return arithmetic(q,kid,int,em,variant);
+    return arithmetic(q,kid,int,em,variant,challenge);
   }
   const starsAr=n=>arCount(n,['نجمة واحدة','نجمتان','نجوم','نجمة']);
   const cookiesAr=n=>arCount(n,['قطعة واحدة','قطعتان','قطع بسكويت','قطعة بسكويت']);
-  function arithmetic(q,kid,int,em,variant){
+  function arithmetic(q,kid,int,em,variant,challenge){
     const {level,skill,position}=q;
-    const sub=/sub|lose|all/i.test(skill),story=/gain|lose/i.test(skill);
+    const sub=/sub|lose|all/i.test(skill),story=challenge||/gain|lose/i.test(skill);
     let a,b;
     if(level<=10){
       const max=level<=7?5:10;
@@ -203,7 +206,7 @@ const MathCurriculum=(()=>{
       q.prompt_ar=sub?`مع ${who} ${ar(a)}. ${b===1?'ضاعت واحدة':b===2?'ضاعت اثنتان':'ضاع منها '+b}. كم ${unit} بقيت؟`:
         `مع ${who} ${ar(a)}. ${b===1?'أُضيفت واحدة':b===2?'أُضيفت اثنتان':'أُضيف إليها '+b}. كم ${unit} مع ${who} الآن؟`;
     }
-    if(level<=7||(level<=10&&position<3))q.vis=vis;
+    if(level<=7||(!challenge&&level<=10&&position<3))q.vis=vis;
     else if(!sub&&a<10&&answer>10)q.support={groups:[10,answer-10],op:'+',em:vis.em};
     else if(level<=15)q.support=vis;
     return q;
