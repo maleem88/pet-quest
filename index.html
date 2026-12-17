@@ -484,6 +484,39 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .stshoot line{stroke-dasharray:300;stroke-dashoffset:300;animation:stshoot .5s .3s forwards}@keyframes stshoot{to{stroke-dashoffset:0}}
 .stglow{animation:stglow 1.6s ease-in-out infinite}@keyframes stglow{50%{filter:drop-shadow(0 0 8px #FFD34D)}}
 @media (prefers-reduced-motion: reduce){.stboil,.stzz,.stglow,.stpulse,.stbob{animation:none}.stzz{opacity:1}}
+/* Both characters share a baseline. Each has its own animation and touch area. */
+.duo{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;direction:ltr}
+.duo>.actor{display:block;position:relative;flex:none;width:56%;aspect-ratio:1;height:auto;margin:0}
+.duo>.animal{width:48%;margin-left:-4%}
+.duo>.actor>svg{display:block;width:100%;height:100%;overflow:visible}
+.duo>.avatar:before{content:"";position:absolute;bottom:0;left:29%;width:42%;height:7%;background:#1d274820;border-radius:50%}
+.pair:not(.munch) .animal:not([class*=' t-']) .bodyg{animation-delay:-.34s}
+.duo>.actor:focus-visible{outline:3px solid var(--en);border-radius:24px}
+.kid-pet .duo,.mini .duo,.swatch .duo{height:auto;align-self:center}
+.mini .duo{width:100%}
+.duoPreview{width:min(100%,390px);height:auto;aspect-ratio:1.78}
+.duoPreview .duo{align-items:flex-end}
+.duoPreview:not(.pair) svg{width:56%;display:block;margin:auto}
+.duoPreview+.pillrow{justify-content:center}
+.stage>.pet-wrap.pair,.done-screen .pet-wrap.pair{width:min(100%,470px);height:auto;aspect-ratio:1.78}
+.stage.dual{justify-content:center;gap:16px}
+.dual .petinfo{flex-wrap:wrap;justify-content:center;gap:2px 10px;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.dual .petname{font-size:clamp(18px,4.5vw,24px)}
+.dual .room{font-size:30px}
+.dual .bubble{max-width:100%}
+.dual>.feed{width:64px;height:64px;font-size:38px}
+.dual>.feed:not(.drag):not(.go){top:auto;bottom:10px;right:10px}
+.dual:has(>.feed){padding-bottom:84px}
+.dual.herostage .pet-wrap{transform:none}
+.dual.herostage{padding-top:82px}
+.dual.herostage>.hs-shadow{top:0;left:12px;width:76px}
+.dual.herostage>.stplay,.dual.herostage.playing>.stplay{top:12px;left:23px;width:52px;height:52px;font-size:20px;transform:none;animation:none}
+.dual.herostage>.hs-pw{top:14px;right:16px;flex-direction:row;gap:8px}
+.dual.herostage .stpwi{width:40px;height:40px;font-size:20px}
+.grow-row.paired{width:min(100%,640px);align-items:center}
+.grow-row.paired>.grow-old{width:30%;height:auto;aspect-ratio:1.78}
+.grow-row.paired>.pair{width:57%}
+.swatch .duo{position:relative;z-index:2;width:90px}
 </style>
 </head>
 <body>
@@ -662,13 +695,13 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='3.9'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.0'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,mathSize:r.math_size,progress:{ar:r.ar_progress||{},en:r.en_progress||{},math:r.math_progress||{}},levels:{ar:r.level_ar??1,en:r.level_en??1,math:r.level_math??1},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:r.motivator==='paper'?'paper':'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
+  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:['paper','both'].includes(r.motivator)?r.motivator:'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
 const kidToRow=k=>({name:k.name,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null,retry_en_level:k.retry?.enLevel??null});
 const dayFromRow=r=>({ar:{text:r.ar_text,level:r.ar_level,position:r.ar_position,credited:r.ar_credited,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,level:r.en_level,position:r.en_position,credited:r.en_credited,again:r.en_again,done:r.en_done},revision:r.math_revision||0,extra:r.math_extra,math:{q:r.math,session:r.math_session,done:r.math_done,tries:r.math_session?Math.max(0,r.math_attempts.length-Number(r.math_done)):r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
@@ -871,12 +904,29 @@ function moodOf(kid){
 const FACE_MOODS=['neutral','happy','laughing','hungry','sleepy','thinking','proud','surprised'];
 const FACE_NAME={neutral:['عادي','Neutral'],happy:['سعيد','Happy'],laughing:['يضحك','Laughing'],hungry:['جائع','Hungry'],sleepy:['نعسان','Sleepy'],thinking:['يفكّر','Thinking'],proud:['فخور','Proud'],surprised:['مندهش','Surprised']};
 let FACES={};   // kid id -> {mood: picture as a data URL}
-const isPaper=k=>!!k&&k.motivator==='paper'&&!!FACES[k.id]&&Object.keys(FACES[k.id]).length>0;
-const petName=k=>isPaper(k)?k.name:k.pet.name;
-const girl=k=>isPaper(k)&&k.gender==='girl';   // the paper kid speaks as themself, so Arabic needs the right form
-const foodOf=k=>heroOn(k)?'⚡':isPaper(k)?'🍎':PETS[k.pet.type].food;
-const heroOn=k=>typeof STORY_HAS!=='undefined'&&isPaper(k)&&(STORY_HAS[k.id]||[]).includes('s0a0');   // the home card is the hero scene
-function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f[{proud:'happy',surprised:'laughing',neutral:'happy'}[m]]||f.neutral||f.happy||Object.values(f)[0]||''}
+const together=k=>k?.motivator==='both';
+const isPaper=k=>together(k)||(k?.motivator==='paper'&&Object.keys(FACES[k.id]||{}).length>0);
+const petName=k=>together(k)?L(k.name+' و'+k.pet.name,k.name+' & '+k.pet.name):isPaper(k)?k.name:k.pet.name;
+const girl=k=>isPaper(k)&&k.gender==='girl';
+const foodOf=k=>heroOn(k)?'⚡':isPaper(k)&&!together(k)?'🍎':PETS[k.pet.type].food;
+const heroOn=k=>typeof STORY_HAS!=='undefined'&&isPaper(k)&&(STORY_HAS[k.id]||[]).includes('s0a0');
+// A drawn face keeps Together usable before the family uploads a cut-out.
+function illustratedFace(k,m){
+  const closed=m==='sleepy'||m==='laughing',open=['surprised','hungry','sleepy'].includes(m);
+  const eyes=[43,69].map(x=>closed?`<path d="M${x-6} 64q6 6 12 0" stroke="#322138" stroke-width="3" fill="none"/>`:`<ellipse cx="${x}" cy="63" rx="4" ry="6" fill="#322138"/><circle cx="${x+1}" cy="61" r="1.5" fill="white"/>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 114">
+    <g stroke="white" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+      <path fill="#483048" d="M13 60Q5 12 44 14Q59 2 76 16Q106 20 99 62L${girl(k)?'105 99Q56 109 7 99':'89 80H21'}Z"/>
+      <path fill="#e7ad79" d="M20 56C0 47 4 83 22 79C32 113 80 113 90 79C108 83 112 47 92 56L86 33H26Z"/>
+    </g>
+    <path fill="#483048" d="M14 60Q9 16 44 14Q59 2 76 16Q104 20 98 60Q80 53 72 33Q57 53 26 48L20 65Z"/>
+    ${girl(k)?'<path fill="#ed6388" d="M78 24L65 13V35L79 29L94 35V13Z"/><circle cx="79" cy="25" r="5" fill="#ffd369"/>':''}
+    ${eyes}<g fill="#e97e72" opacity=".6"><ellipse cx="32" cy="75" rx="7" ry="4"/><ellipse cx="80" cy="75" rx="7" ry="4"/></g>
+    ${open?'<ellipse cx="56" cy="82" rx="6" ry="7" fill="#783944"/>':'<path d="M45 79Q56 92 67 79" stroke="#783944" stroke-width="3" stroke-linecap="round" fill="#a84555"/>'}
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function faceUrl(k,m){const f=FACES[k.id]||{};m=m==='ok'?'neutral':m;return f[m]||f[{proud:'happy',surprised:'laughing',neutral:'happy'}[m]]||f.neutral||f.happy||Object.values(f)[0]||illustratedFace(k,m)}
 // a girl's paper outfit: lilac dress with puff sleeves, a ribbon at the waist and pink shoes
 const DRESS=W=>`<g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="78,38 162,36 192,184 48,186"/></g>
   <polygon points="98,178 94,214 112,214 114,178" fill="#C8916A" ${W}/><polygon points="128,178 128,214 146,214 142,178" fill="#C8916A" ${W}/>
@@ -946,7 +996,7 @@ function paperSVG(k,m,wear){wear=wear||k.wearing||{};const W='stroke="#fff" stro
   </g></g></svg>`}
 async function loadFaces(){const r=await sb.from('faces').select('kid_id,mood,image');if(r.error){console.warn(r.error);return}
   FACES={};for(const f of r.data)(FACES[f.kid_id]=FACES[f.kid_id]||{})[f.mood]=f.image;
-  if(['profiles','home','parent','done'].includes(UI.screen))render()}
+  if(['profiles','home','parent','done','grow','shop'].includes(UI.screen))render()}
 // a face picture -> trimmed, small, with a white paper-cut border and a soft shadow (drawn here, before saving)
 function bakeFace(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('not an image'))};
@@ -1323,7 +1373,14 @@ function paperReact(mood,sound,ms=2400){const k=curKid();if(!isPaper(k))return;
   clearTimeout(paperReact.t);paperReact.t=setTimeout(()=>{const i=document.querySelector('#petwrap .face'),kk=curKid();if(i&&kk&&isPaper(kk))i.setAttribute('href',faceUrl(kk,UI.feed&&UI.feed.kid===kk.id?'hungry':moodOf(kk)))},ms);
   clip('flip',.35);if(sound)clip(sound)}
 function kidVoice(k){if(isPaper(k))paperReact('happy','laugh',2200);else petVoice(k.pet.type)}
-function petOf(kid,mood,wear){if(isPaper(kid))return paperSVG(kid,mood||moodOf(kid),wear);const l=petLevel(kid);return petSVG(kid.pet.type,{stage:stageOf(l),acc:accOf(l),mood:mood||moodOf(kid),wear:wear||kid.wearing})}
+function petOf(k,mood,wear,stage,interactive=false){
+  const l=petLevel(k),m=mood||moodOf(k);
+  if(isPaper(k)&&!together(k))return paperSVG(k,m,wear);
+  const animal=petSVG(k.pet.type,{stage:stage??stageOf(l),acc:stage==null?accOf(l):0,mood:m==='proud'?'happy':m,wear:wear||k.wearing});
+  if(!together(k))return animal;
+  const actor=(type,name,svg)=>`<span class="actor ${type}${interactive?' pet-wrap touch':''}" ${interactive?'role="button" tabindex="0"':''} aria-label="${esc(name)}">${svg}</span>`;
+  return `<span class="duo">${actor('avatar',k.name,paperSVG(k,m,wear))}${actor('animal',k.pet.name,animal)}</span>`;
+}
 
 /* ---------- sound + speech ---------- */
 let actx;
@@ -1712,7 +1769,7 @@ function screenProfiles(){
     return `<button class="kid" data-act="pickKid" data-id="${k.id}" aria-label="${esc(k.name)}">
       <div class="kid-pet">${petOf(k)}</div>
       <div class="kid-name">${esc(k.name)}</div>
-      <div class="kid-meta">${isPaper(k)?'':esc(k.pet.name)+' · '}${L('المستوى','level')} ${petLevel(k)}</div>
+      <div class="kid-meta">${isPaper(k)&&!together(k)?'':esc(k.pet.name)+' · '}${L('المستوى','level')} ${petLevel(k)}</div>
       <div class="dots3" aria-label="${L(`أنجز ${doneCount(k)} من 3 اليوم`,`${doneCount(k)} of 3 done today`)}">${dots}</div>
     </button>`}).join('');
   return `<div class="wrap">
@@ -1727,7 +1784,7 @@ function screenHome(){
   const kid=curKid(),d=getDay(kid),n=doneCount(kid),mood=moodOf(kid),lvl=petLevel(kid),food=foodOf(kid),pn=esc(petName(kid));
   const remaining=3-(d.extra?.session.history.length||0);
   const feedNow=UI.feed&&UI.feed.kid===kid.id,hero=heroOn(kid);
-  const say=feedNow?(hero?`اسحب ${food} عليّا عشان أتشحن!`:L(`اسحب ${food} إلى فمي! 😋`,`Drag the ${food} to my mouth! 😋`)):UI.greetUntil>Date.now()?greetLine(kid):moodLine(kid);
+  const say=feedNow&&together(kid)?L(`اسحب ${food} إلى أيٍّ منا!`,`Drag ${food} to either of us!`):feedNow?(hero?`اسحب ${food} عليّا عشان أتشحن!`:L(`اسحب ${food} إلى فمي! 😋`,`Drag the ${food} to my mouth! 😋`)):UI.greetUntil>Date.now()?greetLine(kid):moodLine(kid);
   const card=(t,title,iconHtml,sub,subCls)=>`<button class="task ${t} ${d[t].done?'done':''}" data-act="openTask" data-t="${t}">
       <div class="task-ic">${d[t].done?ic('check'):iconHtml}</div>
       <div class="task-body"><div class="task-title">${title}</div><div class="task-sub ${subCls||''}" ${t==='ar'?'dir="rtl" lang="ar"':t==='en'&&!d.en.done?'dir="ltr" lang="en"':''}>${sub}</div></div>
@@ -1741,10 +1798,10 @@ function screenHome(){
       <div class="pill flame" title="${L('أيام متتالية','Days in a row')}">${ic('flame')} ${liveStreak(kid)}</div>
     </div>
     <div class="home">
-      <section class="stage ${hero?'herostage':bgClass(kid.wearing.bg)}" aria-label="${L('حيوانك','Your pet')}">
+      <section class="stage ${together(kid)?'dual':''} ${hero?'herostage':bgClass(kid.wearing.bg)}" aria-label="${together(kid)?pn:L('حيوانك','Your pet')}">
         ${hero?heroStageBg(kid,d):roomHtml(kid)}
         <div class="bubble" id="petsay">${say}</div>
-        <div class="pet-wrap touch ${feedNow?'':mood}" id="petwrap">${petOf(kid,feedNow?'hungry':mood)}</div>
+        <div class="pet-wrap ${together(kid)?'pair':'touch'} ${feedNow?'':mood}" id="petwrap">${petOf(kid,feedNow?'hungry':mood,undefined,undefined,true)}</div>
         ${feedNow?`<button class="feed" data-act="feedTap" aria-label="${L(`أطعم ${pn}`,`Feed ${pn}`)}"><span>${food}</span></button>`:''}
         ${UI.fed?`<div class="toast">${hero?'+1 قوة ⚡':L('+1 وجبة','+1 snack')}${UI.fed.leveled?L(' · مستوى جديد!',' · Level up!'):''}</div>`:''}
         <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">${L('المستوى','Level')} ${lvl} · ${(isAr()?STAGE_AR:STAGE_NAMES)[stageOf(lvl)]}</span></div>
@@ -1849,12 +1906,12 @@ function screenDone(){
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${L('أنهيت مهمّات اليوم!','All done for today!')}</h1>
-    ${UI.leveled?`<div class="levelup">${L(`${esc(petName(kid))} ${girl(kid)?'كبرت':'كبر'} إلى المستوى ${lvl}!`,`${esc(petName(kid))} grew to level ${lvl}!`)}</div>`:''}
-    <div class="pet-wrap happy">${petOf(kid,isPaper(kid)?'proud':'happy')}</div>
+    ${UI.leveled?`<div class="levelup">${L(`${esc(petName(kid))} ${together(kid)?'وصلا':girl(kid)?'كبرت':'كبر'} إلى المستوى ${lvl}!`,`${esc(petName(kid))} grew to level ${lvl}!`)}</div>`:''}
+    <div class="pet-wrap happy ${together(kid)?'pair':''}">${petOf(kid,isPaper(kid)?'proud':'happy')}</div>
     <div class="stats">
       <div class="stat"><b class="ltr">3 / 3</b><span>${L('مهمّات منجزة','tasks done')}</span></div>
       <div class="stat"><b>${liveStreak(kid)}</b><span>${L('أيام متتالية','days in a row')}</span></div>
-      <div class="stat"><b>${lvl}</b><span>${L('مستوى الحيوان','pet level')}</span></div>
+      <div class="stat"><b>${lvl}</b><span>${together(kid)?L('مستوى الفريق','team level'):L('مستوى الحيوان','pet level')}</span></div>
     </div>
     ${(()=>{const g=UI.newDay&&ROOM.find(r=>r.n===albumOf(kid).length);return g?`<div class="newstk"><b>${g.e}</b><span>${L(`هدية جديدة لغرفة ${esc(petName(kid))}!`,`A new gift for ${esc(petName(kid))}'s room!`)}</span></div>`:''})()}
     <p class="muted" style="font-weight:700;margin:0">${L('سيستمع أهلك لقراءتك ويعطونك نجومًا. مهمّات جديدة عند منتصف الليل.','Your grown-up will listen and give bonus stars. New tasks come at midnight.')}</p>
@@ -1865,11 +1922,11 @@ function screenDone(){
 
 function screenGrow(){
   const kid=curKid(),g=UI.grow,pn=esc(petName(kid)),lbl=PETS[kid.pet.type].label.toLowerCase();
-  const title=isPaper(kid)?L(`${pn} ${girl(kid)?'كبرت':'كبر'}!`,`${pn} grew up!`):g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
+  const title=together(kid)?L(`كبر ${esc(kid.pet.name)}!`,`${esc(kid.pet.name)} grew up!`):isPaper(kid)?L(`${pn} ${girl(kid)?'كبرت':'كبر'}!`,`${pn} grew up!`):g.to>=2?L(`${pn} صار كبيرًا!`,`${pn} is all grown up!`):L(`${pn} كبر وصار يافعًا!`,`${pn} grew into a young ${lbl}!`);
   return `<div class="wrap done-screen">
     <canvas class="confetti" id="confetti"></canvas>
     <h1>${title}</h1>
-    <div class="grow-row"><div class="grow-old">${isPaper(kid)?paperSVG(kid,'neutral'):petSVG(kid.pet.type,{stage:g.from,mood:'ok',wear:kid.wearing})}</div><div class="grow-arrow" aria-hidden="true">${L('←','→')}</div><div class="pet-wrap happy">${petOf(kid,isPaper(kid)?'proud':'happy')}</div></div>
+    <div class="grow-row ${together(kid)?'paired':''}"><div class="grow-old">${petOf(kid,'neutral',kid.wearing,g.from)}</div><div class="grow-arrow" aria-hidden="true">${L('←','→')}</div><div class="pet-wrap happy ${together(kid)?'pair':''}">${petOf(kid,isPaper(kid)?'proud':'happy')}</div></div>
     <p class="muted" style="font-weight:700;margin:0">${g.to>=2?L('انظر كم كبر! أنت تعتني به جيدًا.','Look how big! You take great care of your pet.'):L('انظر كم كبر! استمر في المهمّات ليكبر أكثر.','Look how much it grew! Keep doing your tasks to grow it more.')}</p>
     <div class="row" style="justify-content:center"><button class="btn primary" data-act="growOk">${L('رائع!','Hooray!')}</button></div>
   </div>`;
@@ -1879,11 +1936,11 @@ function screenShop(){
   const kid=curKid(),sh=UI.shop,pn=esc(petName(kid)),bal=balance(kid),lv=petLevel(kid),stage=stageOf(lv),acc=accOf(lv),sel=sh.sel;
   const prev={...kid.wearing};if(sel){if(sel==='sky')delete prev.bg;else prev[SLOT_OF[sel]]=sel}
   const worn=id=>SLOT_OF[id]==='bg'?(kid.wearing.bg||'sky')===id:kid.wearing[SLOT_OF[id]]===id;
-  const tabList=isPaper(kid)?['suit','bg']:Object.keys(SHOP).filter(t=>t!=='suit');if(!tabList.includes(sh.tab))sh.tab=tabList[0];
+  const tabList=together(kid)?Object.keys(SHOP):isPaper(kid)?['suit','bg']:Object.keys(SHOP).filter(t=>t!=='suit');if(!tabList.includes(sh.tab))sh.tab=tabList[0];
   const tabs=tabList.map(t=>`<button class="ptab" role="tab" aria-selected="${sh.tab===t}" data-act="shopTab" data-k="${t}">${L(...TAB_NAME[t])}</button>`).join('');
   const items=SHOP[sh.tab].map(([id,price])=>{
     const w={...kid.wearing};if(sh.tab!=='bg')w[sh.tab]=id;
-    const pic=sh.tab==='suit'?`<div class="swatch ${bgClass(kid.wearing.bg)}">${paperSVG(kid,'happy',w)}</div>`:sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${isPaper(kid)?paperSVG(kid,'happy'):petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:kid.wearing})}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
+    const pic=sh.tab==='suit'?`<div class="swatch ${bgClass(kid.wearing.bg)}">${paperSVG(kid,'happy',w)}</div>`:sh.tab==='bg'?`<div class="swatch ${bgClass(id)}">${petOf(kid,isPaper(kid)?'happy':'ok')}</div>`:`<div class="thumb">${petSVG(kid.pet.type,{stage,acc,mood:'ok',wear:w})}</div>`;
     const tag=worn(id)?`<span class="tag on">${L('مستخدم','In use')}</span>`:owns(kid,id)?`<span class="tag own">${L('عندك','Yours')}</span>`:`<span class="tag price">${ic('star')} ${price}</span>`;
     return `<button class="item" aria-pressed="${sel===id}" data-act="shopSel" data-k="${id}">${pic}<span>${L(...ITEM_NAME[id])}</span>${tag}</button>`}).join('');
   let act;
@@ -1897,7 +1954,7 @@ function screenShop(){
   return `<div class="wrap">
     <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><div class="who">${L(`متجر ${pn}`,`${pn}'s shop`)}</div><div class="spacer"></div><div class="pill star">${ic('star')} ${bal}</div></div>
     <div class="shop">
-      <section class="stage shopstage ${bgClass(prev.bg)}"><div class="pet-wrap ${sel?'happy':''}">${petOf(kid,sel?'happy':'ok',prev)}</div><div class="shopact">${act}</div></section>
+      <section class="stage shopstage ${bgClass(prev.bg)}"><div class="pet-wrap ${together(kid)?'pair':''} ${sel?'happy':''}">${petOf(kid,sel?'happy':'ok',prev)}</div><div class="shopact">${act}</div></section>
       <div><div class="ptabs" role="tablist">${tabs}</div><div class="shopgrid">${items}</div></div>
     </div>
   </div>`;
@@ -1962,15 +2019,16 @@ function screenParent(){
       const del=UI.confirm===k.id
         ?`<span class="danger" style="font-weight:700">${L(`حذف ${esc(k.name)} وحيوانه؟`,`Remove ${esc(k.name)} and their pet?`)}</span><button class="btn small" data-act="delKid" data-id="${k.id}">${L('حذف','Remove')}</button><button class="btn small" data-act="cancelConfirm">${L('إبقاء','Keep')}</button>`
         :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
-      const paper=k.motivator==='paper',fs=FACES[k.id]||{};
-      const mot=`<div class="motbox"><div class="pillrow" role="group" aria-label="${L('ما الذي يعتني به','What they look after')}"><button aria-pressed="${!paper}" data-act="setMot" data-id="${k.id}" data-k="pet">🐾 ${L('حيوان أليف','A pet')}</button><button aria-pressed="${paper}" data-act="setMot" data-id="${k.id}" data-k="paper">✂️ ${L('قصاصة ورق بوجهه','A paper cut-out of them')}</button></div>
+      const paper=k.motivator==='paper'||together(k),fs=FACES[k.id]||{};
+      const mot=`<div class="motbox"><strong>${L('الشخصيات','Characters')}</strong><div class="pillrow" role="group" aria-label="${L('الشخصيات','Characters')}"><button aria-pressed="${!paper}" data-act="setMot" data-id="${k.id}" data-k="pet">🐾 ${L('حيوان أليف','A pet')}</button><button aria-pressed="${k.motivator==='paper'}" data-act="setMot" data-id="${k.id}" data-k="paper">✂️ ${L('قصاصة ورق بوجهه','A paper cut-out of them')}</button><button aria-pressed="${together(k)}" data-act="setMot" data-id="${k.id}" data-k="both">🐾 ${L('الطفل والحيوان معًا','Kid and pet together')}</button></div>
+        ${together(k)?`<p class="note" style="margin:0">${L('الطفل والحيوان يلعبان معًا ويشتركان في مكافأة واحدة لكل مهمة.','Both characters play together and share one reward per mission.')}</p>`:''}
         ${paper?`<div class="pillrow" role="group" aria-label="${L('يتكلّم بصيغة','Speaks as')}"><button aria-pressed="${k.gender!=='girl'}" data-act="setGender" data-id="${k.id}" data-k="boy">👦 ${L('ولد','Boy')}</button><button aria-pressed="${k.gender==='girl'}" data-act="setGender" data-id="${k.id}" data-k="girl">👧 ${L('بنت','Girl')}</button></div>
         <div class="faces">${FACE_MOODS.map(m=>`<label class="faceslot">${fs[m]?`<img src="${fs[m]}" alt="">`:'<b>+</b>'}<small>${L(...FACE_NAME[m])}</small><input type="file" accept="image/*" hidden data-face="${m}" data-id="${k.id}"></label>`).join('')}</div>
         <div class="row"><label class="btn small upbtn">${L('ارفع كل الوجوه مرة واحدة','Upload all faces at once')}<input type="file" accept="image/*" multiple hidden data-face="" data-id="${k.id}"></label></div>
         <p class="note" style="margin:0">${L('صور الوجه بخلفية شفافة (PNG). عند رفع الكل، يحتوي اسم كل ملف على التعبير بالإنجليزية مثل happy أو sleepy. الصور تُحفظ في حساب العائلة فقط.','Face cut-outs with a transparent background (PNG). For "upload all", each file name holds the mood in English, like happy or sleepy. The pictures stay in your family account only.')}</p>
-        ${Object.keys(fs).length?'':`<p class="note danger" style="margin:0">${L('لا توجد وجوه بعد، لذلك يظهر الحيوان حتى ترفعها.','No faces yet, so the pet shows until you add some.')}</p>`}`:''}</div>`;
+        ${Object.keys(fs).length?'':together(k)?`<p class="note" style="margin:0">${L('تظهر شخصية مرسومة حتى ترفع صورة للوجه.','An illustrated avatar appears until you upload a face.')}</p>`:`<p class="note danger" style="margin:0">${L('لا توجد وجوه بعد، لذلك يظهر الحيوان حتى ترفعها.','No faces yet, so the pet shows until you add some.')}</p>`}`:''}</div>`;
       return `<div class="prow"><div class="mini">${petOf(k)}</div>
-        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isPaper(k)?`${L('قصاصة ورق','Paper cut-out')} · ${L('المستوى','level')} ${petLevel(k)} · ${k.stars||0} ${L('نجوم','stars')}`:isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
+        <div class="info"><div class="t1">${esc(k.name)}</div><div class="t2">${isPaper(k)?`${together(k)?esc(petName(k)):L('قصاصة ورق','Paper cut-out')} · ${L('المستوى','level')} ${petLevel(k)} · ${k.stars||0} ${L('نجوم','stars')}`:isAr()?`${esc(k.pet.name)} (${petLabel(k.pet.type)}) · مستوى الحيوان ${petLevel(k)} · ${k.stars||0} نجوم · ${liveStreak(k)} أيام متتالية`:`${esc(k.pet.name)} the ${PETS[k.pet.type].label.toLowerCase()} · pet level ${petLevel(k)} · ${k.stars||0} stars · ${liveStreak(k)}-day streak`}</div>${sug?`<div style="margin-top:6px">${sug}</div>`:''}</div>
         <div class="row">${del}</div>
         <div class="lvrow">${sels}</div>${mathWorkload(k)}${mot}</div>`}).join('');
     body=`<div class="panel">${rows||`<div class="empty"><b>${L('لا يوجد متعلّمون بعد','No learners yet')}</b>${L('أضف طفلًا لتبدأ.','Add a kid to get started.')}</div>`}</div>
@@ -2039,10 +2097,19 @@ function screenAdd(){
       <div class="petgrid">${g}</div>
       <div><button class="btn primary" data-act="addNext">${L('التالي: سمِّ حيوانك','Next: name your pet')}</button></div><div id="adderr" class="danger" style="font-weight:700"></div></div>`;
   }
+  const preview={name:a.name,pet:{type:a.pet,name:a.petName},motivator:a.motivator,gender:a.gender,wearing:{},snacks:0};
   const sugg=(isAr()?['مشمش','لولو','كوكو','سكّر','زعتر','بسكوت','نونا','فلّة']:['Mishmish','Lulu','Coco','Sukkar','Zaatar','Fluffy','Biscuit','Nuna']).map(s=>`<button class="suggest" data-act="addSug" data-k="${s}">${s}</button>`).join(' ');
   return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="addBack" aria-label="${L('رجوع','Back')}">${ic('back')}</button><div class="who">${L(`سمِّ ${petLabel(a.pet)}`,`Name your ${PETS[a.pet].label.toLowerCase()}`)}</div></div>
     <div class="formcard" style="align-items:center;text-align:center">
-      <div class="pet-wrap" style="width:220px;height:220px">${petSVG(a.pet,{stage:0,mood:'happy'})}</div>
+      <div class="pet-wrap duoPreview ${together(a)?'pair':''}">${petOf(preview,'happy')}</div>
+      <div class="pillrow" role="group" aria-label="${L('الشخصيات','Characters')}">
+        <button data-act="addMode" data-k="pet" aria-pressed="${!together(a)}">${L('الحيوان فقط','Pet only')}</button>
+        <button data-act="addMode" data-k="both" aria-pressed="${together(a)}">${L('الطفل والحيوان معًا','Kid and pet together')}</button>
+      </div>
+      ${together(a)?`<div class="pillrow" role="group" aria-label="${L('شخصية الطفل','Kid avatar')}">
+        <button data-act="addGender" data-k="boy" aria-pressed="${a.gender==='boy'}">${L('ولد','Boy')}</button>
+        <button data-act="addGender" data-k="girl" aria-pressed="${a.gender==='girl'}">${L('بنت','Girl')}</button>
+      </div><small>${L('يمكنك إضافة صور الوجه لاحقًا من إعدادات الطفل.','You can add face photos later in the learner settings.')}</small>`:''}
       <input class="field" id="pname" data-bind="petName" maxlength="16" placeholder="${L('اسم الحيوان',"Pet's name")}" value="${esc(a.petName)}" style="max-width:340px;text-align:center;font-size:24px">
       <div class="row" style="justify-content:center">${sugg}</div>
       <div id="adderr" class="danger" style="font-weight:700"></div>
@@ -2161,7 +2228,16 @@ const A={
   },
   pinDel:()=>{UI.pin=UI.pin.slice(0,-1);render()},
   setGender:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(!k)return;k.gender=el.dataset.k==='girl'?'girl':'boy';sb.from('kids').update({gender:k.gender}).eq('id',k.id).then(failed);sfx('tap');render()},
-  setMot:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(!k)return;k.motivator=el.dataset.k==='paper'?'paper':'pet';sb.from('kids').update({motivator:k.motivator}).eq('id',k.id).then(failed);sfx('tap');render()},
+  setMot:async el=>{
+    const mode=el.dataset.k,id=el.dataset.id;
+    if(!['pet','paper','both'].includes(mode))return;
+    const group=el.closest('.pillrow');
+    group.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const r=await sb.from('kids').update({motivator:mode}).eq('id',id).select('motivator').single();
+    const k=S.kids.find(x=>x.id===id);
+    if(!failed(r)&&k){k.motivator=r.data.motivator;sfx('tap')}
+    if(UI.screen==='parent')render();
+  },
   ptab:el=>{UI.ptab=el.dataset.k;UI.confirm=null;if(UI.ptab==='progress')loadHist();render()},
   dashKid:el=>{UI.dash.kid=el.dataset.k;render()},
   dashDays:el=>{UI.dash.days=+el.dataset.k;render()},
@@ -2233,13 +2309,15 @@ const A={
   askDel:el=>{UI.confirm=el.dataset.id;render()},
   cancelConfirm:()=>{UI.confirm=null;render()},
   delKid:el=>{const id=el.dataset.id;S.kids=S.kids.filter(k=>k.id!==id);S.recordings=S.recordings.filter(r=>r.kidId!==id);UI.confirm=null;sb.from('kids').delete().eq('id',id).then(failed);render()},
-  addKid:()=>{UI.add={step:1,name:'',levels:{ar:1,en:1,math:1},pet:null,petName:''};go('add')},
+  addKid:()=>{UI.add={step:1,name:'',levels:{ar:1,en:1,math:1},pet:null,petName:'',motivator:'pet',gender:'boy'};go('add')},
   chooseLevel:el=>{
     const k=S.kids.find(x=>x.id===el.dataset.id),l=+el.dataset.k,s=el.dataset.s;
     if(k&&l!==k.levels[s])applyLevel(k,s,l);
     render();
   },
   addLevel:el=>{UI.add.levels[el.dataset.s]=+el.dataset.k;sfx('tap');render()},
+  addMode:el=>{UI.add.motivator=el.dataset.k;render()},
+  addGender:el=>{UI.add.gender=el.dataset.k;render()},
   addPet:el=>{UI.add.pet=el.dataset.k;sfx('pop');render()},
   addSug:el=>{UI.add.petName=el.dataset.k;render()},
   addBack:()=>{UI.add.step--;render()},
@@ -2252,7 +2330,7 @@ const A={
   addDone:async el=>{
     const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent=L('اختر اسمًا لحيوانك.','Give your pet a name.');return}
     el.disabled=true;
-    const r=await sb.from('kids').insert({name:a.name.trim(),level:MathCurriculum.legacy(a.levels.math),level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,math_size:a.mathSize||null,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
+    const r=await sb.from('kids').insert({name:a.name.trim(),level:MathCurriculum.legacy(a.levels.math),level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,math_size:a.mathSize||null,motivator:a.motivator,gender:a.gender,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
     if(r.error){el.disabled=false;err.textContent=L('لم يُحفظ. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't save. Check the internet and try again.");return}
     S.kids.push(kidFromRow(r.data));sfx('fanfare');UI.add=null;UI.ptab='kids';go('parent');
   },
@@ -2311,8 +2389,15 @@ const HERO_LINES={
   sleepy:{ar:(n,g)=>g?['قوتي نامت… صحّيها بمهمة!','الشرير بيستغل إني نعسانة!','هاااا… مهمة واحدة وأصحى!']:['قوتي نامت… صحّيها بمهمة!','الشرير بيستغل إني نعسان!','هاااا… مهمة واحدة وأصحى!'],en:()=>['My power fell asleep… wake it with a task!']},
   hungry:{ar:(n,g)=>g?['قوتي ضعيفة! محتاجة مهمة!','الشرير هيكسب لو ما اتشحنتش!','يلا نعمل مهمة ونبقى أقوى!']:['قوتي ضعيفة! محتاج مهمة!','الشرير هيكسب لو ما اتشحنتش!','يلا نعمل مهمة ونبقى أقوى!'],en:()=>['My power is low! I need a task!']},
 };
-const petLine=(k,arg)=>{const kid=curKid(),P=(heroOn(kid)&&isAr()&&HERO_LINES[k])||(isPaper(kid)&&PAPER_LINES[k]);return pick((P||LINES[k])[isAr()?'ar':'en'](arg,P&&girl(kid)))};
+const actorIsKid=el=>isPaper(curKid())&&!el.classList.contains('animal');
+const petLine=(el,k,arg)=>{const kid=curKid(),P=actorIsKid(el)&&((heroOn(kid)&&isAr()&&HERO_LINES[k])||PAPER_LINES[k]);return pick((P||LINES[k])[isAr()?'ar':'en'](arg,P&&girl(kid)))};
 function moodLine(kid){const n=doneCount(kid),mood=moodOf(kid),food=foodOf(kid);
+  if(together(kid))return {
+    hungry:L(`نحن فريق! كل مهمة تعطينا ${food}`,`We're a team! Each mission gives us ${food}`),
+    ok:L(n===2?'بقيت لنا مهمة واحدة!':'بقيت لنا مهمتان!',n===2?'One more mission for us!':'Two more missions for us!'),
+    happy:L('أحسنت! هيا نلعب معًا 💕','Great job! Let’s play together 💕'),
+    sleepy:L('نحن نعسانان… أيقظنا بمهمة!','We’re sleepy… wake us up with a mission!')
+  }[mood];
   if(heroOn(kid)&&isAr()){const g=girl(kid);return {hungry:'قواي فاضية! كل مهمة بتشحن قوة ⚡',ok:`قوتي بتزيد! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'} وأبقى جاهز${g?'ة':''}!`,happy:g?'قواي كلها مشحونة! أنا جاهزة أحارب الشرير 💪':'قواي كلها مشحونة! أنا جاهز أحارب الشرير 💪',sleepy:'خخخ… الشرير نوّمني! صحّيني بمهمة!'}[mood]}
   if(isPaper(kid)&&isAr()){const g=girl(kid);return {hungry:`أنا ${g?'جعانة':'جعان'}! كل مهمة بتديني ${food}`,ok:`حلو أوي! ${n===2?'فاضل مهمة واحدة':'فاضل مهمتين'}!`,happy:g?'أنا شبعانة ومبسوطة خالص! 💕':'أنا شبعان ومبسوط خالص! 💕',sleepy:g?'خخخ… وحشتيني امبارح. صحّيني بمهمة!':'خخخ… وحشتني امبارح. صحّيني بمهمة!'}[mood]}
   return isAr()?{hungry:`أنا جائع! كل مهمة تعطيني ${food}`,ok:`لذيذ! ${n===2?'بقيت مهمة واحدة':'بقيت مهمتان'}!`,happy:'أنا شبعان وسعيد جدًا! المسني 💕',sleepy:'خخخ… اشتقت إليك أمس. أيقظني بمهمة!'}[mood]
@@ -2324,26 +2409,39 @@ function petSay(t){const b=document.getElementById('petsay');if(b){b.textContent
 function fxAt(x,y,ch){const st=document.querySelector('.stage');if(!st)return;const r=st.getBoundingClientRect(),e=document.createElement('span');e.className='fx';e.textContent=ch;e.style.left=(x-r.left-14)+'px';e.style.top=(y-r.top-24)+'px';st.appendChild(e);setTimeout(()=>e.remove(),1100)}
 function trick(el,c,ms){el.classList.remove('t-hop','t-spin','t-squish','t-wiggle','t-jump');void el.offsetWidth;el.classList.add(c);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove(c),ms||1300)}
 function petTap(e,el){const kid=curKid();if(!kid)return;const r=el.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,mood=moodOf(kid);
-  if(isPaper(kid)){
-    if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine('sleepy'));paperReact('sleepy','yawn');return}
-    if(fy>.55&&fx>.25&&fx<.75){trick(el,'t-wiggle',1200);petSay(petLine('tickle'));paperReact('laughing','laugh',2800);fxAt(e.clientX,e.clientY,'✨');return}
-    if(mood==='hungry'&&Math.random()<.5){trick(el,'t-squish',900);petSay(petLine('hungry',foodOf(kid)));paperReact('hungry','growl');return}
+  if(actorIsKid(el)){
+    if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine(el,'sleepy'));paperReact('sleepy','yawn');return}
+    if(fy>.55&&fx>.25&&fx<.75){trick(el,'t-wiggle',1200);petSay(petLine(el,'tickle'));paperReact('laughing','laugh',2800);fxAt(e.clientX,e.clientY,'✨');return}
+    if(mood==='hungry'&&Math.random()<.5){trick(el,'t-squish',900);petSay(petLine(el,'hungry',foodOf(kid)));paperReact('hungry','growl');return}
     const [m,snd]=pick([['laughing','laugh'],['surprised','gasp'],['thinking','hmm'],['happy',null]]);
-    trick(el,pick(['t-hop','t-jump','t-squish']));petSay(petLine(m==='laughing'?'tickle':m==='surprised'?'wow':'tap',kid.name));paperReact(m,snd);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']));return}
-  if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine('sleepy'));sfx('snore');return}
-  if(fy>.62&&fx>.3&&fx<.7){trick(el,'t-wiggle',1200);petSay(petLine('tickle'));sfx('giggle');fxAt(e.clientX,e.clientY,'✨');return}
-  if(mood==='hungry'&&Math.random()<.4){trick(el,'t-squish',900);petSay(petLine('hungry',foodOf(kid)));petVoice(kid.pet.type);return}
-  trick(el,pick(['t-hop','t-spin','t-jump','t-squish']));petSay(petLine('tap',kid.name));petVoice(kid.pet.type);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']))}
-function feedPet(el){const kid=curKid();if(!kid||!UI.feed||el._eaten)return;el._eaten=true;
-  const pet=document.getElementById('petwrap'),st=el.parentElement.getBoundingClientRect(),pr=pet.getBoundingClientRect(),fr=el.getBoundingClientRect();
+    trick(el,pick(['t-hop','t-jump','t-squish']));petSay(petLine(el,m==='laughing'?'tickle':m==='surprised'?'wow':'tap',kid.name));paperReact(m,snd);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']));return}
+  if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine(el,'sleepy'));sfx('snore');return}
+  if(fy>.62&&fx>.3&&fx<.7){trick(el,'t-wiggle',1200);petSay(petLine(el,'tickle'));sfx('giggle');fxAt(e.clientX,e.clientY,'✨');return}
+  if(mood==='hungry'&&Math.random()<.4){trick(el,'t-squish',900);petSay(petLine(el,'hungry',foodOf(kid)));petVoice(kid.pet.type);return}
+  trick(el,pick(['t-hop','t-spin','t-jump','t-squish']));petSay(petLine(el,'tap',kid.name));petVoice(kid.pet.type);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']))}
+function feedPet(el,target){const kid=curKid();if(!kid||!UI.feed||el._eaten)return;el._eaten=true;
+  const pet=document.getElementById('petwrap'),st=el.parentElement.getBoundingClientRect(),fr=el.getBoundingClientRect();
+  const recipient=target||pet.querySelector(heroOn(kid)?'.avatar':'.animal')||pet,pr=recipient.getBoundingClientRect();
+  const height=recipient.classList.contains('avatar') ? .4 : .62;
   el.style.cssText=`left:${fr.left-st.left}px;top:${fr.top-st.top}px;right:auto`;void el.offsetWidth;
-  el.classList.remove('drag');el.classList.add('go');el.style.left=(pr.left-st.left+pr.width/2-44)+'px';el.style.top=(pr.top-st.top+pr.height*.62-44)+'px';
-  setTimeout(()=>{el.remove();pet.classList.add('munch');if(heroOn(kid)){paperReact('proud','cheer',2600);petSay(pick(['⚡ قوتي زادت!',girl(kid)?'حاسة بالقوة! 💪':'حاسس بالقوة! 💪','الشرير لازم يخاف دلوقتي!']))}else if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
+  el.classList.remove('drag');el.classList.add('go');el.style.left=(pr.left-st.left+pr.width/2-fr.width/2)+'px';el.style.top=(pr.top-st.top+pr.height*height-fr.height/2)+'px';
+  setTimeout(()=>{el.remove();pet.classList.add('munch');if(together(kid)){
+    paperReact('proud','cheer',2200);
+    petSay(heroOn(kid)?L('زادت قوتنا معًا! ⚡','We powered up together! ⚡'):L('ممم! شكرًا على الوجبة!','Yum! Thanks for sharing!'));
+    setTimeout(()=>{if(pet.isConnected)petVoice(kid.pet.type)},750);
+  }else if(heroOn(kid)){paperReact('proud','cheer',2600);petSay(pick(['⚡ قوتي زادت!',girl(kid)?'حاسة بالقوة! 💪':'حاسس بالقوة! 💪','الشرير لازم يخاف دلوقتي!']))}else if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
   setTimeout(()=>afterFeed(kid),1800)}
 function afterFeed(kid){const f=UI.feed;if(!f||UI.screen!=='home'||UI.kidId!==kid.id)return;UI.feed=null;
   if(f.grew){UI.grow={from:f.fromStage,to:stageOf(petLevel(kid)),next:f.all?'done':'home'};UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('grow');return}
   if(f.all){UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('done');return}
   UI.fed={leveled:f.leveled};render();setTimeout(()=>{UI.fed=null},2600)}
+app.addEventListener('keydown',e=>{
+  const actor=e.target.closest('.actor.touch');
+  if(!actor||e.repeat||!['Enter',' '].includes(e.key))return;
+  e.preventDefault();
+  const r=actor.getBoundingClientRect();
+  petTap({clientX:r.left+r.width/2,clientY:r.top+r.height*.4},actor);
+});
 let PT=null,DRAG=null,lastPurr=0;
 app.addEventListener('pointerdown',e=>{
   const f=e.target.closest('.feed');
@@ -2359,15 +2457,18 @@ app.addEventListener('pointermove',e=>{
   PT.dist+=Math.hypot(e.clientX-PT.lx,e.clientY-PT.ly);PT.lx=e.clientX;PT.ly=e.clientY;
   if(PT.dist>30){const now=Date.now();
     if(now-PT.lastFx>150){PT.lastFx=now;fxAt(e.clientX,e.clientY,'💕')}
-    if(!PT.stroked){PT.stroked=true;petSay(petLine('stroke'));paperReact('happy',null,2200)}
-    if(now-lastPurr>700&&!isPaper(curKid())){lastPurr=now;sfx('purr')}}
+    if(!PT.stroked){PT.stroked=true;petSay(petLine(PT.el,'stroke'));if(actorIsKid(PT.el))paperReact('happy',null,2200)}
+    if(now-lastPurr>700&&!actorIsKid(PT.el)){lastPurr=now;sfx('purr')}}
 });
 function endPointer(e){
   if(DRAG){const d=DRAG;DRAG=null;
     if(d.moved<10)return;   // a plain tap is handled by the click (feedTap)
     const pet=document.getElementById('petwrap'),fr=d.el.getBoundingClientRect(),pr=pet&&pet.getBoundingClientRect(),cx=fr.left+fr.width/2,cy=fr.top+fr.height/2;
     d.el._skip=true;
-    if(pr&&cx>pr.left&&cx<pr.right&&cy>pr.top&&cy<pr.bottom)feedPet(d.el);else{d.el.style.cssText='';d.el.classList.remove('drag');sfx('no')}
+    if(pr&&cx>pr.left&&cx<pr.right&&cy>pr.top&&cy<pr.bottom){
+      const target=pet.querySelector(cx<pr.left+pr.width*.54?'.avatar':'.animal');
+      feedPet(d.el,target);
+    }else{d.el.style.cssText='';d.el.classList.remove('drag');sfx('no')}
     return}
   if(PT){const p=PT;PT=null;if(p.dist<12&&e.type==='pointerup')petTap(e,p.el)}
 }
