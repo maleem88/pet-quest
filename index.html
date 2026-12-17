@@ -175,6 +175,29 @@ svg.i{width:1em;height:1em;flex:none}
 .key:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lip)}
 .key.del{font-size:26px;color:var(--ink2)}
 .key.check{grid-column:span 2;background:var(--ar);border-color:var(--ar);color:#fff;box-shadow:0 5px 0 var(--ar-lip);font-size:26px}
+.math .topbar{flex-wrap:wrap}
+#mathcard{gap:16px}
+#mathcard .pad{width:min(100%,428px);gap:clamp(6px,2vw,12px)}
+#mathcard .pad.early{width:min(100%,520px)}
+#mathcard .keys3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mathcard .keys5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pad.early .key[data-k]{height:clamp(76px,12vh,110px);font-size:clamp(38px,8vw,54px)}
+.pad.early .check{grid-column:2/-1}
+.pad.early .key.del{grid-column:1}
+.math .key{min-width:0;padding:0}
+.math .key.check{font-size:clamp(17px,4vw,25px)}
+.problem.sequence{font-size:clamp(24px,6vw,58px);gap:.13em}
+.problem.sequence .answerbox{min-width:1.6em}
+.math .problem:not(.word):not(.sequence){font-size:clamp(33px,8vw,82px)}
+.objs{max-width:100%;font-size:clamp(26px,6.8vw,44px)}
+.objs .grp.emptyGroup{min-width:135px;min-height:82px;border:3px dashed var(--c)}
+.objs.compare{align-items:stretch;display:grid;grid-template-columns:1fr 1fr;width:min(100%,440px);gap:12px}
+.compare .grp{align-content:start;font-size:clamp(20px,5vw,32px);display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.compare .grp b{grid-row:1;grid-column:1/-1}
+.dotGrid{display:grid;grid-template-columns:repeat(var(--columns),1fr);gap:5px;background:var(--cs);padding:10px;border-radius:14px}
+.dotGrid span{width:clamp(20px,5vw,32px);aspect-ratio:1;border-radius:50%;background:var(--math-lip)}
+.dotGrid.array span{width:clamp(12px,4vw,22px)}
+.dotGrid .blank{border:2px dashed var(--math-lip);background:var(--card)}
 .mathmsg{font-weight:800;font-size:22px;text-align:center;padding:10px 18px;border-radius:18px;max-width:34ch}
 .mathmsg.hint{background:var(--math-soft);color:var(--warn)}
 .mathmsg.warn{color:var(--coral)}
@@ -238,9 +261,6 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .subjlv{border:3px solid var(--cs);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sl-head b{color:var(--c);font-size:19px} .sl-head span{font-weight:700;color:var(--ink2);font-size:15px}
-.lvnums{display:flex;gap:8px}
-.lvnum{flex:1;max-width:64px;height:50px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:22px;font-family:inherit}
-.lvnum[aria-pressed="true"]{border-color:var(--c);background:var(--c);color:#fff}
 .sl-desc{color:var(--ink2);font-size:15px;font-weight:600}
 .lvrow{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .lvsel{display:flex;flex-direction:column;gap:4px;background:var(--cs);border-radius:14px;padding:8px 10px}
@@ -253,7 +273,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .readingChoice{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;text-align:start;font:inherit;padding:8px;cursor:pointer}
 .readingChoice[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .readingPicker bdi{display:block;font:700 22px/1.8 var(--f-ar);text-align:center}
-.readingPicker.en bdi{font:700 19px/1.4 var(--f-ui);margin-top:4px}
+.readingPicker.en bdi,.readingPicker.math bdi{font:700 19px/1.4 var(--f-ui);margin-top:4px}
 .lvsel select{font:inherit;font-size:16px;font-weight:700;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .formcard{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .label{font-weight:800;font-size:18px}
@@ -459,6 +479,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="config.js"></script>
 <script src="arabic.js?v=3.7"></script>
 <script src="english.js?v=3.6"></script>
+<script src="math.js?v=3.8"></script>
 <script>
 /* ---------- tiny helpers ---------- */
 const app = document.getElementById('app');
@@ -504,7 +525,7 @@ const arCount=(n,[one,two,few,many])=>n===1?one:n===2?two:n<=10?`${n} ${few}`:`$
 /* ---------- dates (local time, new day at midnight) ---------- */
 const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function addDays(key,n){const [y,m,d]=key.split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);return ymd(dt)}
-function dayNum(key){const [y,m,d]=key.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,d)/864e5)}
+
 function todayKey(){const d=new Date();d.setDate(d.getDate()+(S.dayOffset||0));return ymd(d)}
 function prettyDay(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(isAr()?'ar-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}
 
@@ -520,55 +541,9 @@ function readingPrompt(list,position){
 const SUBJECTS=['ar','en','math'];
 const SUBJ_NAME={ar:['قراءة عربية','Arabic reading'],en:['قراءة إنجليزية','English reading'],math:['رياضيات','Math']};
 const subjName=s=>L(...SUBJ_NAME[s]);
-const LVL_TXT={
-  math:{ar:{1:'العدّ والجمع حتى 5',2:'الجمع والطرح حتى 10',3:'الأعداد حتى 20',4:'الأعداد حتى 100 ومسائل كلامية',5:'الضرب والقسمة'},
-      en:{1:'Counting, adding to 5',2:'Add and take away to 10',3:'Numbers to 20',4:'Numbers to 100, word problems',5:'Times and divide'}},
-};
-const levelText=(s,l)=>reading[s]?L(...reading[s].labels[l]):LVL_TXT[s][isAr()?'ar':'en'][l];
-const levelAge=l=>L(`عمر ${l+4}`,`age ${l+4}`);
-const LV_MAX={ar:20,en:20,math:5};
-const lvList=s=>Array.from({length:LV_MAX[s]},(_,i)=>i+1);
-const lvAgeTag=(s,l)=>s!=='math'?'':` · ${levelAge(l)}`;
-
-/* ---------- math generator ---------- */
-function genMath(level, seed){
-  const r = rng(seed*31 + level*7 + 3);
-  const things=[['🍎','apples','تفاحة'],['⭐','stars','نجمة'],['🐟','fish','سمكة'],['🌸','flowers','زهرة'],['🍪','cookies','كعكة'],['🎈','balloons','بالونة']];
-  const people=[['Sara','She','سارة',1],['Omar','He','عمر',0],['Lina','She','لينا',1],['Adam','He','آدم',0],['Huda','She','هدى',1],['Zaid','He','زيد',0],['Noor','She','نور',1],['Yahya','He','يحيى',0]];
-  const items=[['stickers','ملصقًا',0],['marbles','كرةً زجاجية',1],['pencils','قلمًا',0],['shells','صدفةً',1],['dates','تمرةً',1],['books','كتابًا',0]];
-  if(level===1){
-    const [em,word,wordAr]=pickR(r,things);
-    if(r()<0.5){const n=ri(r,3,9);return{kind:'count',prompt:`How many ${word}?`,prompt_ar:`كم ${wordAr} هنا؟`,vis:{groups:[n],em},answer:n,hint:'Touch each one as you count: 1, 2, 3…',say:`How many ${word} can you count?`}}
-    const a=ri(r,1,3),b=ri(r,1,5-a);
-    return{kind:'add',prompt:`${a} + ${b} = ?`,vis:{groups:[a,b],em,op:'+'},answer:a+b,hint:`Count all the ${word} together.`,say:`${a} plus ${b}`};
-  }
-  if(level===2){
-    const [em,word]=pickR(r,things);
-    if(r()<0.55){const a=ri(r,2,7),b=ri(r,1,10-a);return{kind:'add',prompt:`${a} + ${b} = ?`,vis:{groups:[a,b],em,op:'+'},answer:a+b,hint:`Start at ${a}, then count up ${b} more.`,say:`${a} plus ${b}`}}
-    const a=ri(r,4,10),b=ri(r,1,a-1);
-    return{kind:'sub',prompt:`${a} − ${b} = ?`,vis:{take:[a,b],em},answer:a-b,hint:`Start at ${a} and count back ${b}.`,say:`${a} take away ${b}`};
-  }
-  if(level===3){
-    const k=ri(r,0,2);
-    if(k===0){const a=ri(r,6,12),b=ri(r,3,20-a);const h=(a<10&&a+b>10)?`Make a 10 first: ${a} + ${10-a} = 10. Then add ${b-(10-a)} more.`:`Start at ${a} and count up ${b}.`;return{kind:'add',prompt:`${a} + ${b} = ?`,answer:a+b,hint:h,say:`${a} plus ${b}`}}
-    if(k===1){const a=ri(r,11,20),b=ri(r,2,9);return{kind:'sub',prompt:`${a} − ${b} = ?`,answer:a-b,hint:`Start at ${a} and count back ${b}.`,say:`${a} minus ${b}`}}
-    const a=ri(r,4,12),c=ri(r,a+3,20);
-    return{kind:'missing',prompt:`${a} + ? = ${c}`,answer:c-a,hint:`Start at ${a}. How many steps to get to ${c}?`,say:`${a} plus what makes ${c}?`};
-  }
-  if(level===4){
-    const k=ri(r,0,2);
-    if(k===0){const a=ri(r,12,59),b=ri(r,11,Math.min(39,99-a));return{kind:'add',prompt:`${a} + ${b} = ?`,answer:a+b,hint:`Add the tens first: ${Math.floor(a/10)*10} + ${Math.floor(b/10)*10} = ${Math.floor(a/10)*10+Math.floor(b/10)*10}. Then add the ones.`,say:`${a} plus ${b}`}}
-    if(k===1){const a=ri(r,35,99),b=ri(r,11,a-12);return{kind:'sub',prompt:`${a} − ${b} = ?`,answer:a-b,hint:`Take away the tens first, then the ones.`,say:`${a} minus ${b}`}}
-    const [n,p,na,f]=pickR(r,people),[it,ia,ig]=pickR(r,items),a=ri(r,15,45),b=ri(r,6,25);
-    if(r()<0.5) return{kind:'word',prompt:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`,prompt_ar:`عند ${na} ${a} ${ia}. ثم ${f?'حصلت':'حصل'} على ${b} أخرى. كم ${ia} عند ${na} الآن؟`,answer:a+b,hint:`Getting more means add: ${a} + ${b}.`,say:`${n} has ${a} ${it}. ${p} gets ${b} more. How many ${it} does ${n} have now?`};
-    return{kind:'word',prompt:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`,prompt_ar:`عند ${na} ${a+b} ${ia}. ${f?'أعطت':'أعطى'} ${b} منها ${f?'لصديقتها':'لصديقه'}. كم ${ia} ${ig?'بقيت':'بقي'} ${f?'معها':'معه'}؟`,answer:a,hint:`Giving away means take away: ${a+b} − ${b}.`,say:`${n} has ${a+b} ${it}. ${p} gives away ${b}. How many ${it} are left?`};
-  }
-  const k=ri(r,0,2);
-  if(k===0){const a=ri(r,2,10),b=ri(r,2,10);return{kind:'mul',prompt:`${a} × ${b} = ?`,answer:a*b,hint:`${a} groups of ${b}. Count by ${b}s: ${b}, ${b*2}, ${b*3}…`,say:`${a} times ${b}`}}
-  if(k===1){const b=ri(r,2,9),q=ri(r,2,10);return{kind:'div',prompt:`${b*q} ÷ ${b} = ?`,answer:q,hint:`What number times ${b} makes ${b*q}?`,say:`${b*q} divided by ${b}`}}
-  const [n,,na,f]=pickR(r,people),a=ri(r,3,8),b=ri(r,3,6),c=ri(r,2,Math.floor(a*b/3));
-  return{kind:'word',prompt:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`,prompt_ar:`في علبة ${a} صفوف، وفي كل صف ${b} كعكات. ${f?'أكلت':'أكل'} ${na} ${c} منها. كم كعكةً بقيت في العلبة؟`,answer:a*b-c,hint:`First find ${a} × ${b}. Then take away ${c}.`,say:`A box has ${a} rows of ${b} cookies. ${n} eats ${c} cookies. How many cookies are left?`};
-}
+const curricula={...reading,math:MathCurriculum};
+const levelText=(s,l)=>L(...curricula[s].labels[l]);
+const lvList=s=>Array.from({length:curricula[s].labels.length-1},(_,i)=>i+1);
 
 /* ---------- pets ---------- */
 const PETS = {
@@ -672,19 +647,19 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='3.7'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='3.8'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
-const kidFromRow=r=>({id:r.id,name:r.name,progress:{ar:r.ar_progress||{},en:r.en_progress||{}},levels:{ar:r.level_ar??1,en:r.level_en??1,math:r.level_math??r.level??2},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,mathStreak:r.math_streak,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:r.motivator==='paper'?'paper':'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
-const kidToRow=k=>({name:k.name,level:k.levels.math,level_math:k.levels.math,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
-  last_complete_day:k.lastCompleteDay||null,math_streak:k.mathStreak||0,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null,retry_en_level:k.retry?.enLevel??null});
+const kidFromRow=r=>({id:r.id,name:r.name,progress:{ar:r.ar_progress||{},en:r.en_progress||{},math:r.math_progress||{}},levels:{ar:r.level_ar??1,en:r.level_en??1,math:r.level_math??1},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
+  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:r.motivator==='paper'?'paper':'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
+const kidToRow=k=>({name:k.name,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
+  last_complete_day:k.lastCompleteDay||null,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null,retry_en_level:k.retry?.enLevel??null});
 const dayFromRow=r=>({ar:{text:r.ar_text,level:r.ar_level,position:r.ar_position,credited:r.ar_credited,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,level:r.en_level,position:r.en_position,credited:r.en_credited,again:r.en_again,done:r.en_done},math:{q:r.math,done:r.math_done,tries:r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
 const dayToRow=(kidId,key,d)=>({kid_id:kidId,day:key,ar_text:d.ar.text,ar_level:d.ar.level??null,ar_position:d.ar.position??null,ar_again:!!d.ar.again,ar_done:!!d.ar.done,en_text:d.en.text,en_level:d.en.level??null,en_position:d.en.position??null,en_again:!!d.en.again,en_done:!!d.en.done,math:d.math.q,math_done:!!d.math.done,math_tries:d.math.tries||0,math_attempts:d.math.attempts||[],timing:d.timing||{}});
 const recFromRow=r=>({id:r.id,kidId:r.kid_id,type:r.type,text:r.text,enLevel:r.en_level,date:r.day,ts:Date.parse(r.created_at),secs:r.secs,status:r.status,rating:r.rating||null,shareRef:!!r.share_ref});
-const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,prompt:r.type==='ar'?r.ar_text:r.en_text,enLevel:r.en_level,from:r.from_name||''});
+const hintFromRow=r=>({id:r.id,kidId:r.kid_id,day:r.day,type:r.type,secs:r.secs,prompt:r.type==='ar'?r.ar_text:r.type==='math'?r.math_prompt:r.en_text,enLevel:r.en_level,from:r.from_name||''});
 
 function failed(r){if(r&&r.error){console.warn(r.error);showToast(L('لم يُحفظ. تأكد من الإنترنت.',"Couldn't save. Check the internet connection."));return true}return false}
 function saveKid(k){return sb.from('kids').update(kidToRow(k)).eq('id',k.id).then(failed)}
@@ -700,10 +675,10 @@ async function loadAll(){
     sb.from('recordings').select('id,kid_id,day,type,text,en_level,secs,status,rating,share_ref,created_at').order('created_at',{ascending:false}).limit(200),
     sb.from('settings').select('pin').eq('id',1).maybeSingle(),
     sb.from('days').select('kid_id,day').eq('ar_done',true).eq('en_done',true).eq('math_done',true).order('day'),
-    sb.from('hints').select('id,kid_id,day,type,secs,from_name,ar_text,en_text,en_level').gte('day',addDays(todayKey(),-1)),
+    sb.from('hints').select('id,kid_id,day,type,secs,from_name,ar_text,en_text,en_level,math_prompt').gte('day',addDays(todayKey(),-1)),
   ]);
   for(const r of [kids,days,recs,set,full,hints]) if(r.error) throw r.error;
-  if(kids.data.some(k=>!k.ar_progress||!k.en_progress||!('ar_before_sentences' in k)))throw new Error('Apply english-curriculum.sql and arabic-sentences.sql before using version 3.7');
+  if(kids.data.some(k=>!k.math_progress))throw new Error('Apply math-curriculum.sql before using version 3.8');
   S.hints=hints.data.map(hintFromRow);
   S.album={};for(const d of full.data)(S.album[d.kid_id]=S.album[d.kid_id]||[]).push(d.day);
   S.kids=kids.data.map(kidFromRow);
@@ -734,7 +709,7 @@ function showToast(msg){let t=document.getElementById('toast');if(!t){t=document
 const UI={ptab:'today',tday:'today',edit:null,dash:{kid:null,days:14,subj:'all'},screen:'notice',notice:'',kidId:null,input:'',mathMsg:null,fed:null,pin:'',add:null,confirm:null,lastDay:null};
 const curKid=()=>S.kids.find(k=>k.id===UI.kidId);
 
-const daySeed=(kid,key)=>dayNum(key)+hash(kid.id)%997;
+
 function readingRetry(t,text,enLevel){
   const level=(t==='en'?enLevel:null)??lvList(t).find(l=>reading[t].bank[l].includes(text));
   return {text,level,again:true,done:false};
@@ -759,16 +734,36 @@ function reconcileReading(kid,key,t){
     .eq(t+'_position',item.position).eq(t+'_level',item.level).eq(t+'_text',item.text)
     .select('day').then(r=>{if(failed(r)||!r.data.length)scheduleReload()});
 }
+const mathIdentity=q=>JSON.stringify([q.prompt,q.answer,q.vis?.em,q.vis?.groups,q.vis?.take,q.vis?.array]);
+function mathPosition(kid,key){
+  const level=kid.levels.math,today=todayKey(),current=kid.days[today]?.math;
+  let position=kid.progress.math[level]?.n||0;
+  if(key>today&&(!current||(!current.done&&current.q.level===level&&current.q.position===position)))position++;
+  return position;
+}
+function mathTask(kid,key,variant=0){
+  return {q:MathCurriculum.generate(kid,mathPosition(kid,key),variant),done:false,tries:0,attempts:[]};
+}
+function reconcileMath(kid,key){
+  const m=kid.days[key].math;
+  if(m.done||m.tries||m.q.position==null||key<todayKey())return;
+  if(kid.levels.math===m.q.level&&mathPosition(kid,key)===m.q.position)return;
+  const next=mathTask(kid,key,m.q.variant);
+  kid.days[key].math=next;
+  sb.from('days').update({math:next.q}).eq('kid_id',kid.id).eq('day',key)
+    .eq('math_done',false).eq('math_tries',0).eq('math->>position',String(m.q.position))
+    .eq('math->>level',String(m.q.level)).eq('math->>variant',String(m.q.variant))
+    .select('day').then(r=>{if(failed(r)||!r.data.length)scheduleReload()});
+}
 function getDay(kid){return dayFor(kid,todayKey())}
 // tasks for any day: kids only ever see today; parents can open tomorrow early to add hints or edit
 function dayFor(kid,k){
   kid.days=kid.days||{}; kid.retry=kid.retry||{};
   if(!kid.days[k]){
-    const n=daySeed(kid,k),lv=kid.levels;
     const task=t=>kid.retry[t]?readingRetry(t,kid.retry[t],kid.retry.enLevel):readingTask(kid,k,t);
     kid.days[k]={
       ar:task('ar'),en:task('en'),
-      math:{q:genMath(lv.math,n),done:false,tries:0},
+      math:mathTask(kid,k),
     };
     const hadRetry=kid.retry.ar||kid.retry.en;
     kid.retry={};
@@ -783,6 +778,7 @@ function dayFor(kid,k){
     if(hadRetry)saveKid(kid);
   }
   for(const t of ['ar','en'])reconcileReading(kid,k,t);
+  reconcileMath(kid,k);
   return kid.days[k];
 }
 function doneCount(kid){const d=kid.days?.[todayKey()];return d?['ar','en','math'].filter(t=>d[t].done).length:0}
@@ -1421,7 +1417,7 @@ async function hintStart(kidId,t,day){
   try{HR.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
   catch(e){showToast(L('الميكروفون مغلق. اسمح بالميكروفون لهذه الصفحة ثم حاول مرة أخرى.','The microphone is off. Allow the microphone for this page, then try again.'));return}
   const item=S.kids.find(k=>k.id===kidId)?.days[day]?.[t];
-  Object.assign(HR,{key:kidId+'|'+t+'|'+day,kid:kidId,t,day,prompt:item?.text,enLevel:t==='en'?item?.level:null,chunks:[]});
+  Object.assign(HR,{key:kidId+'|'+t+'|'+day,kid:kidId,t,day,prompt:t==='math'?mathIdentity(item.q):item?.text,enLevel:t==='en'?item?.level:null,chunks:[]});
   try{HR.mr=new MediaRecorder(HR.stream,{audioBitsPerSecond:32000})}catch(e){HR.mr=new MediaRecorder(HR.stream)}
   HR.mr.ondataavailable=e=>{if(e.data.size)HR.chunks.push(e.data)};
   HR.mr.onstop=hintSave;HR.mr.start();HR.t0=Date.now();HR.state='rec';sfx('pop');render();
@@ -1434,7 +1430,7 @@ async function hintSave(){
   if(ms<700){Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});render();return}
   HR.state='saving';render();
   let audio='';try{audio=await blobToDataUrl(blob)}catch(e){}
-  const r=audio?await sb.from('hints').upsert({kid_id:kid,day:hday,type:t,ar_text:t==='ar'?HR.prompt:null,en_text:t==='en'?HR.prompt:null,en_level:HR.enLevel??null,audio,secs:Math.max(1,Math.round(ms/1000)),from_name:myName},{onConflict:'kid_id,day,type'}).select('id,kid_id,day,type,secs,from_name,ar_text,en_text,en_level').single():{error:'no audio'};
+  const r=audio?await sb.from('hints').upsert({kid_id:kid,day:hday,type:t,ar_text:t==='ar'?HR.prompt:null,en_text:t==='en'?HR.prompt:null,en_level:HR.enLevel??null,math_prompt:t==='math'?HR.prompt:null,audio,secs:Math.max(1,Math.round(ms/1000)),from_name:myName},{onConflict:'kid_id,day,type'}).select('id,kid_id,day,type,secs,from_name,ar_text,en_text,en_level,math_prompt').single():{error:'no audio'};
   Object.assign(HR,{key:null,state:'idle',mr:null,stream:null,chunks:[]});
   if(r.error){console.warn(r.error);showToast(L('لم يُحفظ التلميح. تأكد من الإنترنت.',"Couldn't save the hint. Check the internet."));render();return}
   S.hints=S.hints.filter(h=>!(h.kidId===kid&&h.type===t&&h.day===r.data.day));S.hints.push(hintFromRow(r.data));HCACHE[r.data.id]=audio;sfx('yay');render();
@@ -1460,7 +1456,7 @@ async function playRef(id){let url=PL.cache[id];
 function refBox(kid,t,it){const r=refFor(kid,t,it);if(!r||REC.state==='recording')return'';
   return `<button class="hintbox refbox" data-act="refListen" data-id="${r.id}"><span class="hb-ic" aria-hidden="true">🎧</span><span>${L('اسمع قراءتك السابقة، ثم حاول أن تقرأها أفضل!','Listen to your last reading, then try to read it even better!')}</span><span class="hb-go">${ic('play')} ${L('اسمع','Listen')}</span></button>`}
 function oldHint(h,item){
-  return h && ((h.prompt && h.prompt!==item.text)||(h.enLevel!=null && h.enLevel!==item.level));
+  return h && ((h.prompt && h.prompt!==(item.q?mathIdentity(item.q):item.text))||(h.enLevel!=null && h.enLevel!==item.level));
 }
 function hintBox(kid,t){const h=hintOf(kid.id,t);if(!h||oldHint(h,kid.days[todayKey()][t])||REC.state==='recording')return'';
   return `<button class="hintbox" data-act="hintListen" data-id="${h.id}"><span class="hb-ic" aria-hidden="true">🎧</span><span>${L(`تلميح من ${esc(h.from)}`,`A hint from ${esc(h.from)}`)}</span><span class="hb-go">${ic('play')} ${L('اسمع','Listen')}</span></button>`}
@@ -1497,6 +1493,7 @@ function finishTask(type){
   if(d[type].done)return;
   d[type].done=true;
   const task=d[type];
+  if(type==='math')MathCurriculum.advance(kid.progress.math,task.q,task.tries);
   if(reading[type] && task.position!=null && !task.again){
     task.credited=true;
     const progress=kid.progress[type];
@@ -1613,28 +1610,42 @@ function screenReading(t){
   </div>`;
 }
 
-function mathVisual(q){
-  const v=q.vis;if(!v)return'';
-  const span=(n,cls='')=>Array.from({length:n},()=>`<span class="${cls}">${v.em}</span>`).join('');
-  if(v.take){const [a,b]=v.take;return `<div class="objs"><div class="grp">${span(a-b)}${span(b,'x')}</div></div>`}
-  return `<div class="objs">${v.groups.map(g=>`<div class="grp">${span(g)}</div>`).join(v.op?`<span class="op">${v.op}</span>`:'')}</div>`;
+function mathVisual(q,tries=0){
+  const v=q.vis||(tries>=2?q.support:null);
+  if(!v)return '';
+  if(v.array||v.frame){
+    const [rows,cols]=v.array||[Math.ceil(v.frame/5),Math.min(5,v.frame)];
+    const count=v.frame||rows*cols;
+    const cells=Array.from({length:count},(_,i)=>`<span class="${i>=v.filled?'blank':''}"></span>`).join('');
+    return `<div dir="ltr" class="dotGrid ${v.array?'array':''}" style="--columns:${cols}">${cells}</div>`;
+  }
+  const span=(n,cls='')=>Array.from({length:n},()=>`<span class="${cls}">${esc(v.em)}</span>`).join('');
+  const contents=v.take?`<div class="grp">${span(v.take[0]-v.take[1])}${span(v.take[1],'x')}</div>`
+    :v.groups.map((g,i)=>`<div class="grp ${g?'':'emptyGroup'}">${span(g)}${v.labels?`<b>${esc(v.labels[i])}</b>`:''}</div>`).join(v.op?`<span class="op">${esc(v.op)}</span>`:'');
+  return `<div class="objs ${v.labels?'compare':''}" dir="ltr">${contents}</div>`;
 }
 function screenMath(){
-  const kid=curKid(),d=getDay(kid),q=d.math.q,custom=q.kind==='custom',eq=custom&&/^[\d\s+\-−×÷*\/x=?.]+$/.test(q.prompt)&&q.prompt.includes('?'),
-    word=q.kind==='word'||q.kind==='count'||(custom&&!eq),wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
-  const box=`<span class="answerbox ${word?'big':''}" aria-live="polite">${esc(UI.input)}</span>`;
-  const problem = word
-    ? `<div class="problem word" ${custom?'dir="auto"':wp===q.prompt?'dir="ltr" lang="en"':''}>${esc(wp)}</div>${mathVisual(q)}${box}`
-    : `${mathVisual(q)}<div class="problem" dir="ltr">${esc(q.prompt).replace('?',box)}</div>`;
-  const msg=UI.mathMsg?`<div class="mathmsg ${UI.mathMsg.k}">${esc(UI.mathMsg.t)}</div>`:'';
-  const keys=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('');
+  const kid=curKid(),m=getDay(kid).math,q=m.q;
+  const custom=q.kind==='custom',eq=custom&&/^[\d\s+\-−×÷*\/x=?.]+$/.test(q.prompt)&&q.prompt.includes('?');
+  const word=['word','count','compare','place'].includes(q.kind)||(custom&&!eq);
+  const wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
+  const box=`<span class="answerbox ${word?'big':''}" aria-live="polite" dir="ltr">${esc(UI.input)}</span>`;
+  const picture=mathVisual(q,m.tries);
+  const problem=word
+    ? `<div class="problem word" dir="auto">${esc(wp)}</div>${picture}${box}`
+    : `${picture}<div class="problem ${q.kind==='sequence'?'sequence':''}" dir="ltr">${esc(q.prompt).replace('?',box)}</div>`;
+  const hint=MathCurriculum.hint(m);
+  const message=UI.mathMsg||hint&&{k:'hint',t:hint};
+  const keys=(q.keys?Array.from({length:q.keys},(_,i)=>i+1):[1,2,3,4,5,6,7,8,9,0])
+    .map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('');
+  const listen=window.speechSynthesis?`<button class="btn small" data-act="sayMath">${ic('speaker')} ${L('اسمع','Listen')}</button>`:'';
   return `<div class="wrap tscreen math">
-    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><span class="tlabel">${L('لغز الرياضيات','Math puzzle')}</span><div class="spacer"></div></div>
+    <div class="topbar"><button class="iconbtn" data-act="toHome" aria-label="${L('رجوع','Back')}">${ic('back')}</button><span class="tlabel">${L('لغز الرياضيات','Math puzzle')}</span>${listen}</div>
     <div class="tcard" id="mathcard">
       ${problem}
       ${hintBox(kid,'math')}
-      ${msg}
-      <div class="pad" dir="ltr">${keys}<button class="key del" data-act="keyDel" aria-label="${L('حذف','Delete')}">${ic('del')}</button><button class="key check" data-act="checkMath">${ic('check')} ${L('تحقّق','Check')}</button></div>
+      ${message?`<div role="status" class="mathmsg ${message.k}">${esc(message.t)}</div>`:''}
+      <div class="pad ${q.keys?'early keys'+q.keys:''}" dir="ltr">${keys}<button class="key del" data-act="keyDel" aria-label="${L('حذف','Delete')}">${ic('del')}</button><button class="key check" data-act="checkMath">${ic('check')} ${L('تحقّق','Check')}</button></div>
     </div>
   </div>`;
 }
@@ -1718,7 +1729,12 @@ function screenParent(){
   let body='';
   if(tab==='today'){
     const tmr=UI.tday==='tomorrow',yst=UI.tday==='yesterday',day=tmr?addDays(todayKey(),1):yst?addDays(todayKey(),-1):todayKey();
-    const prev=(t,d)=>t==='math'?(isAr()&&d.math.q.prompt_ar?d.math.q.prompt_ar:d.math.q.prompt):d[t].text;
+    const prev=(t,d)=>{
+      if(t!=='math')return d[t].text;
+      const q=d.math.q,prompt=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
+      if(q.kind!=='count'||!q.vis)return prompt;
+      return prompt+' '+(q.answer?q.vis.em.repeat(q.answer):'▢');
+    };
     const switcher=`<div class="pillrow">${[['yesterday',L('أمس','Yesterday'),addDays(todayKey(),-1)],['today',L('اليوم','Today'),todayKey()],['tomorrow',L('غدًا','Tomorrow'),addDays(todayKey(),1)]].map(([v,l,k])=>`<button aria-pressed="${(UI.tday||'today')===v}" data-act="tday" data-k="${v}">${l} · ${shortDay(k)}</button>`).join('')}</div>`;
     body=S.kids.length?S.kids.map(k=>{if(yst&&!k.days[day])return `<div class="formcard"><div class="row"><div class="mini" style="width:44px;height:44px">${petOf(k)}</div><div class="label">${esc(k.name)}</div></div><p class="note" style="margin:0">${L('لم يفتح التطبيق أمس.','Did not open the app yesterday.')}</p></div>`;const d=dayFor(k,day);
       const rows=SUBJECTS.map(t=>{const h=hintOf(k.id,t,day),key=k.id+'|'+t+'|'+day,recOn=HR.key===key&&HR.state==='rec',saving=HR.key===key&&HR.state==='saving',done=d[t].done;
@@ -1747,9 +1763,8 @@ function screenParent(){
   if(tab==='progress')body=progressHtml();
   if(tab==='kids'){
     const rows=S.kids.map(k=>{
-      const sels=SUBJECTS.map(s=>{if(reading[s])return readingPicker(s,k.levels[s],k);const opts=lvList(s).map(l=>`<option value="${l}" ${k.levels[s]===l?'selected':''}>${L('المستوى','Level')} ${l}${lvAgeTag(s,l)}</option>`).join('');
-        return `<label class="lvsel ${s}"><span>${subjName(s)}</span><select aria-label="${subjName(s)}: ${esc(k.name)}" data-act="setLevel" data-s="${s}" data-id="${k.id}">${opts}</select><small>${levelText(s,k.levels[s])}</small></label>`}).join('');
-      const ml=k.levels.math,sug=(k.mathStreak||0)>=5&&ml<5?`<button class="suggest" data-act="levelUp" data-id="${k.id}">${L(`حلّ 5 ألغاز من أول محاولة. ننقله إلى المستوى ${ml+1} في الرياضيات؟`,`Solved 5 math puzzles first try. Move to math level ${ml+1}?`)}</button>`:'';
+      const sels=SUBJECTS.map(s=>levelPicker(s,k.levels[s],k)).join('');
+      const ml=k.levels.math,sug=MathCurriculum.ready(ml,k.progress.math[ml])?`<button class="suggest" data-act="levelUp" data-id="${k.id}" data-level="${ml}">${L(`نجح في كل مهارات المستوى وحلّ آخر ٥ ألغاز من أول محاولة. ننتقل إلى المستوى ${ml+1}؟`,`Covered all skills and solved the last five puzzles on the first try. Move to math level ${ml+1}?`)}</button>`:'';
       const del=UI.confirm===k.id
         ?`<span class="danger" style="font-weight:700">${L(`حذف ${esc(k.name)} وحيوانه؟`,`Remove ${esc(k.name)} and their pet?`)}</span><button class="btn small" data-act="delKid" data-id="${k.id}">${L('حذف','Remove')}</button><button class="btn small" data-act="cancelConfirm">${L('إبقاء','Keep')}</button>`
         :`<button class="btn small" data-act="askDel" data-id="${k.id}">${L('حذف','Remove')}</button>`;
@@ -1795,16 +1810,17 @@ function screenParent(){
   </div>`;
 }
 
-function readingPicker(s,selected,kid){
-  const {bank,stages}=reading[s];
+function levelPicker(s,selected,kid){
+  const {bank,stages}=curricula[s];
   const examples=s==='ar'?{5:44,14:1,18:2}:{5:30,6:50,14:12,15:6};
   const example=l=>{
+    if(s==='math')return `<bdi dir="ltr">${esc(MathCurriculum.example(l))}</bdi>`;
     const model=s==='en'&&l===4?L('مثل أول صوت في sun و apple و top','Use the first sounds in sun, apple, top'):'';
     return `<bdi dir="${s==='ar'?'rtl':'ltr'}" lang="${s}">${esc(bank[l][examples[l]??0])}</bdi>${model?`<small>${model}</small>`:''}`;
   };
   const groups=stages.map(([start,end,ar,en,age])=>{
     const choices=lvList(s).filter(l=>l>=start&&l<=end).map(l=>
-      `<button class="readingChoice" aria-pressed="${l===selected}" data-act="${kid?'chooseReading':'addLevel'}" data-id="${kid?.id||''}" data-s="${s}" data-k="${l}"><strong>${l} · ${levelText(s,l)}</strong>${example(l)}</button>`).join('');
+      `<button class="readingChoice" aria-pressed="${l===selected}" data-act="${kid?'chooseLevel':'addLevel'}" data-id="${kid?.id||''}" data-s="${s}" data-k="${l}"><strong>${l} · ${levelText(s,l)}</strong>${example(l)}</button>`).join('');
     return `<h4>${L(ar,en)} · ${L('عمر مقترح','Suggested ages')} <bdi dir="ltr">${age}</bdi></h4><div class="readingChoices">${choices}</div>`;
   }).join('');
   return `<div class="readingPicker ${s} ${kid?'lvsel':'subjlv'}"><details><summary>${subjName(s)} · ${L('المستوى','Level')} ${selected} · ${levelText(s,selected)}${example(selected)}</summary>${groups}</details></div>`;
@@ -1812,9 +1828,7 @@ function readingPicker(s,selected,kid){
 function screenAdd(){
   const a=UI.add;
   if(a.step===1){
-    const lv=SUBJECTS.map(s=>reading[s]?readingPicker(s,a.levels[s]):`<div class="subjlv ${s}"><div class="sl-head"><b>${subjName(s)}</b><span>${L('المستوى','Level')} ${a.levels[s]}${lvAgeTag(s,a.levels[s])}</span></div>
-      <div class="lvnums">${lvList(s).map(l=>`<button class="lvnum" aria-pressed="${a.levels[s]===l}" aria-label="${subjName(s)}: ${L('المستوى','level')} ${l}" data-act="addLevel" data-s="${s}" data-k="${l}">${l}</button>`).join('')}</div>
-      <div class="sl-desc">${levelText(s,a.levels[s])}</div></div>`).join('');
+    const lv=SUBJECTS.map(s=>levelPicker(s,a.levels[s])).join('');
     return `<div class="wrap"><div class="topbar"><button class="iconbtn" data-act="toParent" aria-label="${L('إلغاء','Cancel')}">${ic('back')}</button><div class="who">${L('أضف متعلّمًا','Add a learner')}</div></div>
       <div class="formcard">
         <label class="label" for="kname">${L('اسم الطفل',"Kid's name")}</label>
@@ -1939,16 +1953,16 @@ const A={
     if(r.error){console.warn(r.error);REC.state='recorded';REC.sendErr=L('لم تُرسل. تأكد من الإنترنت ثم اضغط أرسلها مرة أخرى.',"Couldn't send. Check the internet, then tap Send again.");render();return}
     S.recordings.unshift(recFromRow(r.data));resetRec();if(again){sfx('yay');showToast(L('وصلت التسجيلة الجديدة!','The new recording was sent!'));render()}else finishTask(t);
   },
-  key:el=>{if(UI.input.length<4){UI.input+=el.dataset.k;sfx('tap')}UI.mathMsg=UI.mathMsg&&UI.mathMsg.k==='hint'?UI.mathMsg:null;render()},
+  key:el=>{if(getDay(curKid()).math.q.keys)UI.input=el.dataset.k;else if(UI.input.length<4)UI.input+=el.dataset.k;sfx('tap');UI.mathMsg=null;render()},
   keyDel:()=>{UI.input=UI.input.slice(0,-1);render()},
-  sayMath:()=>speak(getDay(curKid()).math.q.say,'en'),
+  sayMath:()=>speak(MathCurriculum.speech(getDay(curKid()).math),LANG),
   checkMath:()=>{
     const kid=curKid(),m=getDay(kid).math;
     if(!UI.input){UI.mathMsg={k:'warn',t:L('اكتب إجابتك أولًا.','Type your answer first.')};render();return}
     m.attempts=[...(m.attempts||[]),+UI.input];
-    if(+UI.input===m.q.answer){kid.mathStreak=m.tries===0?(kid.mathStreak||0)+1:0;finishTask('math');return}
+    if(+UI.input===m.q.answer){finishTask('math');return}
     m.tries++;saveDay(kid,todayKey());sfx('no');UI.input='';
-    UI.mathMsg={k:'hint',t:L('ليست صحيحة. حاول مرة أخرى!','Not quite. Have another go!')};
+    UI.mathMsg=null;
     render();const c=document.getElementById('mathcard');c&&c.classList.add('shake');
   },
   pinKey:el=>{
@@ -1980,7 +1994,12 @@ const A={
     else{const v=document.getElementById('es').value.trim().replace(/\s+/g,' ');if(!v){err.textContent=L('اكتب نص القراءة.','Enter a reading prompt.');return}d[e.t]={text:v,done:false,again:false,level:k.levels[e.t]}}
     saveDay(k,e.day);UI.edit=null;sfx('yay');render()},
   swapTask:el=>{const k=S.kids.find(x=>x.id===el.dataset.kid),t=el.dataset.t,day=el.dataset.day,d=dayFor(k,day),lv=k.levels[t];
-    if(t==='math')d.math={q:genMath(lv,Math.floor(Math.random()*1e6)),done:false,tries:0};
+    if(t==='math'){
+      const old=d.math.q;
+      let variant=old.variant||0,next;
+      do{next=mathTask(k,day,++variant)}while(mathIdentity(next.q)===mathIdentity(old)&&variant<(old.variant||0)+12);
+      d.math=next;
+    }
     else{
       const bank=reading[t].bank[lv],idx=bank.indexOf(d[t].text);
       // Parent substitutions are extra practice, leaving the ordered lesson pending.
@@ -2020,12 +2039,12 @@ const A={
     if(k){const tk=addDays(todayKey(),1),td=k.days?.[tk];
       if(td&&!td[r.type].done){td[r.type]=readingRetry(r.type,r.text,r.enLevel);saveDay(k,tk)}
       else{k.retry=k.retry||{};k.retry[r.type]=r.text;if(r.type==='en')k.retry.enLevel=r.enLevel;saveKid(k)}}render()},
-  levelUp:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);applyLevel(k,'math',Math.min(5,k.levels.math+1));render()},
+  levelUp:el=>{const k=S.kids.find(x=>x.id===el.dataset.id);if(k&&k.levels.math===+el.dataset.level&&MathCurriculum.ready(k.levels.math,k.progress.math[k.levels.math]))applyLevel(k,'math',k.levels.math+1);render()},
   askDel:el=>{UI.confirm=el.dataset.id;render()},
   cancelConfirm:()=>{UI.confirm=null;render()},
   delKid:el=>{const id=el.dataset.id;S.kids=S.kids.filter(k=>k.id!==id);S.recordings=S.recordings.filter(r=>r.kidId!==id);UI.confirm=null;sb.from('kids').delete().eq('id',id).then(failed);render()},
-  addKid:()=>{UI.add={step:1,name:'',levels:{ar:1,en:1,math:2},pet:null,petName:''};go('add')},
-  chooseReading:el=>{
+  addKid:()=>{UI.add={step:1,name:'',levels:{ar:1,en:1,math:1},pet:null,petName:''};go('add')},
+  chooseLevel:el=>{
     const k=S.kids.find(x=>x.id===el.dataset.id),l=+el.dataset.k,s=el.dataset.s;
     if(k&&l!==k.levels[s])applyLevel(k,s,l);
     render();
@@ -2043,7 +2062,7 @@ const A={
   addDone:async el=>{
     const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent=L('اختر اسمًا لحيوانك.','Give your pet a name.');return}
     el.disabled=true;
-    const r=await sb.from('kids').insert({name:a.name.trim(),level:a.levels.math,level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
+    const r=await sb.from('kids').insert({name:a.name.trim(),level:MathCurriculum.legacy(a.levels.math),level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
     if(r.error){el.disabled=false;err.textContent=L('لم يُحفظ. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't save. Check the internet and try again.");return}
     S.kids.push(kidFromRow(r.data));sfx('fanfare');UI.add=null;UI.ptab='kids';go('parent');
   },
@@ -2058,16 +2077,16 @@ const A={
 // change one subject's level; today's task for that subject is swapped if the kid hasn't done it yet
 function applyLevel(k,s,l){
   k.levels[s]=l;
-  if(reading[s]){
-    // Ordinary reward and rating saves must never revert another device's choice.
-    sb.from('kids').update({['level_'+s]:l}).eq('id',k.id).then(r=>{if(failed(r))scheduleReload()});
-  }else{
-    k.mathStreak=0;
-    saveKid(k);
-  }
+  // Reward and rating saves must not revert another device's level choice.
+  const change={['level_'+s]:l};
+  if(s==='math')change.level=MathCurriculum.legacy(l);
+  sb.from('kids').update(change).eq('id',k.id).then(r=>{if(failed(r))scheduleReload()});
   for(const t of [todayKey(),addDays(todayKey(),1)]){
     const d=k.days?.[t];if(!d||d[s].done)continue;
-    if(s==='math')d.math={q:genMath(l,daySeed(k,t)),done:false,tries:0};
+    if(s==='math'){
+      if(d.math.q.kind==='custom')continue;
+      d.math=mathTask(k,t);
+    }
     else{
       const item=d[s];
       if(item.again||item.credited||(item.level!=null&&item.position==null))continue;
@@ -2169,7 +2188,7 @@ app.addEventListener('pointercancel',endPointer);
 app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.tagName==='SELECT')return;const f=A[el.dataset.act];if(f)f(el)});
 app.addEventListener('input',e=>{if(e.target.classList.contains('seek')&&PL.a){PL.dragging=true;PL.a.currentTime=+e.target.value;syncPlayer();return}const b=e.target.dataset.bind;if(b&&UI.add){UI.add[b]=e.target.value;const er=document.getElementById('adderr');if(er)er.textContent=''}});
 app.addEventListener('change',e=>{if(e.target.classList.contains('seek')){PL.dragging=false;return}
-  if(e.target.dataset.face!==undefined&&e.target.files&&e.target.files.length){const k=S.kids.find(x=>x.id===e.target.dataset.id);if(k)uploadFaces(k,[...e.target.files],e.target.dataset.face||null);e.target.value='';return}if(e.target.dataset.act==='setLevel'){const k=S.kids.find(x=>x.id===e.target.dataset.id);applyLevel(k,e.target.dataset.s,+e.target.value);render()}});
+  if(e.target.dataset.face!==undefined&&e.target.files&&e.target.files.length){const k=S.kids.find(x=>x.id===e.target.dataset.id);if(k)uploadFaces(k,[...e.target.files],e.target.dataset.face||null);e.target.value='';return}});
 // remember when recording stopped, for the duration shown to parents
 const _stop=stopRec;stopRec=function(){REC.stopAt=Date.now();_stop()};
 // new day at midnight: refresh the home and profile screens
