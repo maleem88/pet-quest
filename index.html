@@ -517,6 +517,20 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .grow-row.paired>.grow-old{width:30%;height:auto;aspect-ratio:1.78}
 .grow-row.paired>.pair{width:57%}
 .swatch .duo{position:relative;z-index:2;width:90px}
+.duo.performing{position:relative}
+.duo.performing>.actor>svg,.duo.performing>.avatar:before{opacity:0}
+.duo.performing .bodyg,.duo.performing .face{animation:none}
+.duo>.pairScene{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;direction:ltr}
+.playPair{width:min(100%,420px);text-align:center;z-index:3}
+.playPair summary{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;cursor:pointer;border-radius:22px;background:var(--card);color:var(--ink);font-size:17px;font-weight:800;border:2px solid var(--line);box-shadow:0 3px var(--lip)}
+.playPair summary::-webkit-details-marker{display:none}
+.playPair summary:after{content:'⌄';font-size:18px}
+.playPair[open] summary:after{transform:rotate(180deg)}
+.playPair>div{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.playPair button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;font-weight:800;line-height:1.25;border:2px solid var(--line)}
+.playPair button span{font-size:24px}
+.playPair button:active{transform:scale(.95)}
+@media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -528,6 +542,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="english.js?v=3.6"></script>
 <script src="math.js?v=3.9"></script>
 <script src="math-session.js?v=3.9"></script>
+<script src="together.js?v=4.1"></script>
 <script>
 /* ---------- tiny helpers ---------- */
 const app = document.getElementById('app');
@@ -659,7 +674,7 @@ function petSVG(type, opt={}){
     <ellipse cx="76" cy="182" rx="16" ry="9" fill="${p.dark}"/><ellipse cx="124" cy="182" rx="16" ry="9" fill="${p.dark}"/>
     <ellipse cx="100" cy="122" rx="${type==='turtle'?54:62}" ry="${type==='turtle'?52:60}" fill="${p.body}"/>
     <ellipse cx="100" cy="146" rx="${type==='turtle'?30:38}" ry="${type==='turtle'?22:30}" fill="${p.belly}"/>
-    ${front}${eyes}${cheeks}${mouth}${accs}
+    ${front}<g class="petEyes">${eyes}</g>${cheeks}<g class="petMouth">${mouth}</g>${accs}
   </g></g>${zzz}</svg>`;
 }
 
@@ -695,7 +710,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.0'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.1'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -777,7 +792,7 @@ async function loadAll(){
 function scheduleReload(){
   clearTimeout(reloadTimer);
   reloadTimer=setTimeout(async()=>{
-    if(UI.mathSaving||mathWrites.size){scheduleReload();return}
+    if(UI.mathSaving||mathWrites.size||UI.feed?.sharing){scheduleReload();return}
     const before=UI.screen==='math'&&curKid()?.days[todayKey()]?.revision;
     try{if(await loadAll()===false)return}catch(e){return}
     if(UI.screen==='math'){
@@ -933,13 +948,13 @@ const DRESS=W=>`<g fill="#1D2748" opacity=".18" transform="translate(6 8)"><poly
   <polygon points="84,210 116,208 118,226 80,226" fill="#E86AA8" ${W}/><polygon points="124,208 156,210 160,226 122,226" fill="#E86AA8" ${W}/>
   <polygon points="68,54 28,104 42,113 80,72" fill="#C8916A" ${W}/><circle cx="32" cy="110" r="11" fill="#C8916A" ${W}/>
   <polygon points="172,54 212,104 198,113 160,72" fill="#C8916A" ${W}/><circle cx="208" cy="110" r="11" fill="#C8916A" ${W}/>
-  <ellipse cx="74" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/><ellipse cx="166" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/>
+  <g class="outfit"><ellipse cx="74" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/><ellipse cx="166" cy="56" rx="19" ry="17" fill="#B79CF2" ${W}/>
   <polygon points="84,96 156,94 192,182 48,184" fill="#B79CF2" ${W}/>
   <polygon points="80,38 160,36 158,100 82,102" fill="#B79CF2" ${W}/>
   <polygon points="81,92 159,90 159,104 81,106" fill="#8A6BD8"/>
   <polygon points="120,98 104,88 104,110" fill="#E86AA8" ${W}/><polygon points="120,98 136,88 136,110" fill="#E86AA8" ${W}/><circle cx="120" cy="98" r="5" fill="#E86AA8"/>
   <path d="M100,38 q20,14 40,-1" fill="none" stroke="#fff" stroke-width="5"/>
-  <g fill="#fff" opacity=".85"><circle cx="80" cy="160" r="4"/><circle cx="104" cy="140" r="4"/><circle cx="138" cy="146" r="4"/><circle cx="160" cy="166" r="4"/><circle cx="120" cy="170" r="4"/><circle cx="98" cy="122" r="3"/><circle cx="146" cy="122" r="3"/></g>`;
+  <g fill="#fff" opacity=".85"><circle cx="80" cy="160" r="4"/><circle cx="104" cy="140" r="4"/><circle cx="138" cy="146" r="4"/><circle cx="160" cy="166" r="4"/><circle cx="120" cy="170" r="4"/><circle cx="98" cy="122" r="3"/><circle cx="146" cy="122" r="3"/></g></g>`;
 // costumes for the paper kid (they replace the clothes). Spider hero: a heroic pose, fists on hips, red and blue with a web
 let SPN=0;
 const SP={torso:'M74,42 C94,36 146,36 166,42 C178,46 182,58 178,72 C172,92 162,104 158,122 C140,128 100,128 82,122 C78,104 68,92 62,72 C58,58 62,46 74,42 Z',
@@ -966,7 +981,7 @@ const SPIDER=()=>{const n=++SPN,o='fill="#fff" stroke="#fff" stroke-width="14" s
   <path d="${SP.bootL}" fill="#D21F35"/><path d="${SP.bootR}" fill="#D21F35"/>
   <path d="M85,185 C94,188 102,188 110,186 M155,185 C146,188 138,188 130,186" stroke="#1B1B2F" stroke-width="2.4" fill="none"/>
   <path d="M84,220 L110,220 M130,220 L156,220" stroke="#8E1424" stroke-width="2" opacity=".6"/>
-  <path d="${SP.torso}" fill="#2A4AA8"/><path d="${SP.hips}" fill="#2A4AA8"/>
+  <g class="outfit"><path d="${SP.torso}" fill="#2A4AA8"/><path d="${SP.hips}" fill="#2A4AA8"/>
   <path d="${SP.red}" fill="#D21F35"/><path d="${SP.belt}" fill="#D21F35"/>
   <g clip-path="url(#spc${n})"><path d="${SPIDER_WEB}" fill="none" stroke="#1B1B2F" stroke-width="1.5" opacity=".55"/></g>
   <path d="M92,124 L148,124" stroke="#1B1B2F" stroke-width="1.5" opacity=".5"/>
@@ -975,7 +990,7 @@ const SPIDER=()=>{const n=++SPN,o='fill="#fff" stroke="#fff" stroke-width="14" s
   <rect x="40" y="30" width="160" height="200" fill="url(#spg${n})" clip-path="url(#spt${n})"/>
   <g fill="#1B1B2F" stroke="#1B1B2F" stroke-linecap="round" transform="translate(0 -12)"><ellipse cx="120" cy="80" rx="5.5" ry="9"/><circle cx="120" cy="68" r="4.2"/>
   <path d="M116,74 C110,68 106,62 104,54 M116,78 C108,76 100,72 96,64 M116,84 C108,88 102,94 100,102 M117,88 C112,96 110,104 110,112 M124,74 C130,68 134,62 136,54 M124,78 C132,76 140,72 144,64 M124,84 C132,88 138,94 140,102 M123,88 C128,96 130,104 130,112" fill="none" stroke-width="2.4"/></g>
-  <g fill="none" stroke-linecap="round">${arms(17).replace(/<path/g,'<path stroke="#8E1424"')}${arms(13.5).replace(/<path/g,'<path stroke="#D21F35"')}
+  </g><g fill="none" stroke-linecap="round">${arms(17).replace(/<path/g,'<path stroke="#8E1424"')}${arms(13.5).replace(/<path/g,'<path stroke="#D21F35"')}
   ${arms(13.5).replace(/<path/g,'<path stroke="#1B1B2F" stroke-dasharray="1.4 7" opacity=".55"')}${arms(1.5).replace(/<path/g,'<path stroke="#1B1B2F" opacity=".5"')}
   <path d="M66,58 C58,70 55,84 55,98 M174,58 C182,70 185,84 185,98" stroke="#fff" stroke-width="3" opacity=".25"/></g>
   <g fill="#D21F35" stroke="#8E1424" stroke-width="2"><ellipse cx="60" cy="140" rx="9" ry="11"/><ellipse cx="180" cy="140" rx="9" ry="11"/></g>
@@ -989,9 +1004,9 @@ function paperSVG(k,m,wear){wear=wear||k.wearing||{};const W='stroke="#fff" stro
   <polygon points="74,212 112,210 114,226 70,226" fill="#E24B4A" ${W}/><polygon points="128,210 166,212 170,226 126,226" fill="#E24B4A" ${W}/>
   <polygon points="64,48 22,104 38,114 76,70" fill="#C9CCD3" ${W}/><circle cx="28" cy="112" r="12" fill="#C8916A" ${W}/>
   <polygon points="176,48 214,104 200,114 166,70" fill="#C9CCD3" ${W}/><circle cx="208" cy="112" r="12" fill="#C8916A" ${W}/>
-  <polygon points="60,40 180,36 172,170 68,172" fill="#C9CCD3" ${W}/>
+  <g class="outfit"><polygon points="60,40 180,36 172,170 68,172" fill="#C9CCD3" ${W}/>
   <path d="M96,40 q24,16 48,-1" fill="none" stroke="#3C4A7A" stroke-width="5"/>
-  <g fill="#3C4A7A"><path d="M84,96 q18,-20 40,-6 l14,-10 l-4,14 q8,8 -6,12 l-44,2 z"/><circle cx="132" cy="88" r="2" fill="#fff"/></g>
+  <g fill="#3C4A7A"><path d="M84,96 q18,-20 40,-6 l14,-10 l-4,14 q8,8 -6,12 l-44,2 z"/><circle cx="132" cy="88" r="2" fill="#fff"/></g></g>
 `}
   </g></g></svg>`}
 async function loadFaces(){const r=await sb.from('faces').select('kid_id,mood,image');if(r.error){console.warn(r.error);return}
@@ -1756,7 +1771,7 @@ function finishTask(type){
   if(all&&!albumOf(kid).includes(t)){(S.album[kid.id]=S.album[kid.id]||[]).push(t);UI.newDay=t}
   // the snack is saved already; the kid now feeds it to the pet by hand on the home screen
   const prev=UI.feed&&UI.feed.kid===kid.id?UI.feed:null;
-  UI.feed={kid:kid.id,food:foodOf(kid),leveled:after>before||!!prev?.leveled,grew:stageOf(after)>st0||!!prev?.grew,fromStage:prev?prev.fromStage:st0,all};
+  UI.feed={kid:kid.id,subject:type,food:foodOf(kid),leveled:after>before||!!prev?.leveled,grew:stageOf(after)>st0||!!prev?.grew,fromStage:prev?prev.fromStage:st0,all};
   sfx('yay');go('home');
 }
 
@@ -1802,11 +1817,12 @@ function screenHome(){
         ${hero?heroStageBg(kid,d):roomHtml(kid)}
         <div class="bubble" id="petsay">${say}</div>
         <div class="pet-wrap ${together(kid)?'pair':'touch'} ${feedNow?'':mood}" id="petwrap">${petOf(kid,feedNow?'hungry':mood,undefined,undefined,true)}</div>
-        ${feedNow?`<button class="feed" data-act="feedTap" aria-label="${L(`أطعم ${pn}`,`Feed ${pn}`)}"><span>${food}</span></button>`:''}
+        ${feedNow&&!UI.feed.sharing?`<button class="feed" data-act="feedTap" aria-label="${L(`أطعم ${pn}`,`Feed ${pn}`)}"><span>${food}</span></button>`:''}
         ${UI.fed?`<div class="toast">${hero?'+1 قوة ⚡':L('+1 وجبة','+1 snack')}${UI.fed.leveled?L(' · مستوى جديد!',' · Level up!'):''}</div>`:''}
         <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">${L('المستوى','Level')} ${lvl} · ${(isAr()?STAGE_AR:STAGE_NAMES)[stageOf(lvl)]}</span></div>
         <div class="snacks">${L('اليوم','Today')} ${[0,1,2].map(i=>`<span class="snack ${i<n?'on':''}">${food}</span>`).join('')}</div>
         ${hero?heroNextHtml(kid):roomNextHtml(kid)}
+        ${together(kid)?Together.menu():''}
       </section>
       <section class="tasks">
         <h2>${L('مهمّات اليوم',"Today's quest")}</h2>
@@ -2138,6 +2154,7 @@ function screenNotice(){
 /* ---------- render ---------- */
 function render(){
   const s=UI.screen;
+  const playOpen=s==='home'&&document.querySelector('.playPair[open]');
   app.innerHTML = s==='profiles'?screenProfiles()
     : s==='home'?screenHome()
     : s==='ar'||s==='en'?screenReading(s)
@@ -2151,6 +2168,9 @@ function render(){
     : s==='add'?screenAdd()
     : s==='signin'?screenSignin()
     : screenNotice();
+  const panel=playOpen&&app.querySelector('.playPair');
+  if(panel)panel.open=true;
+  Together.mount();
   if(s==='done'||s==='grow') confetti();
   if(ST_IN)stIntroSync();
   // the greeting stays a few seconds, then the pet says how it feels
@@ -2182,6 +2202,7 @@ const A={
   stIntroPlay:el=>stIntroPlay(el),
   growOk:()=>{sfx('tap');go(UI.grow?.next||'home')},
   roomTap:el=>{el.classList.remove('bounce');void el.offsetWidth;el.classList.add('bounce');sfx('pop')},
+  pairPlay:el=>Together.choose(el),
   feedTap:el=>{if(el._skip){el._skip=false;return}feedPet(el)},
   toProfiles:()=>{UI.pin='';go('profiles')},
   toHome:()=>go('home'),
@@ -2409,6 +2430,7 @@ function petSay(t){const b=document.getElementById('petsay');if(b){b.textContent
 function fxAt(x,y,ch){const st=document.querySelector('.stage');if(!st)return;const r=st.getBoundingClientRect(),e=document.createElement('span');e.className='fx';e.textContent=ch;e.style.left=(x-r.left-14)+'px';e.style.top=(y-r.top-24)+'px';st.appendChild(e);setTimeout(()=>e.remove(),1100)}
 function trick(el,c,ms){el.classList.remove('t-hop','t-spin','t-squish','t-wiggle','t-jump');void el.offsetWidth;el.classList.add(c);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove(c),ms||1300)}
 function petTap(e,el){const kid=curKid();if(!kid)return;const r=el.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,mood=moodOf(kid);
+  if(together(kid)){Together.tap(actorIsKid(el));return}
   if(actorIsKid(el)){
     if(mood==='sleepy'){trick(el,'t-squish',900);petSay(petLine(el,'sleepy'));paperReact('sleepy','yawn');return}
     if(fy>.55&&fx>.25&&fx<.75){trick(el,'t-wiggle',1200);petSay(petLine(el,'tickle'));paperReact('laughing','laugh',2800);fxAt(e.clientX,e.clientY,'✨');return}
@@ -2419,17 +2441,27 @@ function petTap(e,el){const kid=curKid();if(!kid)return;const r=el.getBoundingCl
   if(fy>.62&&fx>.3&&fx<.7){trick(el,'t-wiggle',1200);petSay(petLine(el,'tickle'));sfx('giggle');fxAt(e.clientX,e.clientY,'✨');return}
   if(mood==='hungry'&&Math.random()<.4){trick(el,'t-squish',900);petSay(petLine(el,'hungry',foodOf(kid)));petVoice(kid.pet.type);return}
   trick(el,pick(['t-hop','t-spin','t-jump','t-squish']));petSay(petLine(el,'tap',kid.name));petVoice(kid.pet.type);fxAt(e.clientX,e.clientY,pick(['⭐','✨','💫']))}
-function feedPet(el,target){const kid=curKid();if(!kid||!UI.feed||el._eaten)return;el._eaten=true;
+function feedPet(el,target){const kid=curKid();if(!kid||!UI.feed||UI.feed.sharing||el._eaten)return;el._eaten=true;
   const pet=document.getElementById('petwrap'),st=el.parentElement.getBoundingClientRect(),fr=el.getBoundingClientRect();
-  const recipient=target||pet.querySelector(heroOn(kid)?'.avatar':'.animal')||pet,pr=recipient.getBoundingClientRect();
+  const recipient=target||pet.querySelector('.avatar')||pet,pr=recipient.getBoundingClientRect();
   const height=recipient.classList.contains('avatar') ? .4 : .62;
+  if(together(kid))Together.stop();
   el.style.cssText=`left:${fr.left-st.left}px;top:${fr.top-st.top}px;right:auto`;void el.offsetWidth;
   el.classList.remove('drag');el.classList.add('go');el.style.left=(pr.left-st.left+pr.width/2-fr.width/2)+'px';el.style.top=(pr.top-st.top+pr.height*height-fr.height/2)+'px';
-  setTimeout(()=>{el.remove();pet.classList.add('munch');if(together(kid)){
-    paperReact('proud','cheer',2200);
-    petSay(heroOn(kid)?L('زادت قوتنا معًا! ⚡','We powered up together! ⚡'):L('ممم! شكرًا على الوجبة!','Yum! Thanks for sharing!'));
-    setTimeout(()=>{if(pet.isConnected)petVoice(kid.pet.type)},750);
-  }else if(heroOn(kid)){paperReact('proud','cheer',2600);petSay(pick(['⚡ قوتي زادت!',girl(kid)?'حاسة بالقوة! 💪':'حاسس بالقوة! 💪','الشرير لازم يخاف دلوقتي!']))}else if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
+  if(together(kid)){
+    const feed=UI.feed,petFirst=recipient.classList.contains('animal');
+    const action=petFirst?'pat':'share';
+    feed.sharing=true;
+    setTimeout(()=>{
+      el.remove();
+      if(UI.feed!==feed||UI.kidId!==kid.id||UI.screen!=='home')return;
+      Together.play(action,{feeding:true});
+      petSay(heroOn(kid)?L('زادت قوتنا معًا! ⚡','We powered up together! ⚡'):petFirst?L('ممم! شكرًا!','Yum! Thank you!'):L('نتشارك الوجبة!','Let’s share!'));
+    },350);
+    setTimeout(()=>{if(UI.feed===feed){feed.sharing=false;afterFeed(kid)}},400+Together.duration(action));
+    return;
+  }
+  setTimeout(()=>{el.remove();pet.classList.add('munch');if(heroOn(kid)){paperReact('proud','cheer',2600);petSay(pick(['⚡ قوتي زادت!',girl(kid)?'حاسة بالقوة! 💪':'حاسس بالقوة! 💪','الشرير لازم يخاف دلوقتي!']))}else if(isPaper(kid)){paperReact('happy','eat',2600);petSay(L('مممم! حلو أوي!','Yum yum!'))}else{sfx('chomp');petSay(L('ممم! لذيذ!','Yum yum!'));setTimeout(()=>petVoice(kid.pet.type),800)}},350);
   setTimeout(()=>afterFeed(kid),1800)}
 function afterFeed(kid){const f=UI.feed;if(!f||UI.screen!=='home'||UI.kidId!==kid.id)return;UI.feed=null;
   if(f.grew){UI.grow={from:f.fromStage,to:stageOf(petLevel(kid)),next:f.all?'done':'home'};UI.leveled=f.leveled;sfx('fanfare');if(isPaper(kid))clip('cheer');go('grow');return}
@@ -2445,6 +2477,7 @@ app.addEventListener('keydown',e=>{
 let PT=null,DRAG=null,lastPurr=0;
 app.addEventListener('pointerdown',e=>{
   const f=e.target.closest('.feed');
+  if(f&&UI.feed?.sharing)return;
   if(f){e.preventDefault();const st=f.parentElement.getBoundingClientRect(),r=f.getBoundingClientRect();
     DRAG={el:f,st,ox:e.clientX-r.left,oy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,moved:0};
     f.style.cssText=`left:${r.left-st.left}px;top:${r.top-st.top}px;right:auto`;f.classList.add('drag');try{f.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -2457,7 +2490,11 @@ app.addEventListener('pointermove',e=>{
   PT.dist+=Math.hypot(e.clientX-PT.lx,e.clientY-PT.ly);PT.lx=e.clientX;PT.ly=e.clientY;
   if(PT.dist>30){const now=Date.now();
     if(now-PT.lastFx>150){PT.lastFx=now;fxAt(e.clientX,e.clientY,'💕')}
-    if(!PT.stroked){PT.stroked=true;petSay(petLine(PT.el,'stroke'));if(actorIsKid(PT.el))paperReact('happy',null,2200)}
+    if(!PT.stroked){
+      PT.stroked=true;
+      if(together(curKid()))Together.play(actorIsKid(PT.el)?'hug':'pat',{quiet:true});
+      else{petSay(petLine(PT.el,'stroke'));if(actorIsKid(PT.el))paperReact('happy',null,2200)}
+    }
     if(now-lastPurr>700&&!actorIsKid(PT.el)){lastPurr=now;sfx('purr')}}
 });
 function endPointer(e){
