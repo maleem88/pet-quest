@@ -1,0 +1,94 @@
+.cafe-entry{background:#ffdf99;color:#613412;border:2px solid #ffb850;border-radius:19px;box-shadow:0 5px #e99538;padding:12px 17px;display:flex;gap:14px;align-items:center;text-align:start;font-weight:900;font-size:21px}
+.cafe-entry>span:first-child{font-size:40px}
+.cafe-entry small{display:block;font-weight:700;font-size:15px}
+.cafe{--cocoa:#542d32;--berry:#c53d46;--mint:#086e61;max-width:740px;margin:auto;padding:10px 16px 26px;color:var(--cocoa);font-size:19px;font-weight:800}
+.cafe header,.cafe-staff,.cafe-tray,.cafe-scene,.cafe-receipt>div{display:flex;align-items:center;gap:10px}
+.cafe header{justify-content:space-between;color:var(--ink);margin-bottom:10px}
+.cafe h1{font-size:clamp(18px,4.6vw,28px);margin:0}
+.cafe header button,.cafe-bubble button{border-radius:50%;width:44px;height:44px;background:var(--card);box-shadow:0 3px var(--line);font-size:24px}
+.cafe header span{font-size:16px}
+.cafe button{font-weight:900;touch-action:manipulation;transition:transform .12s}
+.cafe button:active{transform:translateY(3px) scale(.97)}
+.cafe button:focus-visible{outline:4px solid #137be2;outline-offset:2px}
+.cafe-scene{position:relative;isolation:isolate;overflow:hidden;min-height:172px;padding:35px 6% 0;border-radius:25px 25px 5px 5px;background:linear-gradient(#fff9db00 60%,#ffffff55 60%),repeating-linear-gradient(90deg,#b4e8da 0 42px,#a7dfd1 42px 45px);border-bottom:11px solid #a35a32;box-shadow:0 6px #71351d}
+.cafe-scene:before{content:"";position:absolute;inset:0 0 auto;height:35px;background:repeating-linear-gradient(90deg,#df4b49 0 42px,#fff4cd 42px 84px);mask:radial-gradient(21px at 50% 14px,#000 98%,transparent) 0 0/42px 35px;z-index:1}
+.cafe-guest{align-self:flex-end;position:relative;width:36%;max-width:202px;flex:none}
+.cafe-person{display:block;width:100%;overflow:visible}
+.cafe-guest b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#fff3d3;border-radius:12px 12px 0 0;padding:1px 15px;font-size:16px}
+.cafe-bubble{flex:1;position:relative;background:#fffcf1;padding:13px 18px;border-radius:21px;box-shadow:0 5px #30574922;margin:10px 0 18px;line-height:1.5}
+.cafe-bubble:before{content:"";position:absolute;top:50%;right:-12px;border:9px solid transparent;border-left:14px solid #fffcf1;border-right:0}
+.cafe-bubble button{float:left;font-size:20px;background:#ffe397;box-shadow:0 3px #ffc054;margin-right:6px}
+.cafe-caption:not(:empty){margin-top:6px;color:#a53622;font-size:.95em}
+.cafe-win .cafe-caption{color:var(--mint)}
+.cafe-tray{margin:17px 0 10px;border:4px solid #ebae68;background:#fff1cb;border-radius:22px;min-height:70px;justify-content:center;padding:5px;gap:15px}
+.cafe-tray>span{font-size:16px}
+.cafe-tray button{font-size:29px;position:relative}
+.cafe-tray small{position:absolute;top:-3px;right:-6px;background:var(--berry);border:2px solid white;color:white;width:22px;height:22px;font: bold 18px/17px sans-serif;border-radius:50%}
+.cafe-food{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cafe-food button{background:#fffaf0;border-radius:18px;display:grid;align-items:center;justify-items:center;grid-template-columns:auto 1fr;box-shadow:0 4px #dfbb92;border:2px solid #f6ddbb;font-size:17px;padding:7px 10px}
+.cafe-food button span{grid-row:span 2;font-size:42px;filter:drop-shadow(0 3px 1px #7f4c222e)}
+.cafe-food small{font-size:15px;color:var(--mint);background:#d7f6e5;border-radius:18px;padding:0 11px}
+.cafe-go{display:block;width:100%;background:var(--mint);color:white;border-radius:17px;margin:16px 0 10px;padding:11px;font-size:22px;box-shadow:0 5px #044539}
+.cafe-staff{justify-content:center;margin-top:21px;color:var(--ink);font-size:16px;overflow-wrap:anywhere}
+.cafe-staff>svg,.cafe-staff>div{width:56px;height:56px;position:relative;flex:none}
+.cafe-staff img{width:100%;height:100%;object-fit:contain}
+.cafe-staff span{position:absolute;left:0;top:-10px;width:100%;text-align:center;line-height:1;font-size:25px}
+.cafe-till{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:19px;align-items:start}
+.cafe-receipt,.cafe-slip{background:#fffcf1;padding:18px;border-radius:6px;box-shadow:0 5px 0 #e5d2b9;text-align:center}
+.cafe-receipt>div{border-top:2px dashed #ebdcca;padding:9px 0;justify-content:space-between;flex-wrap:wrap;font-size:17px}
+.cafe-receipt strong{display:block;color:var(--mint);font-size:23px}
+.cafe-receipt .cafe-hint{display:block;color:#813318}
+.cafe-dots{letter-spacing:2px;color:#db7722}
+.cafe-hint s .cafe-dots{opacity:.35}
+.cafe-machine{background:#365473;border-radius:21px;box-shadow:0 7px #233850;padding:16px}
+.cafe-machine output{display:block;background:#d4f7d5;color:#164b42;border-radius:10px;box-shadow:inset 0 4px #99ceae;text-align:center;font:900 34px/1.55 var(--f-ui)}
+.cafe-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:12px 0 5px}
+.cafe-keys button{border-radius:12px;background:white;box-shadow:0 4px #b9d2e7;font-size:26px;min-height:46px;color:#23405f}
+.cafe-keys button:nth-child(10){background:#ffcf84;box-shadow:0 4px #da8d49}
+.cafe-keys button:last-child{background:#62ebae;box-shadow:0 4px #29b27c}
+.cafe-end,.cafe-paid{text-align:center;margin-top:20px}
+.cafe-end{background:#fff2cc;padding:25px;border-radius:28px}
+.cafe-end .cafe-staff{color:var(--cocoa)}
+.cafe-end>div:first-child{font-size:80px}
+.cafe-slip{max-width:270px;margin:auto;line-height:1.8;font-size:24px;border-block:3px dashed #d1b994}
+.cafe-coins{font-size:34px}
+@media(max-width:570px){
+ .cafe{padding:8px 10px 25px;font-size:17px}
+ .cafe-scene{padding:30px 9px 0;min-height:150px}
+ .cafe-guest{width:34%}
+ .cafe-bubble{padding:9px 10px;font-size:16px}
+ .cafe-food{gap:9px}
+ .cafe-food button{display:flex;flex-direction:column;padding:4px 1px;font-size:15px}
+ .cafe-food button span{font-size:31px;line-height:1.2}
+ .cafe-tray{min-height:56px;gap:10px;font-size:15px}
+ .cafe-tray>span{font-size:14px}
+ .cafe-till{grid-template-columns:1fr;gap:11px;margin-top:12px}
+ .cafe-receipt{padding:7px 12px}
+ .cafe-receipt>div{padding:3px 0;font-size:15px}
+ .cafe-receipt strong{font-size:19px}
+ .cafe-machine{padding:10px}
+ .cafe-machine output{font-size:27px}
+ .cafe-keys{gap:8px;margin-top:8px}
+ .cafe-keys button{min-height:43px;font-size:23px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cafe-arrive{animation:cafeEnter .65s ease-out}
+ .cafe-arrive .cafe-wave,.cafe-win .cafe-wave{transform-origin:44px 134px;animation:cafeWave .33s ease-in-out alternate 4}
+ .cafe-head{transform-origin:88px 112px;animation:cafeNod 3s ease-in-out infinite}
+ .cafe-mouth,.cafe-eyes{transform-origin:center;transform-box:fill-box}
+ .cafe-eyes{animation:cafeBlink 4s infinite}
+ .cafe-speaking .cafe-mouth{animation:cafeTalk .16s ease-in-out infinite alternate}
+ .cafe-win .cafe-person{animation:cafeJump .5s ease-out 3}
+ .cafe-coins{animation:cafeCoins .9s ease-in-out 2}
+ .cafe-slip{animation:cafePrint .45s ease-out}
+ .cafe-tray button:last-child{animation:cafeDrop .23s ease-out}
+}
+@keyframes cafeEnter{from{transform:translateX(125%)}55%{transform:translate(-4%,-5%)}80%{transform:translateY(1%)}}
+@keyframes cafeWave{to{transform:rotate(25deg)}}
+@keyframes cafeNod{50%{transform:rotate(3deg) translateY(2px)}}
+@keyframes cafeBlink{0%,91%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes cafeTalk{from{transform:scaleY(.3)}to{transform:scaleY(1.55)}}
+@keyframes cafeJump{50%{transform:translateY(-9%) rotate(-4deg)}}
+@keyframes cafeCoins{50%{transform:translateY(-13px) rotate(5deg)}}
+@keyframes cafePrint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes cafeDrop{from{transform:translateY(18px) scale(.5)}70%{transform:translateY(-4px)}}
