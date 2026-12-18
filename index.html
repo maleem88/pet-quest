@@ -359,7 +359,7 @@ select,.field{font:inherit;font-weight:700;font-size:18px;color:var(--ink);backg
 .thumb,.swatch{position:relative;width:100%;height:96px;border-radius:14px;background:var(--sky);display:grid;place-items:center;overflow:hidden}
 .swatch::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:66px;border-radius:50%;background:var(--grass)}
 .thumb svg,.swatch svg{width:84px;height:84px;position:relative;z-index:2}
-.item .tag{font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:4px;padding:0;background:none}
+.item .tag{margin-top:auto;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:4px;padding:0;background:none}
 .item .tag.price{color:#B07800} .item .tag.price svg{width:16px;height:16px;color:var(--sun)}
 .item .tag.on{color:var(--en)} .item .tag.own{color:var(--ar)}
 .tag.skip{background:var(--line);color:var(--ink2)}
@@ -542,7 +542,8 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="english.js?v=3.6"></script>
 <script src="math.js?v=3.9"></script>
 <script src="math-session.js?v=3.9"></script>
-<script src="together.js?v=4.1"></script>
+<script src="costumes.js?v=4.2"></script>
+<script src="together.js?v=4.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
 const app = document.getElementById('app');
@@ -692,9 +693,9 @@ const WEAR_SVG={
   scarf:`<path d="M58 158 Q100 176 142 158 L142 171 Q100 189 58 171Z" fill="#FF5A52"/><path d="M118 170 l4 26 h13 l-3 -28z" fill="#E0443C"/><path d="M72 164 v10 M88 168 v10 M104 169 v10" stroke="#fff" stroke-width="3" opacity=".5"/>`,
   medal:`<path d="M84 148 L95 176 M116 148 L105 176" stroke="#4CC0FF" stroke-width="6"/><circle cx="100" cy="180" r="12" fill="#FFC23A" stroke="#C98A00" stroke-width="3"/><path d="M100 173 l2 5 5 0 -4 3 2 5 -5 -3 -5 3 2 -5 -4 -3 5 0z" fill="#fff"/>`,
 };
-const SHOP={head:[['party',4],['flowers',5],['tophat',6],['wizard',8]],eyes:[['round',4],['sunglasses',5],['hearts',6]],neck:[['bowtie',3],['scarf',4],['medal',6]],suit:[['spider',20]],bg:[['sky',0],['garden',6],['sunset',6],['beach',8],['snow',8],['space',10]]};
+const SHOP={head:[['party',4],['flowers',5],['tophat',6],['wizard',8]],eyes:[['round',4],['sunglasses',5],['hearts',6]],neck:[['bowtie',3],['scarf',4],['medal',6]],suit:[['spider',20],...Object.entries(Costumes.catalog).map(([id,c])=>[id,c.price])],bg:[['sky',0],['garden',6],['sunset',6],['beach',8],['snow',8],['space',10]]};
 const TAB_NAME={suit:['أزياء','Costumes'],head:['قبعات','Hats'],eyes:['نظارات','Glasses'],neck:['للرقبة','Neck'],bg:['خلفيات','Backgrounds']};
-const ITEM_NAME={spider:['بدلة البطل العنكبوت','Spider hero suit'],party:['قبعة الحفلة','Party hat'],tophat:['القبعة الطويلة','Top hat'],flowers:['تاج الزهور','Flower crown'],wizard:['قبعة الساحر','Wizard hat'],round:['نظارة دائرية','Round glasses'],sunglasses:['نظارة شمسية','Sunglasses'],hearts:['نظارة القلوب','Heart glasses'],bowtie:['ربطة عنق','Bow tie'],scarf:['وشاح','Scarf'],medal:['ميدالية','Medal'],sky:['السماء','Sky'],garden:['الحديقة','Garden'],sunset:['الغروب','Sunset'],beach:['الشاطئ','Beach'],snow:['الثلج','Snow'],space:['الفضاء','Space']};
+const ITEM_NAME={...Object.fromEntries(Object.entries(Costumes.catalog).map(([id,c])=>[id,c.name])),spider:['بدلة البطل العنكبوت','Spider hero suit'],party:['قبعة الحفلة','Party hat'],tophat:['القبعة الطويلة','Top hat'],flowers:['تاج الزهور','Flower crown'],wizard:['قبعة الساحر','Wizard hat'],round:['نظارة دائرية','Round glasses'],sunglasses:['نظارة شمسية','Sunglasses'],hearts:['نظارة القلوب','Heart glasses'],bowtie:['ربطة عنق','Bow tie'],scarf:['وشاح','Scarf'],medal:['ميدالية','Medal'],sky:['السماء','Sky'],garden:['الحديقة','Garden'],sunset:['الغروب','Sunset'],beach:['الشاطئ','Beach'],snow:['الثلج','Snow'],space:['الفضاء','Space']};
 const SLOT_OF={},PRICE={};for(const t in SHOP)for(const [id,pr] of SHOP[t]){SLOT_OF[id]=t;PRICE[id]=pr}
 const bgClass=id=>id&&id!=='sky'?'bg-'+id:'';
 const balance=k=>Math.max(0,(k.stars||0)-(k.starsSpent||0));
@@ -710,7 +711,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.2'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -997,8 +998,9 @@ const SPIDER=()=>{const n=++SPN,o='fill="#fff" stroke="#fff" stroke-width="14" s
   <path d="M55,137 h10 M55,142 h10 M175,137 h10 M175,142 h10" stroke="#8E1424" stroke-width="1.6" opacity=".7"/>`};
 function paperSVG(k,m,wear){wear=wear||k.wearing||{};const W='stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"';
   return `<svg viewBox="0 0 200 200" class="paper"><g class="bodyg">
+  ${Costumes.behind(wear.suit)}
   <image class="face" href="${faceUrl(k,m)}" x="44" y="0" width="112" height="114" preserveAspectRatio="xMidYMax meet"/>
-  <g transform="translate(35.5 76) scale(.5375)">${wear.suit==='spider'?SPIDER():girl(k)?DRESS(W):`
+  <g transform="translate(35.5 76) scale(.5375)">${wear.suit==='spider'?SPIDER():Costumes.get(wear.suit)?Costumes.draw(wear.suit):girl(k)?DRESS(W):`
   <g fill="#1D2748" opacity=".18" transform="translate(6 8)"><polygon points="60,40 180,36 172,170 68,172"/></g>
   <polygon points="88,165 82,214 108,216 112,166" fill="#3C4A7A" ${W}/><polygon points="130,166 134,216 160,214 154,165" fill="#3C4A7A" ${W}/>
   <polygon points="74,212 112,210 114,226 70,226" fill="#E24B4A" ${W}/><polygon points="128,210 166,212 170,226 126,226" fill="#E24B4A" ${W}/>
@@ -2193,8 +2195,21 @@ const A={
   pickKid:el=>{UI.kidId=el.dataset.id;UI.newDay=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},
   shopTab:el=>{UI.shop.tab=el.dataset.k;UI.shop.sel=null;sfx('tap');render()},
-  shopSel:el=>{UI.shop.sel=el.dataset.k;sfx('pop');render()},
-  shopBuy:el=>{const k=curKid(),id=el.dataset.k,pr=PRICE[id];if(owns(k,id)||balance(k)<pr)return;k.starsSpent=(k.starsSpent||0)+pr;k.owned=[...(k.owned||[]),id];wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>kidVoice(k),700);showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${k.pet.name}`,`Yay! ${k.pet.name} got the ${ITEM_NAME[id][1].toLowerCase()}`));render()},
+  shopSel:el=>{
+    UI.shop.sel=el.dataset.k;sfx('pop');render();
+    // The longer costume grid can push the try-on and buy controls off screen.
+    if(UI.shop.tab==='suit')app.querySelector('.shopstage').scrollIntoView({block:'nearest'});
+  },
+  shopBuy:el=>{
+    const k=curKid(),id=el.dataset.k,pr=PRICE[id];
+    if(owns(k,id)||balance(k)<pr)return;
+    k.starsSpent=(k.starsSpent||0)+pr;
+    k.owned=[...(k.owned||[]),id];
+    wearItem(k,id);saveShop(k);sfx('fanfare');setTimeout(()=>kidVoice(k),700);
+    const recipient=SLOT_OF[id]==='suit'?k.name:k.pet.name;
+    showToast(L(`رائع! اشتريت ${ITEM_NAME[id][0]} لـ ${recipient}`,`Yay! ${recipient} got the ${ITEM_NAME[id][1].toLowerCase()}`));
+    render();
+  },
   shopWear:el=>{const k=curKid();wearItem(k,el.dataset.k);saveShop(k);sfx('pop');render();kidVoice(k)},
   shopOff:el=>{const k=curKid(),w={...k.wearing};delete w[SLOT_OF[el.dataset.k]];k.wearing=w;saveShop(k);sfx('tap');render()},
   openStory:()=>{sfx('tap');go('story')},

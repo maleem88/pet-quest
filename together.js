@@ -22,33 +22,43 @@ const Together=(()=>{
   const tau=2*Math.PI;
   // All joints and contact points use one coordinate space, 200 units tall.
   function rig(root,k,move){
-    const suit=k.wearing.suit==='spider',dress=girl(k)&&!suit;
-    const sleeve=suit?'#d21f35':dress?'#cb916b':'#c9ccd3';
-    const shoe=suit?'#d21f35':dress?'#e86aa8':'#e24b4a';
-    const leg=suit?'#2a4aa8':dress?'#cb916b':'#3c4a7a';
+    const costume=Costumes.get(k.wearing.suit);
+    const suit=k.wearing.suit==='spider',dress=girl(k)&&!suit&&!costume;
+    const sleeve=costume?.sleeve || (suit?'#d21f35':dress?'#cb916b':'#c9ccd3');
+    const shoe=costume?.shoe || (suit?'#d21f35':dress?'#e86aa8':'#e24b4a');
+    const leg=costume?.leg || (suit?'#2a4aa8':dress?'#cb916b':'#3c4a7a');
+    const hand=costume?.hand || (suit?sleeve:'#cb916b');
+    const back=root.querySelector('.avatar .costumeBack');
+    const tail=root.querySelector('.avatar .costumeTail');
     const species=PETS[k.pet.type],level=petLevel(k),stage=stageOf(level);
     const size=[.74,.88,1][stage]*6/7;
     const torso=root.querySelector('.avatar .outfit');
     const limb=(id,color,width,end)=>`<g class="${id}" stroke-linecap="round" stroke-linejoin="round" fill="none">
       <path stroke="white" stroke-width="${width+4}"/><path stroke="${color}" stroke-width="${width}"/>
+      ${costume&&id!=='paw'?`<path stroke="${costume.trim}" stroke-width="${width+1}"/>`:''}
       <ellipse rx="${width*.63}" ry="6" fill="${end}" stroke="white" stroke-width="2"/></g>`;
     const pet=petSVG(k.pet.type,{stage,acc:accOf(level),wear:k.wearing,mood:move==='nap'?'sleepy':move==='look'?'ok':'happy'});
     root.insertAdjacentHTML('beforeend',`<svg class="pairScene" viewBox="0 0 357.14 200" aria-hidden="true">
       <ellipse cx="100" cy="194" rx="45" ry="5" fill="#1d274820"/>
       <ellipse class="shade" cy="192" rx="44" ry="6" fill="#1d274820"/>
-      ${limb('legL',leg,13,shoe)}${limb('legR',leg,13,shoe)}
+      <g class="cape"><g transform="translate(35.5 76) scale(.5375)"></g></g>
+      ${tail?'':limb('legL',leg,13,shoe)+limb('legR',leg,13,shoe)}
       <g class="upper"><image x="44" width="112" height="114" preserveAspectRatio="xMidYMax meet"/>
       <g class="clothes" transform="translate(35.5 76) scale(.5375)"></g></g>
-      ${limb('armL',sleeve,10,suit?sleeve:'#cb916b')}
+      ${limb('armL',sleeve,10,hand)}
       <g class="buddy">${pet}</g>
       ${limb('paw',species.dark,12,species.body)}
-      ${limb('armR',sleeve,10,suit?sleeve:'#cb916b')}
+      ${limb('armR',sleeve,10,hand)}
       <text class="snack" font-size="26" text-anchor="middle" y="8"></text>
       <g class="spark" text-anchor="middle"><text font-size="22"></text><text x="-29" y="13" font-size="14"></text><text x="29" y="7" font-size="16"></text></g>
     </svg>`);
     const scene=root.querySelector('.pairScene'),get=selector=>scene.querySelector(selector);
     // Reuse the worn outfit and its existing SVG paint definitions.
-    get('.clothes').append(torso.cloneNode(true));
+    const cape=get('.cape'),clothes=get('.clothes');
+    if(back)cape.firstElementChild.append(back.cloneNode(true));
+    clothes.append(torso.cloneNode(true));
+    const fin=tail?.cloneNode(true);
+    if(fin)clothes.append(fin);
     const head=get('image'),upper=get('.upper'),buddy=get('.buddy'),shadow=get('.shade'),snack=get('.snack'),spark=get('.spark');
     const art=get('.buddy .bodyg').firstElementChild;
     buddy.replaceChildren(art);
@@ -62,13 +72,20 @@ const Together=(()=>{
     const icons=({nap:['Z','z','z'],dance:['♫','♪','♫'],five:['⭐','✨','✨'],jump:['😆','✨','✨'],look:['♥','✦','✦']})[move]||['💕','✨','✨'];
     [...spark.children].forEach((el,i)=>el.textContent=icons[i]);
     const parts={};
-    for(const id of ['legL','legR','armL','armR','paw'])parts[id]=get('.'+id).children;
+    for(const id of ['legL','legR','armL','armR','paw']){
+      const limbNode=get('.'+id);
+      if(!limbNode)continue;
+      const [edge,fill,band]=limbNode.children;
+      parts[id]={edge,fill,band:band===limbNode.lastElementChild?null:band,tip:limbNode.lastElementChild};
+    }
     // Bend a two-segment limb toward a hand or foot target.
     function joint(id,x,y,u,v,bend,length){
       const dx=u-x,dy=v-y,d=Math.max(1,Math.hypot(dx,dy));
       const h=bend*Math.sqrt(Math.max(0,length*length-d*d/4))/d;
-      const path=`M${x} ${y} L${(x+u)/2-dy*h} ${(y+v)/2+dx*h} L${u} ${v}`;
-      const [edge,fill,tip]=parts[id];
+      const midX=(x+u)/2-dy*h,midY=(y+v)/2+dx*h;
+      const path=`M${x} ${y} L${midX} ${midY} L${u} ${v}`;
+      const {edge,fill,band,tip}=parts[id];
+      if(band)band.setAttribute('d',`M${mix(midX,u,.47)} ${mix(midY,v,.47)} L${mix(midX,u,.6)} ${mix(midY,v,.6)}`);
       edge.setAttribute('d',path);fill.setAttribute('d',path);turn(tip,`translate(${u} ${v})`);
     }
     root.classList.add('performing');
@@ -129,6 +146,8 @@ const Together=(()=>{
           squash=1+.09*beat*a;ex=175+step*12;ey=45;glow=a;break;
       }
       turn(upper,`translate(${x} ${y}) rotate(${lean}) translate(-100 -158)`);
+      if(back)turn(cape,upper.getAttribute('transform'));
+      if(fin)turn(fin,`translate(120 118) rotate(${step*12-lean*.4}) translate(0 -118)`);
       turn(head,`rotate(${nod} 100 103)`);
       const angle=lean*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
       for(const side of [-1,1]){
@@ -136,7 +155,7 @@ const Together=(()=>{
         const sx=x+side*24*c+52*s,sy=y+side*24*s-52*c;
         joint(right?'armR':'armL',sx,sy,mix(sx+side*24,right?rx:lx,reach),mix(sy+30,right?ry:ly,reach),side,22);
         const stride=Math.max(0,step*side);
-        joint(right?'legR':'legL',x+side*12,y,x+side*(15+stride*10)+a*(move==='nap'?17:0),193-lift-stride*13,-side,18.5);
+        if(!fin)joint(right?'legR':'legL',x+side*12,y,x+side*(15+stride*10)+a*(move==='nap'?17:0),193-lift-stride*13,-side,18.5);
       }
       turn(shadow,`translate(${px} 0) scale(${1-(191-py)*.005} 1)`);
       turn(buddy,`translate(${px} ${py}) rotate(${tilt}) scale(${(6/7)/Math.sqrt(squash)} ${6/7*squash}) translate(-100 -190)`);
