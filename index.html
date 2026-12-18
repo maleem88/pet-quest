@@ -532,7 +532,8 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .playPair button:active{transform:scale(.95)}
 @media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="restaurant.css?v=4.3">
+<link rel="stylesheet" href="restaurant.css?v=4.4">
+<link rel="stylesheet" href="adventures.css?v=4.4">
 </head>
 <body>
 <div id="app"></div>
@@ -545,7 +546,10 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="math-session.js?v=3.9"></script>
 <script src="costumes.js?v=4.2"></script>
 <script src="restaurant-orders.js?v=4.3"></script>
-<script src="restaurant.js?v=4.3"></script>
+<script src="restaurant.js?v=4.4"></script>
+<script src="adventure-lines.js?v=4.4"></script>
+<script src="adventure-games.js?v=4.4"></script>
+<script src="adventures.js?v=4.4"></script>
 <script src="together.js?v=4.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
@@ -714,7 +718,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.3'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.4'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -1835,7 +1839,7 @@ function screenHome(){
         ${card('en',L('اقرأ بالإنجليزية','Read in English'),'Aa',esc(d.en.text))}
         ${card('math',L('تدريب الرياضيات','Math practice'),'+',d.math.done?L('تمّ الحل','Solved'):L(`أكملت ${d.math.session.history.length} من ${d.math.session.size}`,`${d.math.session.history.length} of ${d.math.session.size} solved`))}
         ${d.math.done&&!d.extra?.done?`<button class="practiceMore" data-act="startExtra">${d.extra?L('أكمل التدريب الإضافي','Resume extra practice'):L('تدرّب أكثر','Practice more')} · ${L(['','سؤال واحد','سؤالان','٣ أسئلة'][remaining],remaining===1?'1 question':remaining+' questions')}<small>${L('اختياري · دون مكافآت إضافية','Optional · no extra rewards')}</small></button>`:''}
-        ${d.math.done?Restaurant.entry(kid):''}
+        ${d.math.done?Adventures.entry(kid):''}
         ${n===3?`<div class="allset">${L('أحسنت! مهمّات جديدة عند منتصف الليل.','All done! New tasks arrive at midnight.')}</div>`:''}
       </section>
     </div>
@@ -2165,6 +2169,8 @@ function render(){
     : s==='home'?screenHome()
     : s==='ar'||s==='en'?screenReading(s)
     : s==='math'?screenMath()
+    : s==='adventure'?Adventures.screen()
+    : s==='album'?Adventures.album()
     : s==='restaurant'?Restaurant.screen()
     : s==='done'?screenDone()
     : s==='grow'?screenGrow()
@@ -2185,6 +2191,7 @@ function render(){
 }
 function go(screen){
   if(UI.screen==='restaurant')Restaurant.silence();
+  if(UI.screen==='adventure')Adventures.silence();
   if(screen!=='story')stClose();if(!['home','story'].includes(screen))stIntroStop();if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
 
 function confetti(){
@@ -2199,6 +2206,7 @@ function confetti(){
 
 /* ---------- actions ---------- */
 const A={
+  trail:Adventures.handle,
   cafe:Restaurant.handle,
   pickKid:el=>{UI.kidId=el.dataset.id;UI.newDay=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},

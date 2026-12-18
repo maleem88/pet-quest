@@ -7,46 +7,56 @@ const Restaurant=(()=>{
   const money=n=>digits(n)+' ج';
   let shift,audio;
   const current=()=>shift.rounds[shift.index];
-  function round(guest,level,i){
+  function round(guest,level,i,lap){
+    const tier=Math.min(4,lap-1+Math.floor(i/2));
     // The recording determines quantities. Generate prices within this skill's range.
-    const order=level<=5?pick([0,1,2,3]):level===19?pick([2,3]):level===20?(i%2?4:pick([2,3])):
-      level===7?0:level>=11&&level!==12?pick([1,4]):1;
+    const order=level<=5?pick(tier===0?[0,2]:tier===1?[1,2]:[1,3,4]):level===19?(tier?3:2):level===20?(i%2?4:pick([2,3])):
+      level===7?0:level>=11&&level!==12&&tier>=1?pick(tier>=3?[4]:[1,4]):1;
     const [items,line]=guest.orders[order];
     const change=[7,9,14,16].includes(level)||([10,15,17,18].includes(level)&&i%2===1);
     const kind=level<=5?'count':level===12?'ten':level===20&&order!==4?'divide':change?'change':'bill';
-    const prices=food.map(()=>random(1,level<=7?3:level<=12?5:10));
+    const prices=food.map(()=>random(1,level<=7?3:level<=12?Math.min(5,3+tier):10));
     const a=items[0],b=items.at(-1);
     if(level<=5)prices.fill(1);
-    if(level===7)prices[a]=random(1,4);
-    if(level===6){prices[a]=random(1,4);prices[b]=random(1,5-prices[a])}
+    if(level===7)prices[a]=random(1,Math.min(4,2+tier));
+    if(level===6){prices[a]=random(1,Math.min(4,2+tier));prices[b]=random(1,5-prices[a])}
     if(level>=11&&level<=15){
       prices[a]=random(2,order===4?6:9);
       prices[b]=random(1,(level===12?10:level===14?19:20)-(items.length-1)*prices[a]);
     }
-    if(level===16){prices[a]=10*random(1,3);prices[b]=10*random(1,3)}
+    if(level===16){prices[a]=10*random(1,Math.min(3,2+tier));prices[b]=10*random(1,3)}
     if(level===17){
       // No regrouping in either operation.
       prices[a]=10*random(1,2)+random(1,3);
       prices[b]=10*random(1,3)+random(1,3);
     }
-    if(level===18){prices[a]=random(16,19);prices[b]=random(16,19)}
-    if(level>=19)prices[a]=pick([2,3,4,5,6,7,8,9,10]);
+    if(level===18){prices[a]=random(16,19);prices[b]=random(16,19)+10*Math.min(tier,3)}
+    if(level>=19)prices[a]=random(2,Math.min(10,4+2*tier));
     const total=sum(items.map(id=>prices[id]));
     const paid=level===7?5:level<=12?10:level<=15?20:level===17?89:100;
     const answer=kind==='count'?items.length:kind==='divide'?total/items.length:
       kind==='ten'||change?paid-total:total;
     return {guest,order,items,line,prices,total,paid,kind,answer,tray:[],input:'',tries:0,phase:'menu',feedback:''};
   }
-  function start(){
+  function start(saved,lap){
     const kid=curKid(),level=kid.levels.math||1;
-    const pool=RestaurantOrders.slice(),rounds=[];
-    while(rounds.length<5)rounds.push(round(pool.splice(random(0,pool.length-1),1)[0],level,rounds.length));
-    shift={rounds,index:0,level,earned:0};
+    if(saved){
+      shift={...saved,rounds:saved.rounds.map(r=>({...r,guest:RestaurantOrders.find(g=>g.id===r.guest)}))};
+      go('restaurant');arrive();return;
+    }
+    const pool=RestaurantOrders.slice();
+    const guest=pool.splice(random(0,pool.length-1),1)[0];
+    shift={rounds:[round(guest,level,0,lap)],index:0,level,lap,earned:0,streak:0};
+    checkpoint();
     go('restaurant');arrive();
+  }
+  function checkpoint(){
+    const complete=shift.index===4&&current().phase==='paid';
+    Adventures.save({...shift,rounds:shift.rounds.map(r=>({...r,guest:r.guest.id,tray:r.tray.slice()}))},complete);
   }
   function arrive(){
     app.querySelector('.cafe-guest').classList.add('cafe-arrive');
-    say();
+    say(current().feedback||current().order);
   }
   function silence(){
     if(audio){audio.pause();audio=null}
@@ -155,7 +165,7 @@ const Restaurant=(()=>{
     if(!r)return `<main class="cafe" dir="rtl" lang="ar">${bar}<section class="cafe-end">
       <div>🏆</div><h2>تسلم إيدك يا شيف ${esc(curKid().name)}!</h2>
       <p>خدمت ٥ زباين وجمعت ${money(shift.earned)} في درج المطعم.</p>${staff()}
-      <button class="cafe-go" ${act('start')}>نفتح المطعم تاني؟</button>
+      ${Adventures.nextButton()}
       <button data-act="toHome">رجوع للبيت</button></section><canvas class="confetti" id="confetti"></canvas></main>`;
     const paid=r.phase==='paid';
     return `<main class="cafe ${paid?'cafe-win':''}" dir="rtl" lang="ar">${bar}
@@ -178,15 +188,24 @@ const Restaurant=(()=>{
     render();say(key);
   }
   function handle(el){
+    update(el);
+    if(current())checkpoint();
+  }
+  function update(el){
     const {op,value}=el.dataset;
-    if(op==='start'){start();return}
     const r=current();
     if(!r)return;
     if(op==='replay'){say();return}
     if(op==='next'&&r.phase==='paid'){
-      silence();shift.index++;render();window.scrollTo(0,0);
+      silence();shift.index++;
+      if(shift.index<5){
+        const pool=RestaurantOrders.filter(g=>!shift.rounds.some(t=>t.guest.id===g.id));
+        shift.streak=r.tries?0:shift.streak+1;
+        const adjust=r.tries>=2?-1:shift.streak>=3?1:0;
+        shift.rounds.push(round(pick(pool),shift.level,shift.index,Math.max(1,shift.lap+adjust)));
+      }
+      render();window.scrollTo(0,0);
       if(current())arrive();else{
-        try{localStorage.setItem(stampKey(curKid()),todayKey())}catch{}
         sfx('fanfare');confetti();
       }
       return;
@@ -213,14 +232,5 @@ const Restaurant=(()=>{
     sfx('tap');
     app.querySelector('.cafe-machine output').textContent=digits(r.input)||'؟';
   }
-  // The souvenir is local and cosmetic. Replaying never yields more spendable stars.
-  const stampKey=k=>'restaurant-stamp:'+k.id;
-  function entry(k){
-    let served=false;
-    try{served=localStorage.getItem(stampKey(k))===todayKey()}catch{}
-    return `<button class="cafe-entry" dir="rtl" lang="ar" ${act('start')}>
-      <span>${served?'🏅':'🍔'}</span><span>مطعمي الصغير
-      <small>${served?'ختم الشيف النهارده معاك! العب تاني':'لعبة إضافية · اخدم ٥ زباين بالمصري'}</small></span></button>`;
-  }
-  return {entry,screen,handle,silence};
+  return {start,screen,handle,silence};
 })();
