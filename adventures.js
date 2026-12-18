@@ -59,8 +59,13 @@ const Adventures=(()=>{
       <div><b>مغامرات الحساب · الجولة ${digits(lap(n))}</b>
       ${n?`<button ${act('album')}>🏅 مغامراتي</button>`:''}</div>
       <button class="trail-open" ${act('start')}><span>${icon(n)}</span>
-      <strong>${title(n)}<small>بعدها ${icon(n+1)} ${title(n+1)}</small></strong>
+      <strong>${title(n)}</strong>
       <b>${resume?.level===k.levels.math?'كمّل':'العب'} ←</b></button>
+      <button class="trail-open trail-locked" ${act('locked')}>
+        <span aria-hidden="true">${icon(n+1)}</span>
+        <strong><small>${lap(n+1)===lap(n)?'المغامرة الجاية':'الجولة '+digits(lap(n+1))}</small>${title(n+1)}</strong>
+        <b>${ic('lock')} مقفولة</b>
+      </button>
       <div class="trail-dots" aria-label="المحطة ${digits(n%9+1)} من ٩">${dots}</div></section>`;
   }
   function album(){
@@ -100,12 +105,12 @@ const Adventures=(()=>{
     if(voice){voice.pause();voice=null}
     app.querySelector('.adv-talking')?.classList.remove('adv-talking');
   }
-  function speak(key){
+  function speak(key,game=session.game){
     silence();
-    const a=voice=new Audio(`sfx/adventures/${session.game}-${key}.mp3`);
+    const a=voice=new Audio(`sfx/adventures/${game}-${key}.mp3`);
     a.onplaying=()=>{if(voice===a)app.querySelector('.adv-guide')?.classList.add('adv-talking')};
     a.onended=()=>{if(voice===a)silence()};
-    a.play().catch(()=>{if(voice===a){silence();showToast('الصوت مش متاح دلوقتي. التعليمات مكتوبة فوق.')}});
+    a.play().catch(()=>{if(voice===a){silence();if(game!=='trail')showToast('الصوت مش متاح دلوقتي. التعليمات مكتوبة فوق.')}});
   }
   function screen(){
     const {game,n,play,replay}=session,{q,i}=play,k=curKid(),last=i===4&&q.won;
@@ -131,6 +136,11 @@ const Adventures=(()=>{
   }
   function handle(el){
     const {op,n}=el.dataset;
+    if(op==='locked'){
+      showToast(AdventureLines.trail.locked);
+      speak('locked','trail');
+      return;
+    }
     if(op==='start'){start();return}
     if(op==='album'){page=lap(progress(curKid()).n-1);go('album');return}
     if(op==='page'){page=+n;render();return}

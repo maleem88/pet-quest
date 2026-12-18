@@ -1,5 +1,6 @@
 // Same keys as the bundled recordings. Numbers live in the interactive scene.
 const AdventureLines={
+  trail:{locked:'علشان تفتح المغامرة دي، لازم تخلّص المغامرة اللي قبلها الأول.'},
   vet:{
     weigh:'حطّ الحيوان على الميزان وشوف وزنه كام.',
     count:'يلا نعدّ الحيوانات اللي جات العيادة.',

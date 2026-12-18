@@ -12,6 +12,10 @@
 .trail-open strong{flex:1;font-size:20px}
 .trail-open small,.trail-album small{display:block;font-size:14px;font-weight:700}
 .trail-open b{background:#086e61;color:white;border-radius:15px;padding:10px 14px;white-space:nowrap}
+.trail-locked{background:var(--bg);color:var(--ink2);border-color:var(--line);box-shadow:0 3px var(--lip)}
+.trail-locked span{filter:grayscale(.65)}
+.trail-locked b{display:inline-flex;gap:5px;align-items:center;background:var(--card);font-size:15px}
+.trail-locked .i-lock{font-size:20px}
 .trail-dots i{width:12px;height:12px;border-radius:100%;background:var(--line)}
 .trail-dots .past{background:#20b780}
 .trail-dots .here{background:#ffaf2a;outline:3px solid #ffcf7d77}

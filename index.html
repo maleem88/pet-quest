@@ -533,7 +533,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 @media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="restaurant.css?v=4.4">
-<link rel="stylesheet" href="adventures.css?v=4.4">
+<link rel="stylesheet" href="adventures.css?v=4.5">
 </head>
 <body>
 <div id="app"></div>
@@ -547,9 +547,9 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="costumes.js?v=4.2"></script>
 <script src="restaurant-orders.js?v=4.3"></script>
 <script src="restaurant.js?v=4.4"></script>
-<script src="adventure-lines.js?v=4.4"></script>
+<script src="adventure-lines.js?v=4.5"></script>
 <script src="adventure-games.js?v=4.4"></script>
-<script src="adventures.js?v=4.4"></script>
+<script src="adventures.js?v=4.5"></script>
 <script src="together.js?v=4.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
@@ -718,7 +718,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.4'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.5'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
@@ -2191,7 +2191,7 @@ function render(){
 }
 function go(screen){
   if(UI.screen==='restaurant')Restaurant.silence();
-  if(UI.screen==='adventure')Adventures.silence();
+  if(UI.screen==='adventure'||UI.screen==='home')Adventures.silence();
   if(screen!=='story')stClose();if(!['home','story'].includes(screen))stIntroStop();if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
 
 function confetti(){
