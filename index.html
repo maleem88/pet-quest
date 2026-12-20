@@ -532,8 +532,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .playPair button:active{transform:scale(.95)}
 @media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="restaurant.css?v=4.6">
-<link rel="stylesheet" href="adventures.css?v=4.6">
+<link rel="stylesheet" href="adventures.css?v=4.7.1">
 </head>
 <body>
 <div id="app"></div>
@@ -542,14 +541,10 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="config.js"></script>
 <script src="arabic.js?v=3.7"></script>
 <script src="english.js?v=3.6"></script>
-<script src="math.js?v=3.9"></script>
+<script src="math.js?v=4.7"></script>
 <script src="math-session.js?v=3.9"></script>
 <script src="costumes.js?v=4.2"></script>
-<script src="restaurant-orders.js?v=4.3"></script>
-<script src="restaurant.js?v=4.6"></script>
-<script src="adventure-lines.js?v=4.6"></script>
-<script src="adventure-games.js?v=4.6"></script>
-<script src="adventures.js?v=4.6"></script>
+<script src="math-adventure.js?v=4.7"></script>
 <script src="together.js?v=4.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
@@ -718,13 +713,14 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.6'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.7'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,mathSize:r.math_size,progress:{ar:r.ar_progress||{},en:r.en_progress||{},math:r.math_progress||{}},levels:{ar:r.level_ar??1,en:r.level_en??1,math:r.level_math??1},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:['paper','both'].includes(r.motivator)?r.motivator:'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{},adventure:Adventures.fromRow(r)});
+  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:['paper','both'].includes(r.motivator)?r.motivator:'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{},
+  mathMode:r.math_mode==='adventure'?'adventure':'regular',chapters:r.adventure_chapters&&typeof r.adventure_chapters==='object'?r.adventure_chapters:{},legacyStops:Number.isSafeInteger(r.adventure_n)?r.adventure_n:0});
 const kidToRow=k=>({name:k.name,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null,retry_en_level:k.retry?.enLevel??null});
 const dayFromRow=r=>({ar:{text:r.ar_text,level:r.ar_level,position:r.ar_position,credited:r.ar_credited,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,level:r.en_level,position:r.en_position,credited:r.en_credited,again:r.en_again,done:r.en_done},revision:r.math_revision||0,extra:r.math_extra,math:{q:r.math,session:r.math_session,done:r.math_done,tries:r.math_session?Math.max(0,r.math_attempts.length-Number(r.math_done)):r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
@@ -788,7 +784,7 @@ async function loadAll(){
   ]);
   for(const r of [kids,days,recs,set,full,hints]) if(r.error) throw r.error;
   if(kids.data.some(k=>!k.math_progress||!('math_size' in k)))throw new Error('Apply math-sessions.sql before using version 3.9');
-  if(kids.data.some(k=>!('adventure_n' in k)))throw new Error('Apply adventures.sql before using version 4.6');
+  if(kids.data.some(k=>!('math_mode' in k)))throw new Error('Apply math-adventure-mode.sql before using version 4.7');
   if(epoch!==mathEpoch){scheduleReload();return false}
   S.hints=hints.data.map(hintFromRow);
   S.album={};for(const d of full.data)(S.album[d.kid_id]=S.album[d.kid_id]||[]).push(d.day);
@@ -801,7 +797,7 @@ async function loadAll(){
 function scheduleReload(){
   clearTimeout(reloadTimer);
   reloadTimer=setTimeout(async()=>{
-    if(UI.mathSaving||mathWrites.size||UI.feed?.sharing||Adventures.busy()){scheduleReload();return}
+    if(UI.mathSaving||mathWrites.size||UI.feed?.sharing){scheduleReload();return}
     const before=UI.screen==='math'&&curKid()?.days[todayKey()]?.revision;
     try{if(await loadAll()===false)return}catch(e){return}
     if(UI.screen==='math'){
@@ -1501,7 +1497,26 @@ function mathWorkload(k){
       ${option(3,L('خفيف','Light')+' · 3')}${option(10,L('مكثّف','Extra practice')+' · 10')}
       <optgroup label="${L('مخصّص','Custom')}">${Array.from({length:15},(_,i)=>i+1).filter(n=>n!==3&&n!==10).map(n=>option(n,n)).join('')}</optgroup>
     </select>
-    <small>${L('يستمر التدريب الذي بدأه الطفل بنفس المستوى وعدد الأسئلة حتى ينتهي اليوم.','Once a session starts, its level and question count stay fixed for the day.')}</small></label>`;
+    <small>${L('يستمر التدريب الذي بدأه الطفل بنفس المستوى وعدد الأسئلة حتى ينتهي اليوم.','Once a session starts, its level and question count stay fixed for the day.')}</small></label>
+  ${mathModePicker(k)}`;
+}
+// Same questions and progress either way; adventures dress each day's math as a
+// place, read the instructions aloud and pay shop stars for every finished stop.
+function mathModePicker(k){
+  const mode=k.mathMode||'regular',id=k.id||'';
+  const pick=(value,label)=>`<button type="button" aria-pressed="${mode===value}" data-act="setMathMode" data-id="${id}" data-k="${value}">${label}</button>`;
+  return `<div class="mathWork"><strong>${L('شكل الرياضيات','How math looks')}</strong>
+    <div class="pillrow" role="group" aria-label="${L('شكل الرياضيات','How math looks')}">${pick('regular',L('✏️ عادي','✏️ Regular'))}${pick('adventure',L('🗺️ مغامرات','🗺️ Adventures'))}</div>
+    <small>${L('نفس الأسئلة والتقدّم. في المغامرات يحلّ الطفل الأسئلة داخل أماكن بصوت يقرأ المطلوب، ويكسب نجومًا للمتجر عن كل محطة.','Same questions and progress. In adventures the kid solves them inside places with a voice reading the task, and earns shop stars for every stop.')}</small></div>`;
+}
+async function setMathMode(el){
+  const value=el.dataset.k==='adventure'?'adventure':'regular',id=el.dataset.id;
+  if(!id){UI.add.mathMode=value;render();return}
+  const k=S.kids.find(k=>k.id===id);
+  if(!k||k.mathMode===value)return;
+  const r=await sb.from('kids').update({math_mode:value}).eq('id',id).select('id').single();
+  if(failed(r))return;
+  k.mathMode=value;sfx('tap');render();
 }
 async function changeWorkload(el){
   const value=+el.value||null,id=el.dataset.workload;
@@ -1553,9 +1568,11 @@ function mathLog(m){
 }
 async function startExtra(){
   const k=curKid(),day=todayKey(),d=getDay(k);
-  if(!d.math.done||UI.mathSaving||d.extra?.done)return;
-  if(!d.extra){
-    const extra=MathSession.start(k,day,k.progress.math[k.levels.math]?.n||0,true);
+  const adv=MathAdventure.on(k);
+  if(!d.math.done||UI.mathSaving||d.extra?.done&&!adv)return;
+  if(!d.extra||d.extra.done){
+    // Each extra adventure stop gets its own questions: the count seeds them.
+    const extra=MathSession.start(k,day,k.progress.math[k.levels.math]?.n||0,adv?Number(d.extra?.session.extra||0)+1:true);
     UI.mathSaving=true;
     const ok=await writeMath(k,day,extra,true);
     UI.mathSaving=false;
@@ -1838,9 +1855,8 @@ function screenHome(){
         <h2>${L('مهمّات اليوم',"Today's quest")}</h2>
         ${card('ar',L('اقرأ بالعربية','Read in Arabic'),'<span class="arg">ع</span>',esc(d.ar.text),'arx')}
         ${card('en',L('اقرأ بالإنجليزية','Read in English'),'Aa',esc(d.en.text))}
-        ${card('math',L('تدريب الرياضيات','Math practice'),'+',d.math.done?L('تمّ الحل','Solved'):L(`أكملت ${d.math.session.history.length} من ${d.math.session.size}`,`${d.math.session.history.length} of ${d.math.session.size} solved`))}
-        ${d.math.done&&!d.extra?.done?`<button class="practiceMore" data-act="startExtra">${d.extra?L('أكمل التدريب الإضافي','Resume extra practice'):L('تدرّب أكثر','Practice more')} · ${L(['','سؤال واحد','سؤالان','٣ أسئلة'][remaining],remaining===1?'1 question':remaining+' questions')}<small>${L('اختياري · دون مكافآت إضافية','Optional · no extra rewards')}</small></button>`:''}
-        ${d.math.done?Adventures.entry(kid):''}
+        ${MathAdventure.on(kid)?(c=>card('math',c.title,c.icon,c.sub))(MathAdventure.card(kid,d)):card('math',L('تدريب الرياضيات','Math practice'),'+',d.math.done?L('تمّ الحل','Solved'):L(`أكملت ${d.math.session.history.length} من ${d.math.session.size}`,`${d.math.session.history.length} of ${d.math.session.size} solved`))}
+        ${MathAdventure.on(kid)?MathAdventure.home(kid,d):d.math.done&&!d.extra?.done?`<button class="practiceMore" data-act="startExtra">${d.extra?L('أكمل التدريب الإضافي','Resume extra practice'):L('تدرّب أكثر','Practice more')} · ${L(['','سؤال واحد','سؤالان','٣ أسئلة'][remaining],remaining===1?'1 question':remaining+' questions')}<small>${L('اختياري · دون مكافآت إضافية','Optional · no extra rewards')}</small></button>`:''}
         ${n===3?`<div class="allset">${L('أحسنت! مهمّات جديدة عند منتصف الليل.','All done! New tasks arrive at midnight.')}</div>`:''}
       </section>
     </div>
@@ -1903,6 +1919,7 @@ function screenMath(){
   if(!m||m.done){UI.screen='home';return screenHome()}
   const q=m.q;
   UI.mathDay=todayKey();UI.mathRevision=kid.days[UI.mathDay].revision||0;
+  if(MathAdventure.on(kid)&&m.session)return MathAdventure.screen(kid,m);
   const custom=q.kind==='custom',eq=custom&&/^[\d\s+\-−×÷*\/x=?.]+$/.test(q.prompt)&&q.prompt.includes('?');
   const word=['word','count','compare','place'].includes(q.kind)||(custom&&!eq);
   const wp=isAr()&&q.prompt_ar?q.prompt_ar:q.prompt;
@@ -2170,9 +2187,8 @@ function render(){
     : s==='home'?screenHome()
     : s==='ar'||s==='en'?screenReading(s)
     : s==='math'?screenMath()
-    : s==='adventure'?Adventures.screen()
-    : s==='album'?Adventures.album()
-    : s==='restaurant'?Restaurant.screen()
+    : s==='advAlbum'?MathAdventure.album(curKid())
+    : s==='advDone'?MathAdventure.done(curKid())
     : s==='done'?screenDone()
     : s==='grow'?screenGrow()
     : s==='shop'?screenShop()
@@ -2191,8 +2207,7 @@ function render(){
   if(s==='home'&&UI.greetUntil>Date.now()&&!UI.greetTimer)UI.greetTimer=setTimeout(()=>{UI.greetTimer=null;UI.greetUntil=0;const k=curKid();if(UI.screen==='home'&&k&&!(UI.feed&&UI.feed.kid===k.id))petSay(moodLine(k))},UI.greetUntil-Date.now());
 }
 function go(screen){
-  if(UI.screen==='restaurant')Restaurant.silence();
-  if(UI.screen==='adventure'||UI.screen==='home')Adventures.silence();
+  if(screen!==UI.screen)MathAdventure.silence();
   if(screen!=='story')stClose();if(!['home','story'].includes(screen))stIntroStop();if(screen!==UI.screen)timeStop(false);if(screen!=='parent'){stopPlayer();if(HR.state==='rec')hintStop()}if(['ar','en'].includes(UI.screen)&&screen!==UI.screen)resetRec();try{speechSynthesis.cancel()}catch(e){}UI.screen=screen;UI.confirm=null;window.scrollTo(0,0);render();timeStart()}
 
 function confetti(){
@@ -2207,8 +2222,7 @@ function confetti(){
 
 /* ---------- actions ---------- */
 const A={
-  trail:Adventures.handle,
-  cafe:Restaurant.handle,
+  adv:MathAdventure.handle,
   pickKid:el=>{UI.kidId=el.dataset.id;UI.newDay=null;UI.greetUntil=Date.now()+4000;sfx('tap');go('home');const k=curKid();k&&setTimeout(()=>kidVoice(k),250)},
   openShop:()=>{UI.shop={tab:'head',sel:null};sfx('tap');go('shop')},
   shopTab:el=>{UI.shop.tab=el.dataset.k;UI.shop.sel=null;sfx('tap');render()},
@@ -2271,7 +2285,7 @@ const A={
   key:el=>{if(!activeMath()||UI.mathDay!==todayKey()){go('home');return}if(activeMath().q.keys)UI.input=el.dataset.k;else if(UI.input.length<4)UI.input+=el.dataset.k;sfx('tap');UI.mathMsg=null;render()},
   keyDel:()=>{UI.input=UI.input.slice(0,-1);render()},
   sayMath:()=>{const m=activeMath();if(m)speak(MathCurriculum.speech(m),LANG)},
-  checkMath,startExtra,
+  checkMath,startExtra,setMathMode,
   pinKey:el=>{
     if(UI.pin.length>=4)return;UI.pin+=el.dataset.k;render();
     if(UI.pin.length===4){
@@ -2383,7 +2397,7 @@ const A={
   addDone:async el=>{
     const a=UI.add,err=document.getElementById('adderr');if(!a.petName.trim()){err.textContent=L('اختر اسمًا لحيوانك.','Give your pet a name.');return}
     el.disabled=true;
-    const r=await sb.from('kids').insert({name:a.name.trim(),level:MathCurriculum.legacy(a.levels.math),level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,math_size:a.mathSize||null,motivator:a.motivator,gender:a.gender,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
+    const r=await sb.from('kids').insert({name:a.name.trim(),level:MathCurriculum.legacy(a.levels.math),level_ar:a.levels.ar,level_en:a.levels.en,level_math:a.levels.math,math_size:a.mathSize||null,math_mode:a.mathMode==='adventure'?'adventure':'regular',motivator:a.motivator,gender:a.gender,pet_type:a.pet,pet_name:a.petName.trim()}).select('*').single();
     if(r.error){el.disabled=false;err.textContent=L('لم يُحفظ. تأكد من الإنترنت وحاول مرة أخرى.',"Couldn't save. Check the internet and try again.");return}
     S.kids.push(kidFromRow(r.data));sfx('fanfare');UI.add=null;UI.ptab='kids';go('parent');
   },

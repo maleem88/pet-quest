@@ -1,0 +1,344 @@
+// Adventures mode: the daily math, dressed up as a place. MathSession still
+// picks every question, checks every answer and saves the day, so progress and
+// level-ups are the same in both modes. This module draws the question inside
+// the place, reads the instruction aloud and pays each finished stop in stars.
+const MathAdventure=(()=>{
+  // Numbers show as 1, 2, 3 while the words stay Arabic.
+  const num=n=>String(n);
+  // item and holder: [one, many, emoji]; holder also says whether it is feminine.
+  const places=[
+    {id:'restaurant',icon:'🍔',title:'مطعمي الصغير',badge:'شيف',item:['ساندوتش','ساندوتشات','🍔'],holder:['صينية','صواني','🍽️',1],
+      where:'على الصينية',has:'عليها',inEach:'على كل صينية',each:'كل صينية عليها',seq:'أرقام الترابيزات',
+      add:(N,a,b)=>`الزبون طلب ${N(a)}، وبعدين طلب ${num(b)} كمان. الطلب كله كام؟`,
+      sub:(N,a,b)=>`عملنا ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`الطلب ${N(t)}، وجهّزنا ${num(k)}. ناقص كام؟`},
+    {id:'vet',icon:'🐾',title:'مستشفى الحيوانات',badge:'دكتور الحيوانات',item:['حيوان','حيوانات','🐶'],holder:['قفص','أقفاص','🏠',0],
+      where:'في العيادة',has:'فيه',inEach:'في كل قفص',each:'كل قفص فيه',seq:'أرقام الأقفاص',
+      add:(N,a,b)=>`كان في العيادة ${N(a)}، وجه ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان في العيادة ${N(a)}، وخفّ منهم ${num(b)} وروّحوا. فاضل كام؟`,
+      missing:(N,k,t)=>`محتاجين نكشف على ${N(t)}، وكشفنا على ${num(k)}. فاضل كام؟`},
+    {id:'space',icon:'🚀',title:'رحلة الفضاء',badge:'رائد الفضاء',item:['نجمة','نجوم','⭐'],holder:['صاروخ','صواريخ','🚀',0],
+      where:'في السما',has:'فيه',inEach:'في كل صاروخ',each:'كل صاروخ ياخد',seq:'أرقام كود الصاروخ',
+      add:(N,a,b)=>`جمعنا ${N(a)}، ولقينا ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان معانا ${N(a)}، واستخدمنا ${num(b)} وقود للصاروخ. فاضل كام؟`,
+      missing:(N,k,t)=>`الخزّان محتاج ${N(t)}، وحطّينا ${num(k)}. ناقص كام؟`},
+    {id:'farm',icon:'🌻',title:'مزرعتي',badge:'مزارع',item:['تفاحة','تفاحات','🍎'],holder:['سلّة','سلال','🧺',1],
+      where:'على الشجرة',has:'فيها',inEach:'في كل سلّة',each:'كل سلّة فيها',seq:'أرقام صفوف الغيط',
+      add:(N,a,b)=>`قطفنا ${N(a)}، وبعدين قطفنا ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان على الشجرة ${N(a)}، وقطفنا ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`السلّة بتاخد ${N(t)}، وفيها ${num(k)}. ناقص كام؟`},
+    {id:'build',icon:'🏗️',title:'المهندس الصغير',badge:'مهندس',item:['طوبة','طوبات','🧱'],holder:['عربية','عربيات','🚚',1],
+      where:'في الحيطة',has:'شايلة',inEach:'كل عربية شايلة',each:'كل عربية تشيل',seq:'أرقام أدوار العمارة',
+      add:(N,a,b)=>`بنينا ${N(a)}، وبعدين حطّينا ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان معانا ${N(a)}، واستخدمنا ${num(b)} في الحيطة. فاضل كام؟`,
+      missing:(N,k,t)=>`الحيطة محتاجة ${N(t)}، وحطّينا ${num(k)}. ناقص كام؟`},
+    {id:'bake',icon:'🧁',title:'المخبز الصغير',badge:'خبّاز',item:['كب كيك','كب كيك','🧁'],holder:['علبة','علب','📦',1],
+      where:'في الصينية',has:'فيها',inEach:'في كل علبة',each:'كل علبة فيها',seq:'أرقام الطلبات',
+      add:(N,a,b)=>`خبزنا ${N(a)}، وبعدين خبزنا ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`خبزنا ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`الطلب ${N(t)}، وجهّزنا ${num(k)}. ناقص كام؟`},
+    {id:'toys',icon:'🧸',title:'محل الألعاب',badge:'خبير الهدايا',item:['لعبة','لعب','🧸'],holder:['رف','رفوف','🗄️',0],
+      where:'على الرف',has:'عليه',inEach:'على كل رف',each:'كل رف عليه',seq:'أرقام الرفوف',
+      add:(N,a,b)=>`كان في المحل ${N(a)}، ووصل ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان في المحل ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`الرف بياخد ${N(t)}، وعليه ${num(k)}. ناقص كام؟`},
+    {id:'taxi',icon:'🚕',title:'سواق التاكسي',badge:'كابتن',item:['راكب','ركّاب','🧍'],holder:['تاكسي','تاكسيات','🚕',0],
+      where:'على المحطة',has:'فيه',inEach:'في كل تاكسي',each:'كل تاكسي فيه',seq:'أرقام المحطات',
+      add:(N,a,b)=>`ركب معانا ${N(a)}، وفي المحطة اللي بعدها ركب ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان معانا ${N(a)}، ونزل ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`محتاجين نوصّل ${N(t)}، ووصّلنا ${num(k)}. فاضل كام؟`},
+    {id:'market',icon:'🛒',title:'السوبر ماركت',badge:'كاشير',item:['برتقانة','برتقانات','🍊'],holder:['كيس','أكياس','🛍️',0],
+      where:'في الكيس',has:'فيه',inEach:'في كل كيس',each:'كل كيس فيه',seq:'أرقام الممرات',
+      add:(N,a,b)=>`حطّينا في العربية ${N(a)}، وبعدين ${num(b)} كمان. بقوا كام؟`,
+      sub:(N,a,b)=>`كان على الرف ${N(a)}، واشترينا ${num(b)}. فاضل كام؟`,
+      missing:(N,k,t)=>`الليستة فيها ${N(t)}، وأخدنا ${num(k)}. ناقص كام؟`}
+  ];
+  const STOPS=places.length,CHAPTER_BONUS=5;
+  const on=k=>k?.mathMode==='adventure';
+  const chapter=(k,level)=>k.chapters?.[level]||{n:0,stars:0};
+  // The stop a kid is on: the same on every device until it is finished.
+  const placeFor=(k,level)=>places[chapter(k,level).n%STOPS];
+  const label=level=>(MathCurriculum.labels[level]?.[0]||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const many=([one,pl],n)=>n>=3&&n<=10?pl:one;
+  const counter=list=>n=>`${num(n)} ${many(list,n)}`;
+  const shared=['compose','tens','ones','twoStep','shareAdd'];
+  // The question in the place's words, with its numbers.
+  function words(p,q){
+    const s=q.parts,N=counter(p.item),H=counter(p.holder),[one,pl]=p.item,f=p.holder[3];
+    switch(s.t){
+      case 'count':return `كام ${one} ${p.where}؟`;
+      case 'more':case 'less':return `أنهي ${p.holder[0]} ${p.has} ${pl} ${s.t==='more'?'أكتر':'أقل'}؟`;
+      case 'seq':return `${p.seq} ماشية بالترتيب. أنهي رقم ناقص؟`;
+      case 'add':return p.add(N,s.a,s.b);
+      case 'sub':return p.sub(N,s.a,s.b);
+      case 'missing':return p.missing(N,s.known,s.total);
+      case 'mul':return `${H(s.groups)}، ${p.inEach} ${N(s.factor)}. كلهم كام؟`;
+      case 'div':return `وزّع ${N(s.total)} على ${H(s.factor)} بالتساوي. ${p.each} كام؟`;
+      case 'compose':return `${H(s.tens)}، ${p.inEach} 10، وكمان ${N(s.ones)} لوحدهم. كلهم كام؟`;
+      case 'tens':return `في العدد ${num(s.n)}، رقم العشرات كام؟`;
+      case 'ones':return `في العدد ${num(s.n)}، رقم الآحاد كام؟`;
+      case 'twoStep':return `${H(s.groups)}، ${p.inEach} ${N(s.factor)}. وبعدين راح منهم ${num(s.eaten)}. فاضل كام؟`;
+      case 'shareAdd':return `وزّعنا ${N(s.total)} على ${H(s.factor)} بالتساوي، وبعدين زوّدنا ${num(s.extra)} في كل ${f?'واحدة':'واحد'}. ${p.each} كام دلوقتي؟`;
+    }
+  }
+  // Questions saved before 4.7 have no parts: show the curriculum's own words.
+  const text=(p,q)=>q.parts?words(p,q):q.prompt_ar||q.prompt;
+  const clip=(p,q)=>{
+    const t=q.parts?.t;
+    if(!t)return null;
+    return shared.includes(t)?`sfx/math-adv/any-${t}.mp3`:`sfx/math-adv/${p.id}-${t}.mp3`;
+  };
+
+  // ---- pictures ----
+  const chip=(symbol,caption='')=>`<div class="adv-chip"><span>${symbol}</span>${caption!==''?`<b dir="ltr">${caption}</b>`:''}</div>`;
+  const op=s=>`<span class="adv-op" aria-hidden="true">${s}</span>`;
+  const herd=['🐶','🐱','🐰','🐹','🦊','🐶','🐱'];
+  const list=(p,n)=>Array.from({length:n},(_,i)=>p.id==='vet'?herd[i%herd.length]:p.item[2]);
+  const items=(p,n,picture)=>!picture||n>12?p.item[2]:list(p,n).join('');
+  function field(p,q,picture){
+    const s=q.parts,it=p.item[2],ho=p.holder[2];
+    switch(s.t){
+      case 'count':return s.n?`<div class="adv-pets">${list(p,s.n).map(e=>`<span>${e}</span>`).join('')}</div>`:chip(ho,'');
+      case 'more':case 'less':return chip(items(p,s.x,true),num(s.x))+chip(items(p,s.y,true),num(s.y));
+      case 'seq':return `<div class="adv-code" dir="ltr">${s.seq.map((v,j)=>`<span class="${j===s.gap?'missing':''}">${j===s.gap?'؟':num(v)}</span>`).join('')}</div>`;
+      case 'add':return chip(items(p,s.a,picture),num(s.a))+op('+')+chip(items(p,s.b,picture),num(s.b));
+      case 'sub':return chip(items(p,s.a,picture),num(s.a))+op('−')+chip(`<s>${items(p,s.b,picture)}</s>`,num(s.b));
+      case 'missing':return picture&&s.total<=20
+        ?`<div class="adv-slots" dir="ltr">${Array.from({length:s.total},(_,i)=>`<i>${i<s.known?it:''}</i>`).join('')}</div>`
+        :chip(ho,`${num(s.known)} / ${num(s.total)}`);
+      case 'mul':case 'twoStep':{
+        const each=Math.min(s.groups,10),shown=chip(items(p,s.factor,picture&&s.groups*s.factor<=40),num(s.factor));
+        return `<div class="adv-row">${Array(each).fill(shown).join('')}</div>`+(s.t==='twoStep'?op('−')+chip(`<s>${it}</s>`,num(s.eaten)):'');
+      }
+      case 'div':case 'shareAdd':return chip(items(p,s.total,picture&&s.total<=20),num(s.total))+op('÷')+chip(ho.repeat(Math.min(s.factor,10)),num(s.factor))
+        +(s.t==='shareAdd'?op('+')+chip(it,num(s.extra)):'');
+      case 'compose':return `<div class="adv-row">${Array(s.tens).fill(chip(ho,'10')).join('')}</div>`+op('+')+chip(items(p,s.ones,true),num(s.ones));
+      case 'tens':case 'ones':{
+        const t=Math.floor(s.n/10),o=s.n%10;
+        return `<div class="adv-number" dir="ltr">${num(s.n)}</div>`+(picture?chip(ho.repeat(t)+(o?' + '+items(p,o,true):''),''):'');
+      }
+    }
+    return '';
+  }
+  // Up to 10 the kid picks from a few numbers; past that, a keypad, so a
+  // guess can't stand in for working it out.
+  function options(q,level){
+    const s=q.parts;
+    if(s&&(s.t==='more'||s.t==='less'))return [s.x,s.y];
+    if(level>10)return null;
+    const r=rng(hash(mathIdentity(q)+'|options')),answer=q.answer,count=level<=3?3:4;
+    const pool=[];
+    for(let d=1;pool.length<12&&d<15;d++)for(const v of [answer-d,answer+d])if(v>=0&&v<=20)pool.push(v);
+    const near=pool.slice(0,6).sort(()=>r()-.5);
+    const list=[answer,...near.slice(0,count-1)];
+    return list.sort(()=>r()-.5);
+  }
+
+  // ---- voice ----
+  let voice=null,queue=[];
+  function silence(){
+    queue=[];
+    if(voice){voice.pause();voice=null}
+    document.querySelector('.adv-talking')?.classList.remove('adv-talking');
+  }
+  function play(...files){
+    silence();
+    queue=files.filter(Boolean);
+    next();
+  }
+  function next(){
+    const file=queue.shift();
+    if(!file)return;
+    const a=voice=new Audio(file);
+    a.onplaying=()=>{if(voice===a)document.querySelector('.adv-guide')?.classList.add('adv-talking')};
+    a.onended=()=>{if(voice!==a)return;document.querySelector('.adv-talking')?.classList.remove('adv-talking');voice=null;next()};
+    a.play().catch(()=>{if(voice===a){voice=null;next()}});
+  }
+  const feedback=(p,key)=>`sfx/adventures/${p.id}-${key}.mp3`;
+  // The instruction plays once when a question first shows.
+  let heard='';
+  function autoplay(p,q){
+    const id=mathIdentity(q);
+    if(id===heard)return;
+    heard=id;
+    setTimeout(()=>{if(heard===id&&!voice)play(clip(p,q))},250);
+  }
+
+  // ---- screens ----
+  function steps(s){
+    const done=s.history.length;
+    return `<div class="adv-steps" aria-label="سؤال ${num(Math.min(done+1,s.size))} من ${num(s.size)}">${Array.from({length:s.size},(_,j)=>
+      `<span class="${j<done?'lit':j===done?'now':''}">${j<done?'★':num(j+1)}</span>`).join('')}</div>`;
+  }
+  function screen(k,m){
+    const q=m.q,s=m.session,level=s.level,p=placeFor(k,level),c=chapter(k,level);
+    const picture=!!q.vis||m.tries>=2&&!!q.support||q.parts?.t==='count';
+    const choices=q.parts?options(q,level):null;
+    const wrong=new Set((m.attempts||[]).map(Number));
+    const hint=m.tries&&q.hints?q.hints[Math.min(q.hints.length,m.tries)-1][0]:'';
+    const answers=choices
+      ?`<div class="adv-answers">${choices.map(v=>`<button class="${wrong.has(v)?'miss':''}" data-act="adv" data-op="answer" data-n="${v}">${num(v)}</button>`).join('')}</div>`
+      :`<span class="answerbox big" aria-live="polite" dir="ltr">${esc(UI.input)}</span>
+        <div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('')}
+        <button class="key del" data-act="keyDel" aria-label="امسح">${ic('del')}</button>
+        <button class="key check" data-act="adv" data-op="check">${ic('check')} تأكيد</button></div>`;
+    autoplay(p,q);
+    return `<main dir="rtl" lang="ar" class="adv adv-${p.id}" id="mathcard">
+      <header><button data-act="toHome" aria-label="رجوع">→</button>
+        <h1>${p.icon} ${p.title}</h1><b>${s.extra?'مغامرة كمان':`محطة ${num(c.n%STOPS+1)} من ${num(STOPS)}`}</b></header>
+      ${steps(s)}
+      <section class="adv-world">
+        <div class="adv-guide"><div>${petSVG(k.pet.type,{wear:k.wearing,mood:m.tries?'ok':'happy'})}</div>
+          <p>${esc(text(p,q))}</p>
+          ${clip(p,q)?`<button class="say-btn" data-act="adv" data-op="instruct" aria-label="اسمع المطلوب">🔊</button>`:''}</div>
+        <div class="adv-set">${scenery(p.id)}<span aria-hidden="true" class="adv-actor">${actors[p.id]}</span>
+          <div class="adv-field">${q.parts?field(p,q,picture):`<div class="adv-chip"><b>${esc(q.prompt)}</b></div>`}</div></div>
+      </section>
+      <section class="adv-console">
+        ${hint?`<div class="adv-hint">💡 ${esc(hint)}</div>`:''}
+        ${s.extra?'':hintBox(k,'math')}
+        ${answers}
+      </section>
+      <footer><img src="${faceUrl(k,m.tries?'neutral':'happy')}" alt="">${esc(k.name)} و${esc(k.pet.name)}</footer>
+    </main>`;
+  }
+  const dots=n=>`<div class="trail-dots" aria-label="المحطة ${num(n%STOPS+1)} من ${num(STOPS)}">${places.map((x,i)=>`<i class="${i<n%STOPS?'past':i===n%STOPS?'here':''}"></i>`).join('')}</div>`;
+  // The chapter panel on the home screen, under today's tasks.
+  function home(k,d){
+    const level=k.levels.math,c=chapter(k,level),p=placeFor(k,level),round=1+Math.floor(c.n/STOPS);
+    return `<section class="trail-home" dir="rtl" lang="ar">
+      <div><b>🗺️ الفصل ${num(level)} · ${esc(label(level))}</b>
+      <button data-act="adv" data-op="album">🏅 مغامراتي</button></div>
+      ${dots(c.n)}
+      <p class="adv-chapter-note">⭐ ${num(c.stars)} نجمة في الفصل ده${round>1?` · الجولة ${num(round)}`:''}${c.n<STOPS?` · خلّص الـ ${num(STOPS)} محطات وخد 🏆 + ${num(CHAPTER_BONUS)} ⭐`:''}</p>
+      ${d.math.done?`<button class="trail-open" data-act="startExtra"><span>${p.icon}</span>
+        <strong><small>مغامرة كمان · نجوم للمتجر</small>${p.title}</strong><b>العب ←</b></button>`:''}
+    </section>`;
+  }
+  // What the daily math card on the home screen says.
+  function card(k,d){
+    const s=d.math.session,level=s?.level||k.levels.math,p=placeFor(k,level);
+    return {icon:p.icon,title:'مغامرة الحساب',sub:d.math.done?'تمّت المحطة 🏅':`${p.title} · ${num(s?.history.length||0)} من ${num(s?.size||1)}`};
+  }
+  function album(k){
+    const top=k.levels.math;
+    const cards=Array.from({length:top},(_,i)=>i+1).map(l=>{
+      const c=chapter(k,l),full=c.n>=STOPS,passed=!c.n&&l<top;
+      return `<div class="adv-badge ${full?'full':c.n||l===top?'':'empty'}"><span>${full?'🏆':passed?'✅':'🗺️'}</span>
+        <b>الفصل ${num(l)}</b><small>${esc(label(l))}</small>
+        <small>${passed?'عدّيت المستوى ده':`${num(Math.min(c.n,STOPS))} / ${num(STOPS)} · ⭐ ${num(c.stars)}`}</small></div>`;
+    }).reverse().join('');
+    return `<main class="adv" dir="rtl" lang="ar"><header><button data-act="toHome">→ رجوع</button><h1>🏅 مغامراتي</h1><span></span></header>
+      <p>كل فصل هو مستوى في الحساب. خلّص المحطات التسعة عشان تاخد الكاس.</p>
+      <div class="trail-album">${cards}</div>
+      ${k.legacyStops?`<p class="adv-chapter-note">🏅 ${num(k.legacyStops)} شارة من الرحلة الأولى</p>`:''}</main>`;
+  }
+  function done(k){
+    const r=UI.advDone;
+    if(!r||r.kid!==k.id){UI.screen='home';return screenHome()}
+    const p=places[r.place],full=r.bonus>0;
+    setTimeout(()=>typeof confetti==='function'&&confetti(),50);
+    return `<main class="adv adv-${p.id} adv-won" dir="rtl" lang="ar">
+      <section class="adv-world"><div class="adv-set">${scenery(p.id)}<span aria-hidden="true" class="adv-actor">${actors[p.id]}</span>
+        <div class="adv-field"><div class="adv-trophy"><span>${p.icon}</span><b>🏅 ${p.badge}</b></div></div></div></section>
+      <section class="adv-success">
+        <h2>خلّصت ${p.title}!</h2>
+        <div class="adv-earned" aria-label="${num(r.stars)} من 3 نجوم">${[1,2,3].map(i=>`<span class="${i<=r.stars?'on':''}">★</span>`).join('')}</div>
+        <p>+${num(r.stars)} ⭐ للمتجر${full?` · +${num(r.bonus)} ⭐ مكافأة الفصل`:''}</p>
+        ${full?`<h2>🏆 خلّصت الفصل ${num(r.level)}: ${esc(label(r.level))}!</h2>`:dots(r.n)}
+        <button class="cafe-go" data-act="toHome">كمّل ←</button>
+      </section><canvas class="confetti" id="confetti"></canvas></main>`;
+  }
+
+  // ---- answering ----
+  async function answer(value){
+    const k=curKid(),extra=UI.extra,get=()=>{const d=getDay(k);return extra?d.extra:d.math};
+    const m=get();
+    if(!m||m.done||UI.mathSaving||!m.session)return;
+    const level=m.session.level,p=placeFor(k,level),answered=m.session.history.length,tries=m.tries;
+    silence();
+    UI.input=String(value);
+    await checkMath();
+    const after=get();
+    if(!after||curKid()!==k)return;
+    if(after.session.history.length>answered){
+      if(after.done){
+        play(feedback(p,'done'));
+        const result=await award(k,level,after.session,places.indexOf(p));
+        if(result){UI.advDone={...result,kid:k.id};go('advDone')}
+      }else play(feedback(p,Math.random()<.5?'yes':'great'),clip(p,after.q));
+      heard=mathIdentity(after.q);
+    }else if(after.tries>tries)play(feedback(p,after.tries>=2?'help':'retry'));
+  }
+  // A finished stop moves the chapter on and pays stars. The write only lands
+  // while the stars total is still what this device read, so two devices
+  // paying at once can't lose each other's stars.
+  async function award(k,level,session,place){
+    const mistakes=MathSession.mistakes(session),stars=mistakes===0?3:mistakes<=2?2:1;
+    for(let attempt=0;attempt<3;attempt++){
+      const r=await sb.from('kids').select('stars,adventure_chapters').eq('id',k.id).single();
+      if(failed(r))return null;
+      const chapters={...(r.data.adventure_chapters||{})},c=chapters[level]||{n:0,stars:0};
+      const bonus=c.n===STOPS-1?CHAPTER_BONUS:0;
+      chapters[level]={n:c.n+1,stars:c.stars+stars};
+      const total=(r.data.stars||0)+stars+bonus;
+      const u=await sb.from('kids').update({stars:total,adventure_chapters:chapters}).eq('id',k.id).eq('stars',r.data.stars||0).select('id');
+      if(failed(u))return null;
+      if(u.data.length){
+        k.stars=total;k.chapters=chapters;
+        return {place,stars,bonus,level,n:c.n+1};
+      }
+    }
+    scheduleReload();
+    return null;
+  }
+  function handle(el){
+    const {op,n}=el.dataset,k=curKid();
+    if(op==='album'){sfx('tap');go('advAlbum');return}
+    const d=getDay(k),m=UI.extra?d.extra:d.math;
+    if(!m||m.done)return;
+    const p=placeFor(k,m.session.level);
+    if(op==='instruct'){play(clip(p,m.q));return}
+    if(op==='answer'){answer(+n);return}
+    if(op==='check'){
+      if(!UI.input){showToast('اكتب الرقم الأول.');return}
+      answer(+UI.input);
+    }
+  }
+
+  // ---- scenery ----
+  const actors={restaurant:'🧑‍🍳',vet:'🩺',space:'🚀',farm:'🚜',build:'🚧',bake:'🧑‍🍳',toys:'🧸',taxi:'🚕',market:'🛒'};
+  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const art={
+    restaurant:`<path fill="#fff2d6" d="M0 0H600V150H0Z"/><path fill="#e9584b" d="M0 0H600V34H0Z"/>
+      ${repeat(12,i=>`<path fill="${i%2?'#fff':'#e9584b'}" d="M${i*50} 34h50v18q-25 14-50 0Z"/>`)}
+      ${repeat(3,i=>`<g transform="translate(${70+i*190} 86)"><rect width="90" height="52" rx="10" fill="#8b5a3c"/><rect x="8" y="-10" width="74" height="12" rx="5" fill="#ffd166"/></g>`)}`,
+    vet:`<path fill="#fff" d="M0 39H105V192H0ZM495 39H600V192H495Z"/>
+      <path stroke="#a9e0d5" stroke-width="7" d="M0 95H105 M0 150H105 M495 95H600 M495 150H600"/>
+      <path fill="#f26470" d="M30 48h14v13h13v14H44v13H30V75H17V61h13z"/>
+      <g fill="#49b6b1"><rect x="16" y="113" width="26" height="32" rx="6"/><rect x="50" y="120" width="21" height="25" rx="5"/></g>
+      <path fill="none" stroke="#da676e" stroke-width="5" d="M505 71h15l6 -17 10 31 9 -18 7 4h38"/>`,
+    space:`<g class="adv-stars" fill="white">${repeat(38,i=>`<circle cx="${(i*83)%600}" cy="${(i*47)%190}" r="${1+i%3}"/>`)}</g>
+      <g transform="rotate(-21 60 74)"><circle cx="60" cy="74" r="36" fill="#eb819c"/><ellipse cx="60" cy="74" rx="58" ry="10" stroke="#ffdc85" stroke-width="7" fill="none"/></g>
+      <path fill="#847bd8" d="M0 196Q180 119 600 189V230H0Z"/>`,
+    farm:`<path fill="#75bf62" d="M0 100Q100 59 300 150Q516 55 600 98V240H0Z"/>
+      <path fill="#d6563c" d="M16 78L73 32 126 78V177H16Z"/><path d="M3 83L73 26 138 83" stroke="#70423b" stroke-width="12" fill="none"/>
+      <path d="M38 170V107H98V170M38 107L98 170M98 107L38 170" stroke="#fff4d4" stroke-width="6" fill="none"/>`,
+    build:`<path fill="#719bad" d="M0 63H43V95H83V151H489V102H570V65H600V230H0Z"/>
+      <path d="M52 184V24H244M19 40H246M49 26L6 40M52 24L106 41M75 26L130 41M105 26L165 41M143 26L200 41" stroke="#e49124" stroke-width="8" fill="none"/>
+      <path d="M169 42V74q-15 16-21 0" stroke="#334262" stroke-width="4" fill="none"/>`,
+    bake:`<path fill="#a04d37" d="M0 6H600V132H0Z"/><path fill="#653438" d="M0 18H600V111H0Z"/>
+      ${repeat(9,i=>`<g transform="translate(${i*70} 40)"><rect width="45" height="62" rx="10" fill="#fff1ce"/><rect y="-5" width="45" height="12" rx="4" fill="#ea7e94"/><circle cx="22" cy="32" r="13" fill="#e8ae62"/></g>`)}`,
+    toys:`<path fill="#9667c3" d="M0 124H600V138H0Z"/><path fill="none" stroke="#885eb5" stroke-width="3" d="M0 8Q300 85 600 8"/>
+      ${repeat(12,i=>`<path d="M${i*50} ${8+38*Math.sin(i*Math.PI/12)}l40 0-20 33Z" fill="${['#ff7599','#5ccabf','#ffd265'][i%3]}"/>`)}`,
+    taxi:`${repeat(12,i=>`<g transform="translate(${i*52} ${35+(i*29)%78})"><rect width="50" height="160" fill="${['#6788ad','#83aaca','#a7bed4'][i%3]}"/><path stroke="#fff2b1" stroke-width="13" stroke-dasharray="14 8" d="M6 21h40M6 45h40M6 69h40"/></g>`)}
+      <path fill="#425271" d="M0 168H600V230H0Z"/><path stroke="#fff" stroke-dasharray="26 14" stroke-width="4" d="M0 200H600"/>`,
+    market:`<path fill="#ffd885" d="M0 0H600V160H0Z"/>
+      ${repeat(15,i=>`<g transform="translate(${i*42} 30)" fill="${['#eb7369','#62bca6','#789bdd'][i%3]}"><rect width="30" height="43" rx="6"/><rect y="65" width="30" height="43" rx="6"/></g>`)}
+      <path stroke="#926850" stroke-width="12" d="M0 79H600M0 143H600"/>`
+  };
+  const scenery=id=>`<svg class="adv-art" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="var(--skyline)" d="M0 0H600V230H0Z"/><path fill="var(--ground)" d="M0 145H600V230H0Z"/>${art[id]}</svg>`;
+
+  return {on,places,STOPS,chapter,placeFor,label,text,clip,screen,home,card,album,done,handle,silence,answer};
+})();

@@ -71,7 +71,7 @@ const MathCurriculum=(()=>{
         ['ابدأ من طرف واحد وعدّ ببطء.','Start at one end and count slowly.'],
         ['أشر إلى كل صورة مرة واحدة وأنت تعدّ.','Point to each picture once as you count.'],
         ['عدّ مرة أخرى. آخر عدد تقوله هو العدد المطلوب.','Count again. The last number you say is the total.']
-      ],{vis:visual([count]),keys:level===1?3:level===2?5:0});
+      ],{vis:visual([count]),keys:level===1?3:level===2?5:0,parts:{t:'count',n:count}});
     }
     if(level===4){
       const a=int(1,position<4?4:9),b=int(a+1,position<4?5:10);
@@ -80,7 +80,7 @@ const MathCurriculum=(()=>{
         ['عدّ كل مجموعة على حدة.','Count each group separately.'],
         ['طابق كل صورة مع صورة من المجموعة الأخرى.','Pair one picture from each group.'],
         more?['أي مجموعة تبقى فيها صور إضافية؟','Which group has pictures left over?']:['أي مجموعة تنتهي أولًا؟','Which group runs out first?']
-      ],{vis:{...visual([x,y]),labels:[x,y]}});
+      ],{vis:{...visual([x,y]),labels:[x,y]},parts:{t:more?'more':'less',x,y}});
     }
     if(level===5||level===11||['tensStep','fives','twos'].includes(skill)){
       const step=({back:-1,tensStep:10,fives:5,twos:2})[skill]||1;
@@ -88,26 +88,26 @@ const MathCurriculum=(()=>{
       const stride=Math.abs(step),base=!variant&&level===11&&position===0?14:!variant&&level===5&&position===0?1:!variant&&level===16&&position===3?20:int(Math.ceil(low/stride),Math.floor(high/stride)-3)*stride;
       const seq=[0,1,2,3].map(i=>base+(step<0?3-i:i)*stride);
       const gap=challenge?1:skill==='first'?0:skill==='next'&&position!==0?3:position%2?1:2;
-      const answer=seq[gap];seq[gap]='?';
+      const answer=seq[gap],parts={t:'seq',seq:seq.slice(),gap,step};seq[gap]='?';
       const anchor=gap?seq[gap-1]:seq[1],delta=gap?step:-step;
       return equation('sequence',answer,seq.join(', '),[
         [step<0?'الأعداد تتناقص.':'الأعداد تتزايد.',step<0?'The numbers go down.':'The numbers go up.'],
         [`عدّ ${step<0?'للخلف':'للأمام'} بخطوات مقدارها ${stride}.`,`Count ${step<0?'back':'forward'} in steps of ${stride}.`],
         [`ابدأ من ${anchor} ثم ${delta<0?'اطرح':'أضف'} ${stride}.`,`Start at ${anchor} and ${delta<0?'subtract':'add'} ${stride}.`]
-      ]);
+      ],{parts});
     }
     if(level===16){
       const tens=int(1,9),ones=int(0,9),n=tens*10+ones;
       if(skill==='compose')return equation('add',n,`${tens*10} + ${ones} = ?`,[
         ['ابدأ بالعشرات.','Start with the tens.'],[`لديك ${tens} في خانة العشرات.`,`The tens digit is ${tens}.`],
         [`ضع ${ones} على يمين رقم العشرات.`,`Write ${ones} to the right of the tens digit.`]
-      ]);
+      ],{parts:{t:'compose',tens,ones}});
       const left=skill==='tens';
       return question('place',left?tens:ones,`ما رقم ${left?'العشرات':'الآحاد'} في العدد ${n}؟`,`What is the ${left?'tens':'ones'} digit in ${n}?`,[
         ['في العدد خانتان.','The number has two digits.'],
         ['كل عشرة تتكون من عشر وحدات.','Each ten is a group of ten ones.'],
         left?['انظر إلى الرقم على اليسار.','Look at the digit on the left.']:['انظر إلى الرقم على اليمين.','Look at the digit on the right.']
-      ]);
+      ],{parts:{t:left?'tens':'ones',n}});
     }
     if(level===12){
       const total=skill==='gap'?int(5,9):10,known=int(1,total-1),first=skill==='firstGap';
@@ -115,7 +115,7 @@ const MathCurriculum=(()=>{
         [`ابدأ من ${known} وعدّ حتى ${total}.`,`Count up from ${known} to ${total}.`],
         ['كل خانة فارغة تحتاج إلى نقطة.','Each empty space needs one dot.'],
         [`اطرح ${known} من ${total} لتجد الجزء الناقص.`,`Subtract ${known} from ${total} to find the missing part.`]
-      ],{support:{frame:total,filled:known}});
+      ],{support:{frame:total,filled:known},parts:{t:'missing',known,total}});
     }
     if(level>=19){
       const mult=level===19,second=skill==='twoStep'||skill==='shareThenAdd';
@@ -129,7 +129,7 @@ const MathCurriculum=(()=>{
           ['اعرف نصيب كل طفل أولًا.','Find each child’s share first.'],
           [`اقسم ${total} على ${factor}، ثم أضف النجوم الجديدة.`,`Divide ${total} by ${factor}, then add the new stars.`],
           [`نصيب كل طفل في البداية ${starsAr(groups)}. أضف ${extra}.`,`Each child started with ${groups} stars. Add ${extra}.`]
-        ],{support:{array:[groups,factor]}});
+        ],{support:{array:[groups,factor]},parts:{t:'shareAdd',total,factor,extra}});
       }
       if(second){
         const eaten=int(1,Math.min(total-1,9));
@@ -139,7 +139,7 @@ const MathCurriculum=(()=>{
           ['احسب عدد القطع في كل العلب أولًا.','Find the number of cookies in all the boxes first.'],
           [`اضرب ${groups} في ${factor} ثم اطرح ما أكله ${pet}.`,`Multiply ${groups} by ${factor}, then subtract what ${pet} ate.`],
           [`كان هناك ${total} في البداية. اطرح ${eaten}.`,`There were ${total} at first. Subtract ${eaten}.`]
-        ]);
+        ],{parts:{t:'twoStep',groups,factor,eaten}});
       }
       const picture={array:[groups,factor]},initial=skill.startsWith('groups')||skill.startsWith('share');
       const hints=mult?[
@@ -151,10 +151,11 @@ const MathCurriculum=(()=>{
         ['كل عمود مجموعة. عدّ النقاط في عمود واحد.','Each column is one group. Count the dots in one column.'],
         [`أي عدد إذا ضربته في ${factor} كان الناتج ${total}؟`,`What number times ${factor} makes ${total}?`]
       ];
-      const model=challenge?{support:picture}:{vis:picture};
+      const parts=mult?{t:'mul',groups,factor}:{t:'div',total,factor};
+      const model=challenge?{support:picture,parts}:{vis:picture,parts};
       if(initial||challenge)return mult?question('word',total,`في كل صف ${starsAr(factor)}. عدد الصفوف ${groups}. كم نجمة في المجموع؟`,`There are ${groups} rows of ${factor} stars. How many stars in all?`,hints,model)
         :question('word',groups,`نوزّع ${total} من النجوم بالتساوي على ${factor} من الأصدقاء. كم نجمة لكل صديق؟`,`Share ${total} stars equally among ${factor} friends. How many does each get?`,hints,model);
-      return equation(mult?'mul':'div',mult?total:groups,mult?`${groups} × ${factor} = ?`:`${total} ÷ ${factor} = ?`,hints,{support:picture});
+      return equation(mult?'mul':'div',mult?total:groups,mult?`${groups} × ${factor} = ?`:`${total} ÷ ${factor} = ?`,hints,{support:picture,parts});
     }
     return arithmetic(q,kid,int,em,variant,challenge);
   }
@@ -192,7 +193,7 @@ const MathCurriculum=(()=>{
     const vis=sub?{take:[a,b],em}:{groups:[a,b],op,em};
     const hints=arithmeticHints(a,b,sub,story);
     const text=`${a} ${op} ${b} = ?`;
-    Object.assign(q,{answer,hints,kind:sub?'sub':'add',prompt:text,prompt_ar:text});
+    Object.assign(q,{answer,hints,kind:sub?'sub':'add',prompt:text,prompt_ar:text,parts:{t:sub?'sub':'add',a,b}});
     if(story){
       const petDay=position%3===1;
       const who=petDay?kid.pet.name:kid.name;
