@@ -3,7 +3,8 @@ const Restaurant=(()=>{
   const food=[['🍔','برجر'],['🍕','بيتزا'],['🍟','بطاطس'],['🍊','عصير برتقان'],['🍦','آيس كريم'],['🍩','دونات'],['🍎','تفاحة'],['🥛','لبن'],['🍰','كيك']];
   const random=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
   const sum=a=>a.reduce((n,v)=>n+v,0);
-  const digits=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);
+  // Numbers show as 1, 2, 3 while the words stay Arabic.
+  const digits=n=>String(n);
   const money=n=>digits(n)+' ج';
   let shift,audio;
   const current=()=>shift.rounds[shift.index];
@@ -110,6 +111,15 @@ const Restaurant=(()=>{
   const item=id=>`<span role="img" aria-label="${food[id][1]}">${food[id][0]}</span>`;
   const groups=items=>[...new Set(items)].map(id=>[id,items.filter(v=>v===id).length]);
   const quantity=(id,n)=>`<bdi>${item(id)} × ${digits(n)}</bdi>`;
+  // Instructions are read by the instructions voice (sfx/adventures/cafe-*.mp3).
+  const sayButton=key=>`<button class="say-btn" ${act('instruct',key)} aria-label="اسمع المطلوب">🔊</button>`;
+  function instruct(key){
+    silence();
+    const voice=new Audio('sfx/adventures/cafe-'+key+'.mp3');
+    audio=voice;
+    voice.onended=()=>{if(audio===voice)silence()};
+    voice.play().catch(()=>{if(audio===voice)silence()});
+  }
   function staff(){
     const k=curKid();
     return `<div class="cafe-staff"><div><img alt="" src="${faceUrl(k,'happy')}"><span><svg viewBox="0 0 60 38" width="46" aria-hidden="true"><path d="M13 36L10 22C-4 19 4 1 18 9Q30 -6 42 9C57 1 64 21 50 22L47 36Z" fill="white" stroke="#bc966e" stroke-width="2"/><path d="M13 29H47M23 28L20 17M37 28L40 17" stroke="#e5cfba" stroke-width="3"/></svg></span></div>
@@ -118,7 +128,8 @@ const Restaurant=(()=>{
   }
   function counter(r){
     const count=r.kind==='count',hidden=count||r.kind==='divide';
-    return `<div class="cafe-tray"><strong>الصينيّة</strong>
+    return `<div class="cafe-ask">${sayButton('menu')}<span>دوس على الأكل اللي الزبون طلبه، وبعدين الطلب جاهز</span></div>
+    <div class="cafe-tray"><strong>الصينيّة</strong>
       ${r.tray.map((id,i)=>`<button ${act('remove',i)} aria-label="شيل ${food[id][1]}">${item(id)}<small>×</small></button>`).join('')||'<span>دوس على الأكل عشان تضيفه</span>'}
     </div>
     <div class="cafe-food">${food.map(([icon,label],i)=>`<button ${act('add',i)}><span>${icon}</span><b>${label}</b>${hidden?'':`<small>${money(r.prices[i])}</small>`}</button>`).join('')}</div>
@@ -127,7 +138,7 @@ const Restaurant=(()=>{
   function problem(r){
     switch(r.kind){
       case 'count':return 'كام حاجة على الصينيّة؟';
-      case 'ten':return 'معايا ١٠ جنيه، هيتبقّى كام؟';
+      case 'ten':return 'معايا 10 جنيه، هيتبقّى كام؟';
       case 'change':return `دفعت ${money(r.paid)}، الباقي كام؟`;
       case 'divide':return `دفعت ${money(r.total)}، الواحدة بكام؟`;
       default:return 'الحساب كام جنيه؟';
@@ -151,7 +162,7 @@ const Restaurant=(()=>{
       <div class="cafe-receipt"><b>طلب ${r.guest.name}</b>
         ${groups(r.items).map(([id,n])=>`<div>${quantity(id,n)} ${priced?`<span>الواحدة بـ ${money(r.prices[id])}</span>`:''}</div>`).join('')}
         ${r.kind==='change'&&r.items.length>1?`<div>المجموع <b>${money(r.total)}</b></div>`:''}
-        <strong>${problem(r)}</strong>
+        <strong class="cafe-ask">${sayButton(r.kind==='count'?'count':r.kind==='divide'?'divide':r.kind==='ten'||r.kind==='change'?'change':'sum')}${problem(r)}</strong>
         ${r.tries>=2?`<div class="cafe-hint">💡 ${hint(r)}</div>`:''}
       </div>
       <div class="cafe-machine"><output aria-live="polite" dir="ltr">${digits(r.input)||'؟'}</output>
@@ -161,10 +172,10 @@ const Restaurant=(()=>{
   function screen(){
     const r=current();
     const bar=`<header><button data-act="toHome" aria-label="رجوع">→</button><h1>مطعمي الصغير</h1>
-      <span>🛎️ ${digits(Math.min(5,shift.index+1))} من ٥</span></header>`;
+      <span>🛎️ ${digits(Math.min(5,shift.index+1))} من 5</span></header>`;
     if(!r)return `<main class="cafe" dir="rtl" lang="ar">${bar}<section class="cafe-end">
       <div>🏆</div><h2>تسلم إيدك يا شيف ${esc(curKid().name)}!</h2>
-      <p>خدمت ٥ زباين وجمعت ${money(shift.earned)} في درج المطعم.</p>${staff()}
+      <p>خدمت 5 زباين وجمعت ${money(shift.earned)} في درج المطعم.</p>${staff()}
       ${Adventures.nextButton()}
       <button data-act="toHome">رجوع للبيت</button></section><canvas class="confetti" id="confetti"></canvas></main>`;
     const paid=r.phase==='paid';
@@ -196,6 +207,7 @@ const Restaurant=(()=>{
     const r=current();
     if(!r)return;
     if(op==='replay'){say();return}
+    if(op==='instruct'){if(['menu','count','sum','change','divide'].includes(value))instruct(value);return}
     if(op==='next'&&r.phase==='paid'){
       silence();shift.index++;
       if(shift.index<5){

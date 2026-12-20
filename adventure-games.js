@@ -1,7 +1,8 @@
 // Every challenge is a serializable puzzle plus the child's current moves.
 // Only the controller advances the trail.
 const AdventureGames=(()=>{
-  const num=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);
+  // Numbers show as 1, 2, 3 while the words stay Arabic.
+  const num=n=>String(n);
   const rand=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
   function shuffle(a){
     for(let j=a.length-1;j>0;j--){const i=rand(0,j);[a[j],a[i]]=[a[i],a[j]]}
@@ -284,7 +285,7 @@ const AdventureGames=(()=>{
       case 'taxi':
         if(q.stop)return `<div class="adv-road" dir="ltr">${q.options.map((v,j)=>`<button class="${j===q.chosen?'miss':''}" ${action('choose',j)}>${num(v)}</button>`).join('')}</div>`;
         if(q.routes)return `<div class="adv-paths">${q.routes.map(v=>`<button ${action('choose',q.options.indexOf(v))}><span style="width:${v===q.answer?52:85}%"></span>${num(v)} كم</button>`).join('')}</div>`;
-        if(q.clock)return `<div class="adv-clock"><i style="transform:rotate(${30*q.clock}deg)"></i><b dir="ltr">${num(q.clock)}:٠٠</b></div>`;
+        if(q.clock)return `<div class="adv-clock"><i style="transform:rotate(${30*q.clock}deg)"></i><b dir="ltr">${num(q.clock)}:00</b></div>`;
         if(q.fare)return chip('🚕',amount(q.fare[0])+' / كم')+chip('📍',num(q.fare[1])+' كم');
         return q.trip.map(v=>chip('📍',num(v)+' كم')).join('');
       case 'market':

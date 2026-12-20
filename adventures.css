@@ -159,3 +159,9 @@
 @keyframes advBeat{25%,55%{transform:scale(1.2)}40%{transform:scale(1)}}
 @keyframes advRise{from{transform:scaleY(.15)}70%{transform:scaleY(1.1)}}
 @keyframes advGift{25%{transform:translateY(-8px) rotate(10deg)}75%{transform:rotate(-10deg)}}
+
+/* the instructions play button: tap to hear what to do */
+.say-btn{flex:none;width:46px;height:46px;border-radius:50%;background:#ffe397;box-shadow:0 3px #e0a92e;font-size:22px;display:grid;place-items:center;padding:0}
+.say-btn:active{transform:translateY(2px);box-shadow:0 1px #e0a92e}
+.adv-ask{display:flex;align-items:center;gap:10px}
+.adv-ask h2{flex:1;margin:0}

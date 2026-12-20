@@ -532,8 +532,8 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .playPair button:active{transform:scale(.95)}
 @media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="restaurant.css?v=4.4">
-<link rel="stylesheet" href="adventures.css?v=4.5">
+<link rel="stylesheet" href="restaurant.css?v=4.6">
+<link rel="stylesheet" href="adventures.css?v=4.6">
 </head>
 <body>
 <div id="app"></div>
@@ -546,10 +546,10 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="math-session.js?v=3.9"></script>
 <script src="costumes.js?v=4.2"></script>
 <script src="restaurant-orders.js?v=4.3"></script>
-<script src="restaurant.js?v=4.4"></script>
-<script src="adventure-lines.js?v=4.5"></script>
-<script src="adventure-games.js?v=4.4"></script>
-<script src="adventures.js?v=4.5"></script>
+<script src="restaurant.js?v=4.6"></script>
+<script src="adventure-lines.js?v=4.6"></script>
+<script src="adventure-games.js?v=4.6"></script>
+<script src="adventures.js?v=4.6"></script>
 <script src="together.js?v=4.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
@@ -718,13 +718,13 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.5'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.6'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}
 
 const kidFromRow=r=>({id:r.id,name:r.name,mathSize:r.math_size,progress:{ar:r.ar_progress||{},en:r.en_progress||{},math:r.math_progress||{}},levels:{ar:r.level_ar??1,en:r.level_en??1,math:r.level_math??1},pet:{type:r.pet_type,name:r.pet_name},snacks:r.snacks,stars:r.stars,streak:r.streak,
-  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:['paper','both'].includes(r.motivator)?r.motivator:'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{}});
+  lastCompleteDay:r.last_complete_day,retry:{ar:r.retry_ar||undefined,en:r.retry_en||undefined,enLevel:r.retry_en_level},days:{},motivator:['paper','both'].includes(r.motivator)?r.motivator:'pet',gender:r.gender==='girl'?'girl':'boy',starsSpent:r.stars_spent||0,owned:Array.isArray(r.owned)?r.owned:[],wearing:r.wearing&&typeof r.wearing==='object'?r.wearing:{},adventure:Adventures.fromRow(r)});
 const kidToRow=k=>({name:k.name,pet_type:k.pet.type,pet_name:k.pet.name,snacks:k.snacks||0,stars:k.stars||0,streak:k.streak||0,
   last_complete_day:k.lastCompleteDay||null,retry_ar:k.retry?.ar||null,retry_en:k.retry?.en||null,retry_en_level:k.retry?.enLevel??null});
 const dayFromRow=r=>({ar:{text:r.ar_text,level:r.ar_level,position:r.ar_position,credited:r.ar_credited,again:r.ar_again,done:r.ar_done},en:{text:r.en_text,level:r.en_level,position:r.en_position,credited:r.en_credited,again:r.en_again,done:r.en_done},revision:r.math_revision||0,extra:r.math_extra,math:{q:r.math,session:r.math_session,done:r.math_done,tries:r.math_session?Math.max(0,r.math_attempts.length-Number(r.math_done)):r.math_tries,attempts:Array.isArray(r.math_attempts)?r.math_attempts:[]},timing:r.timing&&typeof r.timing==='object'?r.timing:{}});
@@ -788,6 +788,7 @@ async function loadAll(){
   ]);
   for(const r of [kids,days,recs,set,full,hints]) if(r.error) throw r.error;
   if(kids.data.some(k=>!k.math_progress||!('math_size' in k)))throw new Error('Apply math-sessions.sql before using version 3.9');
+  if(kids.data.some(k=>!('adventure_n' in k)))throw new Error('Apply adventures.sql before using version 4.6');
   if(epoch!==mathEpoch){scheduleReload();return false}
   S.hints=hints.data.map(hintFromRow);
   S.album={};for(const d of full.data)(S.album[d.kid_id]=S.album[d.kid_id]||[]).push(d.day);
@@ -800,7 +801,7 @@ async function loadAll(){
 function scheduleReload(){
   clearTimeout(reloadTimer);
   reloadTimer=setTimeout(async()=>{
-    if(UI.mathSaving||mathWrites.size||UI.feed?.sharing){scheduleReload();return}
+    if(UI.mathSaving||mathWrites.size||UI.feed?.sharing||Adventures.busy()){scheduleReload();return}
     const before=UI.screen==='math'&&curKid()?.days[todayKey()]?.revision;
     try{if(await loadAll()===false)return}catch(e){return}
     if(UI.screen==='math'){

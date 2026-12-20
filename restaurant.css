@@ -92,3 +92,9 @@
 @keyframes cafeCoins{50%{transform:translateY(-13px) rotate(5deg)}}
 @keyframes cafePrint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes cafeDrop{from{transform:translateY(18px) scale(.5)}70%{transform:translateY(-4px)}}
+
+/* the instructions play button: tap to hear what to do */
+.say-btn{flex:none;width:46px;height:46px;border-radius:50%;background:#ffe397;box-shadow:0 3px #e0a92e;font-size:22px;display:grid;place-items:center;padding:0}
+.say-btn:active{transform:translateY(2px);box-shadow:0 1px #e0a92e}
+.cafe-ask{display:flex;align-items:center;gap:10px}
+div.cafe-ask{background:var(--card);border-radius:16px;padding:8px 12px;margin:12px 0 10px;font-weight:700}

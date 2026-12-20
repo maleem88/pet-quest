@@ -96,5 +96,14 @@ const AdventureLines={
     retry:'لحظة، نراجع الفاتورة تاني؟',
     help:'بصّ على كل حاجة لوحدها.',
     done:'كل الزباين مبسوطين! برافو عليك!'
+  },
+  // The restaurant's instructions, read by the instructions voice. Words only:
+  // the numbers change every order and are on the screen.
+  cafe:{
+    menu:'دوس على الأكل اللي الزبون طلبه عشان تحطّه على الصينيّة، وبعدين دوس الطلب جاهز.',
+    count:'عدّ الحاجات اللي على الصينيّة، واكتب العدد.',
+    sum:'اجمع أسعار الطلب، واكتب الحساب كام جنيه.',
+    change:'الزبون دفع فلوس أكتر من الحساب. احسب الباقي اللي هنرجّعه له.',
+    divide:'كل الحاجات بنفس السعر. احسب الواحدة بكام.'
   }
 };
