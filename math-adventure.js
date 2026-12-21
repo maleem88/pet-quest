@@ -5,53 +5,57 @@
 const MathAdventure=(()=>{
   // Numbers show as 1, 2, 3 while the words stay Arabic.
   const num=n=>String(n);
-  // item and holder: [one, many, emoji]; holder also says whether it is feminine.
+  // item and holder: [one, many, emoji]; holder also says whether it is
+  // feminine, itemF whether the item is, and two holds the words for 2 of each.
+  // add, sub and missing are [before the counted number, before the plain
+  // number, after it]. The on-screen text and Walaa's phrase clips both come
+  // from these, so what the kid reads is what they hear.
   const places=[
-    {id:'restaurant',icon:'🍔',title:'مطعمي الصغير',badge:'شيف',item:['ساندوتش','ساندوتشات','🍔'],holder:['صينية','صواني','🍽️',1],
+    {id:'restaurant',two:['ساندوتشين','صينيتين'],itemF:0,icon:'🍔',title:'مطعمي الصغير',badge:'شيف',item:['ساندوتش','ساندوتشات','🍔'],holder:['صينية','صواني','🍽️',1],
       where:'على الصينية',has:'عليها',inEach:'على كل صينية',each:'كل صينية عليها',seq:'أرقام الترابيزات',
-      add:(N,a,b)=>`الزبون طلب ${N(a)}، وبعدين طلب ${num(b)} كمان. الطلب كله كام؟`,
-      sub:(N,a,b)=>`عملنا ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`الطلب ${N(t)}، وجهّزنا ${num(k)}. ناقص كام؟`},
-    {id:'vet',icon:'🐾',title:'مستشفى الحيوانات',badge:'دكتور الحيوانات',item:['حيوان','حيوانات','🐶'],holder:['قفص','أقفاص','🏠',0],
+      add:['الزبون طلب','وبعدين طلب',' كمان. الطلب كله كام؟'],
+      sub:['عملنا','واتباع منهم','. فاضل كام؟'],
+      missing:['الطلب','وجهّزنا','. ناقص كام؟']},
+    {id:'vet',two:['حيوانين','قفصين'],itemF:0,icon:'🐾',title:'مستشفى الحيوانات',badge:'دكتور الحيوانات',item:['حيوان','حيوانات','🐶'],holder:['قفص','أقفاص','🏠',0],
       where:'في العيادة',has:'فيه',inEach:'في كل قفص',each:'كل قفص فيه',seq:'أرقام الأقفاص',
-      add:(N,a,b)=>`كان في العيادة ${N(a)}، وجه ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان في العيادة ${N(a)}، وخفّ منهم ${num(b)} وروّحوا. فاضل كام؟`,
-      missing:(N,k,t)=>`محتاجين نكشف على ${N(t)}، وكشفنا على ${num(k)}. فاضل كام؟`},
-    {id:'space',icon:'🚀',title:'رحلة الفضاء',badge:'رائد الفضاء',item:['نجمة','نجوم','⭐'],holder:['صاروخ','صواريخ','🚀',0],
+      add:['كان في العيادة','وجه',' كمان. بقوا كام؟'],
+      sub:['كان في العيادة','وخفّ منهم',' وروّحوا. فاضل كام؟'],
+      missing:['محتاجين نكشف على','وكشفنا على','. فاضل كام؟']},
+    {id:'space',two:['نجمتين','صاروخين'],itemF:1,icon:'🚀',title:'رحلة الفضاء',badge:'رائد الفضاء',item:['نجمة','نجوم','⭐'],holder:['صاروخ','صواريخ','🚀',0],
       where:'في السما',has:'فيه',inEach:'في كل صاروخ',each:'كل صاروخ ياخد',seq:'أرقام كود الصاروخ',
-      add:(N,a,b)=>`جمعنا ${N(a)}، ولقينا ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان معانا ${N(a)}، واستخدمنا ${num(b)} وقود للصاروخ. فاضل كام؟`,
-      missing:(N,k,t)=>`الخزّان محتاج ${N(t)}، وحطّينا ${num(k)}. ناقص كام؟`},
-    {id:'farm',icon:'🌻',title:'مزرعتي',badge:'مزارع',item:['تفاحة','تفاحات','🍎'],holder:['سلّة','سلال','🧺',1],
+      add:['جمعنا','ولقينا',' كمان. بقوا كام؟'],
+      sub:['كان معانا','واستخدمنا',' وقود للصاروخ. فاضل كام؟'],
+      missing:['الخزّان محتاج','وحطّينا','. ناقص كام؟']},
+    {id:'farm',two:['تفاحتين','سلّتين'],itemF:1,icon:'🌻',title:'مزرعتي',badge:'مزارع',item:['تفاحة','تفاحات','🍎'],holder:['سلّة','سلال','🧺',1],
       where:'على الشجرة',has:'فيها',inEach:'في كل سلّة',each:'كل سلّة فيها',seq:'أرقام صفوف الغيط',
-      add:(N,a,b)=>`قطفنا ${N(a)}، وبعدين قطفنا ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان على الشجرة ${N(a)}، وقطفنا ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`السلّة بتاخد ${N(t)}، وفيها ${num(k)}. ناقص كام؟`},
-    {id:'build',icon:'🏗️',title:'المهندس الصغير',badge:'مهندس',item:['طوبة','طوبات','🧱'],holder:['عربية','عربيات','🚚',1],
+      add:['قطفنا','وبعدين قطفنا',' كمان. بقوا كام؟'],
+      sub:['كان على الشجرة','وقطفنا','. فاضل كام؟'],
+      missing:['السلّة بتاخد','وفيها','. ناقص كام؟']},
+    {id:'build',two:['طوبتين','عربيتين'],itemF:1,icon:'🏗️',title:'المهندس الصغير',badge:'مهندس',item:['طوبة','طوبات','🧱'],holder:['عربية','عربيات','🚚',1],
       where:'في الحيطة',has:'شايلة',inEach:'كل عربية شايلة',each:'كل عربية تشيل',seq:'أرقام أدوار العمارة',
-      add:(N,a,b)=>`بنينا ${N(a)}، وبعدين حطّينا ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان معانا ${N(a)}، واستخدمنا ${num(b)} في الحيطة. فاضل كام؟`,
-      missing:(N,k,t)=>`الحيطة محتاجة ${N(t)}، وحطّينا ${num(k)}. ناقص كام؟`},
-    {id:'bake',icon:'🧁',title:'المخبز الصغير',badge:'خبّاز',item:['كب كيك','كب كيك','🧁'],holder:['علبة','علب','📦',1],
+      add:['بنينا','وبعدين حطّينا',' كمان. بقوا كام؟'],
+      sub:['كان معانا','واستخدمنا',' في الحيطة. فاضل كام؟'],
+      missing:['الحيطة محتاجة','وحطّينا','. ناقص كام؟']},
+    {id:'bake',two:['اتنين كب كيك','علبتين'],itemF:0,icon:'🧁',title:'المخبز الصغير',badge:'خبّاز',item:['كب كيك','كب كيك','🧁'],holder:['علبة','علب','📦',1],
       where:'في الصينية',has:'فيها',inEach:'في كل علبة',each:'كل علبة فيها',seq:'أرقام الطلبات',
-      add:(N,a,b)=>`خبزنا ${N(a)}، وبعدين خبزنا ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`خبزنا ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`الطلب ${N(t)}، وجهّزنا ${num(k)}. ناقص كام؟`},
-    {id:'toys',icon:'🧸',title:'محل الألعاب',badge:'خبير الهدايا',item:['لعبة','لعب','🧸'],holder:['رف','رفوف','🗄️',0],
+      add:['خبزنا','وبعدين خبزنا',' كمان. بقوا كام؟'],
+      sub:['خبزنا','واتباع منهم','. فاضل كام؟'],
+      missing:['الطلب','وجهّزنا','. ناقص كام؟']},
+    {id:'toys',two:['لعبتين','رفّين'],itemF:1,icon:'🧸',title:'محل الألعاب',badge:'خبير الهدايا',item:['لعبة','لعب','🧸'],holder:['رف','رفوف','🗄️',0],
       where:'على الرف',has:'عليه',inEach:'على كل رف',each:'كل رف عليه',seq:'أرقام الرفوف',
-      add:(N,a,b)=>`كان في المحل ${N(a)}، ووصل ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان في المحل ${N(a)}، واتباع منهم ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`الرف بياخد ${N(t)}، وعليه ${num(k)}. ناقص كام؟`},
-    {id:'taxi',icon:'🚕',title:'سواق التاكسي',badge:'كابتن',item:['راكب','ركّاب','🧍'],holder:['تاكسي','تاكسيات','🚕',0],
+      add:['كان في المحل','ووصل',' كمان. بقوا كام؟'],
+      sub:['كان في المحل','واتباع منهم','. فاضل كام؟'],
+      missing:['الرف بياخد','وعليه','. ناقص كام؟']},
+    {id:'taxi',two:['راكبين','اتنين تاكسي'],itemF:0,icon:'🚕',title:'سواق التاكسي',badge:'كابتن',item:['راكب','ركّاب','🧍'],holder:['تاكسي','تاكسيات','🚕',0],
       where:'على المحطة',has:'فيه',inEach:'في كل تاكسي',each:'كل تاكسي فيه',seq:'أرقام المحطات',
-      add:(N,a,b)=>`ركب معانا ${N(a)}، وفي المحطة اللي بعدها ركب ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان معانا ${N(a)}، ونزل ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`محتاجين نوصّل ${N(t)}، ووصّلنا ${num(k)}. فاضل كام؟`},
-    {id:'market',icon:'🛒',title:'السوبر ماركت',badge:'كاشير',item:['برتقانة','برتقانات','🍊'],holder:['كيس','أكياس','🛍️',0],
+      add:['ركب معانا','وفي المحطة اللي بعدها ركب',' كمان. بقوا كام؟'],
+      sub:['كان معانا','ونزل','. فاضل كام؟'],
+      missing:['محتاجين نوصّل','ووصّلنا','. فاضل كام؟']},
+    {id:'market',two:['برتقانتين','كيسين'],itemF:1,icon:'🛒',title:'السوبر ماركت',badge:'كاشير',item:['برتقانة','برتقانات','🍊'],holder:['كيس','أكياس','🛍️',0],
       where:'في الكيس',has:'فيه',inEach:'في كل كيس',each:'كل كيس فيه',seq:'أرقام الممرات',
-      add:(N,a,b)=>`حطّينا في العربية ${N(a)}، وبعدين ${num(b)} كمان. بقوا كام؟`,
-      sub:(N,a,b)=>`كان على الرف ${N(a)}، واشترينا ${num(b)}. فاضل كام؟`,
-      missing:(N,k,t)=>`الليستة فيها ${N(t)}، وأخدنا ${num(k)}. ناقص كام؟`}
+      add:['حطّينا في العربية','وبعدين',' كمان. بقوا كام؟'],
+      sub:['كان على الرف','واشترينا','. فاضل كام؟'],
+      missing:['الليستة فيها','وأخدنا','. ناقص كام؟']}
   ];
   const STOPS=places.length,CHAPTER_BONUS=5;
   const on=k=>k?.mathMode==='adventure';
@@ -62,6 +66,7 @@ const MathAdventure=(()=>{
   const many=([one,pl],n)=>n>=3&&n<=10?pl:one;
   const counter=list=>n=>`${num(n)} ${many(list,n)}`;
   const shared=['compose','tens','ones','twoStep','shareAdd'];
+  const story=([x,y,z],counted,n)=>`${x} ${counted}، ${y} ${num(n)}${z}`;
   // The question in the place's words, with its numbers.
   function words(p,q){
     const s=q.parts,N=counter(p.item),H=counter(p.holder),[one,pl]=p.item,f=p.holder[3];
@@ -69,9 +74,9 @@ const MathAdventure=(()=>{
       case 'count':return `كام ${one} ${p.where}؟`;
       case 'more':case 'less':return `أنهي ${p.holder[0]} ${p.has} ${pl} ${s.t==='more'?'أكتر':'أقل'}؟`;
       case 'seq':return `${p.seq} ماشية بالترتيب. أنهي رقم ناقص؟`;
-      case 'add':return p.add(N,s.a,s.b);
-      case 'sub':return p.sub(N,s.a,s.b);
-      case 'missing':return p.missing(N,s.known,s.total);
+      case 'add':return story(p.add,N(s.a),s.b);
+      case 'sub':return story(p.sub,N(s.a),s.b);
+      case 'missing':return story(p.missing,N(s.total),s.known);
       case 'mul':return `${H(s.groups)}، ${p.inEach} ${N(s.factor)}. كلهم كام؟`;
       case 'div':return `وزّع ${N(s.total)} على ${H(s.factor)} بالتساوي. ${p.each} كام؟`;
       case 'compose':return `${H(s.tens)}، ${p.inEach} 10، وكمان ${N(s.ones)} لوحدهم. كلهم كام؟`;
@@ -88,6 +93,55 @@ const MathAdventure=(()=>{
     if(!t)return null;
     return shared.includes(t)?`sfx/math-adv/any-${t}.mp3`:`sfx/math-adv/${p.id}-${t}.mp3`;
   };
+
+  // ---- the whole question, spoken ----
+  // Walaa's phrase clips with number clips between them (numbers and shared
+  // pieces in math-adventure-say.js, each place's pieces from phrases()).
+  const SAY='sfx/say/';
+  // The phrase clips a place needs, by name, as math-adventure-say.mjs records them.
+  const bare=t=>t.replace(/^[\s.،]+/,'');
+  function phrases(p){
+    const ask=t=>words(p,{parts:{t}});
+    return {
+      count:ask('count'),more:ask('more'),less:ask('less'),seq:`${p.seq} ماشية بالترتيب.`,
+      add1:p.add[0],add2:p.add[1],add3:bare(p.add[2]),
+      sub1:p.sub[0],sub2:p.sub[1],sub3:bare(p.sub[2]),
+      miss1:p.missing[0],miss2:p.missing[1],miss3:bare(p.missing[2]),
+      inEach:p.inEach,div2:`بالتساوي. ${p.each} كام؟`,eachNow:`${p.each} كام دلوقتي؟`,
+      'item-one':p.item[0],'item-two':p.two[0],'item-many':p.item[1],
+      'holder-one':p.holder[0],'holder-two':p.two[1],'holder-many':p.holder[1]
+    };
+  }
+  const said=n=>`${SAY}num-${n}.mp3`;
+  function talk(p,q){
+    const s=q.parts;
+    if(!s)return null;
+    const P=k=>`${SAY}${p.id}-${k}.mp3`,A=k=>`${SAY}any-${k}.mp3`;
+    // A number with its noun, the way it's said: "ساندوتش واحد", "ساندوتشين",
+    // "تلات ساندوتشات", "حداشر ساندوتش".
+    const counted=(n,noun,feminine)=>n===1?[P(noun+'-one'),A(feminine?'wahda':'wahed')]
+      :n===2?[P(noun+'-two')]
+      :n>=3&&n<=10?[`${SAY}num-short-${n}.mp3`,P(noun+'-many')]
+      :[said(n),P(noun+'-one')];
+    const N=n=>counted(n,'item',p.itemF),H=n=>counted(n,'holder',p.holder[3]);
+    switch(s.t){
+      case 'count':case 'more':case 'less':return [P(s.t)];
+      case 'seq':return [P('seq'),...s.seq.map((v,j)=>j===s.gap?A('blank'):said(v)),A('which')];
+      case 'add':return [P('add1'),...N(s.a),P('add2'),said(s.b),P('add3')];
+      case 'sub':return [P('sub1'),...N(s.a),P('sub2'),said(s.b),P('sub3')];
+      case 'missing':return [P('miss1'),...N(s.total),P('miss2'),said(s.known),P('miss3')];
+      case 'mul':return [...H(s.groups),P('inEach'),...N(s.factor),A('all')];
+      case 'div':return [A('share'),...N(s.total),A('on'),...H(s.factor),P('div2')];
+      case 'compose':return [...H(s.tens),P('inEach'),said(10),A('andAlso'),...N(s.ones),A('alone')];
+      case 'tens':case 'ones':return [A('inNumber'),said(s.n),A(s.t+'Ask')];
+      case 'twoStep':return [...H(s.groups),P('inEach'),...N(s.factor),A('gone'),said(s.eaten),A('left')];
+      case 'shareAdd':return [A('shared'),...N(s.total),A('on'),...H(s.factor),A('thenAdd'),said(s.extra),A(p.holder[3]?'inEachF':'inEachM'),P('eachNow')];
+    }
+    return null;
+  }
+  // What 🔊 plays: the whole question; questions saved before 4.7 have no
+  // parts, so they get the instruction line.
+  const reading=(p,q)=>talk(p,q)||[clip(p,q)];
 
   // ---- pictures ----
   const chip=(symbol,caption='')=>`<div class="adv-chip"><span>${symbol}</span>${caption!==''?`<b dir="ltr">${caption}</b>`:''}</div>`;
@@ -143,13 +197,13 @@ const MathAdventure=(()=>{
   }
   function play(...files){
     silence();
-    queue=files.filter(Boolean);
+    // Load every clip first so the joins don't wait on the network.
+    queue=files.flat().filter(Boolean).map(f=>{const a=new Audio(f);a.preload='auto';return a});
     next();
   }
   function next(){
-    const file=queue.shift();
-    if(!file)return;
-    const a=voice=new Audio(file);
+    const a=voice=queue.shift();
+    if(!a)return;
     a.onplaying=()=>{if(voice===a)document.querySelector('.adv-guide')?.classList.add('adv-talking')};
     a.onended=()=>{if(voice!==a)return;document.querySelector('.adv-talking')?.classList.remove('adv-talking');voice=null;next()};
     a.play().catch(()=>{if(voice===a){voice=null;next()}});
@@ -161,7 +215,7 @@ const MathAdventure=(()=>{
     const id=mathIdentity(q);
     if(id===heard)return;
     heard=id;
-    setTimeout(()=>{if(heard===id&&!voice)play(clip(p,q))},250);
+    setTimeout(()=>{if(heard===id&&!voice)play(reading(p,q))},250);
   }
 
   // ---- screens ----
@@ -266,7 +320,7 @@ const MathAdventure=(()=>{
         play(feedback(p,'done'));
         const result=await award(k,level,after.session,places.indexOf(p));
         if(result){UI.advDone={...result,kid:k.id};go('advDone')}
-      }else play(feedback(p,Math.random()<.5?'yes':'great'),clip(p,after.q));
+      }else play(feedback(p,Math.random()<.5?'yes':'great'),reading(p,after.q));
       heard=mathIdentity(after.q);
     }else if(after.tries>tries)play(feedback(p,after.tries>=2?'help':'retry'));
   }
@@ -298,7 +352,7 @@ const MathAdventure=(()=>{
     const d=getDay(k),m=UI.extra?d.extra:d.math;
     if(!m||m.done)return;
     const p=placeFor(k,m.session.level);
-    if(op==='instruct'){play(clip(p,m.q));return}
+    if(op==='instruct'){play(reading(p,m.q));return}
     if(op==='answer'){answer(+n);return}
     if(op==='check'){
       if(!UI.input){showToast('اكتب الرقم الأول.');return}
@@ -340,5 +394,5 @@ const MathAdventure=(()=>{
   const scenery=id=>`<svg class="adv-art" viewBox="0 0 600 230" preserveAspectRatio="none" aria-hidden="true">
       <path fill="var(--skyline)" d="M0 0H600V230H0Z"/><path fill="var(--ground)" d="M0 145H600V230H0Z"/>${art[id]}</svg>`;
 
-  return {on,places,STOPS,chapter,placeFor,label,text,clip,screen,home,card,album,done,handle,silence,answer};
+  return {on,places,STOPS,chapter,placeFor,label,text,clip,talk,phrases,play,screen,home,card,album,done,handle,silence,answer};
 })();
