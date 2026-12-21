@@ -108,8 +108,62 @@ const Toddler=(()=>{
   // ---- sound ----
   let voice=null,run=0,talk=0,said='';
   const src=f=>f.includes('/')?f:SND+f+'.mp3';
-  function stopVoice(){talk++;if(voice){voice.onended=voice.onerror=null;voice.pause();voice=null}}
-  function silence(){run++;stopVoice();clearTimeout(holdTimer)}
+  function stopVoice(){talk++;if(voice){voice.onended=voice.onerror=null;voice.pause();voice=null}if(funny){try{funny.stop()}catch(e){}funny=null}}
+  function silence(){run++;stopVoice();micOff();clearTimeout(holdTimer)}
+
+  // ---- the pet repeats the toddler in a funny voice ----
+  // During the toddler's turn the mic listens; once they've said something
+  // and gone quiet, the pet plays it back higher and faster. The sound only
+  // lives in this page's memory for those seconds: never saved or sent.
+  // The mic is opened for each turn and closed right after, so phones don't
+  // turn the speaker down while it's on. If the mic is refused, the turn just
+  // waits three seconds as before.
+  let ctx=null,funny=null,mic=null,micRefused=false;
+  function audioReady(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){ctx=null}}
+  function micOff(){if(!mic)return;try{mic.rec&&mic.rec.state!=='inactive'&&mic.rec.stop()}catch(e){}mic.stream.getTracks().forEach(t=>t.stop());try{mic.src.disconnect()}catch(e){}mic=null}
+  async function hearKid(live){
+    if(micRefused||!ctx||!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){await wait(3000);return null}
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+    catch(e){micRefused=true;await wait(3000);return null}
+    if(!live()){stream.getTracks().forEach(t=>t.stop());return null}
+    const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);
+    let rec;try{rec=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());await wait(3000);return null}
+    mic={stream,src,rec};
+    const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>{rec.onstop=r});
+    rec.start();
+    const buf=new Float32Array(an.fftSize),t0=Date.now();let spoke=0,last=0;
+    // Wait up to 3 s for a voice; once heard, stop after 0.7 s of quiet (6 s at most).
+    while(live()&&mic){
+      await wait(50);
+      an.getFloatTimeDomainData(buf);let sum=0;for(const v of buf)sum+=v*v;
+      const now=Date.now()-t0,loud=Math.sqrt(sum/buf.length)>0.03;
+      if(loud){if(!spoke)spoke=now;last=now}
+      if(!spoke&&now>3000)break;
+      if(spoke&&now-last>700&&now-spoke>250)break;
+      if(now>6000)break;
+    }
+    try{rec.state!=='inactive'&&rec.stop()}catch(e){}
+    await Promise.race([stopped,wait(800)]);
+    micOff();
+    if(!live()||!spoke||!chunks.length)return null;
+    try{const audio=await ctx.decodeAudioData(await new Blob(chunks,{type:rec.mimeType||'audio/webm'}).arrayBuffer());return {audio,from:Math.max(0,(spoke-200)/1000)}}
+    catch(e){return null}
+  }
+  function playFunny({audio,from}){
+    stopVoice();
+    return new Promise(done=>{
+      try{
+        const s=funny=ctx.createBufferSource(),g=ctx.createGain(),rate=1.6;
+        s.buffer=audio;s.playbackRate.value=rate;g.gain.value=1.5;
+        s.connect(g).connect(ctx.destination);
+        s.onended=()=>{if(funny===s)funny=null;done()};
+        s.start(0,Math.min(from,audio.duration));
+        setTimeout(done,Math.max(0,audio.duration-from)/rate*1000+400);
+      }catch(e){done()}
+    });
+  }
   // Plays clips one after another; resolves true if nothing cut it short.
   function speak(...files){
     stopVoice();const mine=talk;
@@ -182,7 +236,7 @@ const Toddler=(()=>{
     if(kind==='hear'){const pool=animals.slice().sort(()=>r()-.5);t.items=pool.slice(0,st===1?4:6);t.heard=new Set();t.taps=0}
     if(kind==='find'){const pool=things.filter(x=>x[6]<=st).sort(()=>r()-.5);t.pool=pool;t.round=0;t.choices=st===1?2:3;t.r=r}
     if(kind==='count'){const n=st===1?3:5;t.n=n;t.popped=0;t.spots=(n===3?[[10,30],[40,150],[68,40]]:[[6,20],[30,140],[52,30],[74,150],[40,250]])}
-    UI.tod=t;sfx('tap');go('toddler');
+    UI.tod=t;sfx('tap');audioReady();go('toddler');
   }
 
   // Runs once the game screen is on the page.
@@ -219,11 +273,19 @@ const Toddler=(()=>{
       g.again=stage?[`${g.kind}-${id}-word`,'say',`${g.kind}-${id}-word`]:[`${g.kind}-${id}-letter`,'say',`${g.kind}-${id}-sound`];
       if(!await speak(g.again)&&!live())return;
       if(!live())return;
-      // The child's turn: the pet listens for three seconds.
+      // The child's turn: the pet listens, then repeats them in a funny voice.
       line.textContent=L('دورك! 👂','Your turn! 👂');
       listen.innerHTML=`<div class="tod-pet">${petOf(k,'happy')}</div><div class="tod-ear"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg>👂</div>`;
-      await wait(3000);
+      const heard=await hearKid(live);
       if(!live())return;
+      if(heard){
+        line.textContent=L('بيقلّدك! 😂','Copying you! 😂');
+        listen.querySelector('.tod-ear')?.remove();
+        const pet=listen.querySelector('.tod-pet');pet?.classList.add('tod-talk');
+        await playFunny(heard);
+        pet?.classList.remove('tod-talk');
+        if(!live())return;
+      }
       line.textContent=L('برافو! 👏','Well done! 👏');
       listen.querySelector('.tod-pet')?.classList.add('tod-jump');
       sfx('yay');

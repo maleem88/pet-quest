@@ -56,3 +56,5 @@
 @keyframes todring{to{stroke-dashoffset:283}}
 @keyframes todfall{to{transform:translateY(560px) rotate(540deg)}}
 @media (prefers-reduced-motion: reduce){.tod-balloon,.tod-pick.glow{animation:none}}
+.tod-talk{animation:todtalk .18s ease-in-out infinite alternate}
+@keyframes todtalk{from{transform:scale(1,1)}to{transform:scale(1.06,.94) translateY(3px)}}
