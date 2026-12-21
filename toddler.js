@@ -2,7 +2,9 @@
 // A day is up to three short games, one per subject: say-after-me Arabic
 // letters, say-after-me English letters, and one of three math games. Nothing
 // is recorded and no answer is wrong. Each game ends by feeding the pet; after
-// the day's games the pet sleeps until tomorrow.
+// the day's games the toddler can keep playing as long as they like: every
+// replay brings the next letters, other animals and other pictures, and ends
+// with a cheer instead of a snack, so the pet still grows from the day's games.
 // Voices (sfx/toddler, recorded by toddler-voices.mjs): Walaa teaches, Nesma
 // cheers, Bella says the English letters and words. Counting reuses Walaa's
 // number clips in sfx/say.
@@ -95,10 +97,13 @@ const Toddler=(()=>{
   const isDone=(k,id)=>doneToday(k).includes(id);
   const count=k=>{const d=doneToday(k);return games(k).filter(g=>d.includes(g.id)).length};
   const finished=k=>count(k)===games(k).length;
-  const mood=k=>finished(k)?'sleepy':count(k)?'happy':'hungry';
+  const mood=k=>count(k)?'happy':'hungry';
   const album=k=>prog(k).full;
   // One new letter a day, plus the one from three days ago.
-  function letters(k,list){const n=dayNo(k),out=[list[n%list.length]];if(n>=3)out.push(list[(n-3)%list.length]);return out}
+  function letters(k,list,more=0){const n=dayNo(k)+more,out=[list[n%list.length]];if(n>=3)out.push(list[(n-3)%list.length]);return out}
+  // Replays today, per kid: new content each time. Kept on this device only.
+  const replays={};
+  const replayKey=(k,id)=>k.id+'|'+today()+'|'+id;
 
   // ---- sound ----
   let voice=null,run=0,talk=0,said='';
@@ -128,8 +133,8 @@ const Toddler=(()=>{
   function holdBtn(act,label,icon){return `<button class="iconbtn tod-hold" data-hold="${act}" aria-label="${label}"><i></i><span>${icon}</span></button>`}
   function home(k){
     const feedNow=UI.feed&&UI.feed.kid===k.id,food=foodOf(k),pn=esc(petName(k)),done=doneToday(k),rest=finished(k);
-    const m=feedNow?'hungry':rest?'sleepy':'happy',lvl=petLevel(k);
-    const say=feedNow?L(`دوس على ${food}!`,`Tap the ${food}!`):rest?L('خلّصنا لعب النهارده 💤 نلعب تاني بكرة','All done for today 💤 More tomorrow'):L('يلا نلعب!',"Let's play!");
+    const m=feedNow?'hungry':'happy',lvl=petLevel(k);
+    const say=feedNow?L(`دوس على ${food}!`,`Tap the ${food}!`):rest?L('برافو! نلعب تاني؟ 🎈','Well done! Play again? 🎈'):L('يلا نلعب!',"Let's play!");
     return `<div class="wrap tod">
       <div class="topbar">${holdBtn('toProfiles',L('اضغط مطوّلًا لتغيير المتعلّم','Press and hold to switch learner'),ic('back'))}
         <div class="who">${esc(k.name)}</div><div class="spacer"></div>${dots(k)}</div>
@@ -143,7 +148,7 @@ const Toddler=(()=>{
           <div class="petinfo"><span class="petname">${pn}</span><span class="lvl">${L('المستوى','Level')} ${lvl} · ${(isAr()?STAGE_AR:STAGE_NAMES)[stageOf(lvl)]}</span></div>
           ${roomNextHtml(k)}
         </section>
-        ${feedNow||rest?'':`<section class="tod-games">${games(k).map(g=>`<button class="tod-game ${done.includes(g.id)?'done':''}" data-act="tod" data-op="open" data-g="${g.id}" aria-label="${L(...NAME[g.kind])}">${ICON[g.kind]}</button>`).join('')}</section>`}
+        ${feedNow?'':`<section class="tod-games">${games(k).map(g=>`<button class="tod-game ${done.includes(g.id)?'done':''}" data-act="tod" data-op="open" data-g="${g.id}" aria-label="${L(...NAME[g.kind])}">${ICON[g.kind]}</button>`).join('')}</section>`}
       </div>
     </div>`;
   }
@@ -167,13 +172,16 @@ const Toddler=(()=>{
   // Sets up today's game and opens it.
   function open(k,id){
     const g=games(k).find(x=>x.id===id);
-    if(!g||doneToday(k).includes(id))return;
-    const r=rng(hash(k.id+today()+id)),st=step(k);
-    const t={id,kind:g.kind,found:{},started:false};
-    if(g.kind==='ar'||g.kind==='en')t.items=letters(k,g.kind==='ar'?arabic:english);
-    if(g.kind==='hear'){const pool=animals.slice().sort(()=>r()-.5);t.items=pool.slice(0,st===1?4:6);t.heard=new Set();t.taps=0}
-    if(g.kind==='find'){const pool=things.filter(x=>x[6]<=st).sort(()=>r()-.5);t.pool=pool;t.round=0;t.choices=st===1?2:3;t.r=r}
-    if(g.kind==='count'){const n=st===1?3:5;t.n=n;t.popped=0;t.spots=(n===3?[[10,30],[40,150],[68,40]]:[[6,20],[30,140],[52,30],[74,150],[40,250]])}
+    if(!g)return;
+    // Played already today: a replay, with the next letters or another math game.
+    const more=doneToday(k).includes(id)?(replays[replayKey(k,id)]=(replays[replayKey(k,id)]||0)+1):0;
+    const kind=more&&id==='math'?MATH[(dayNo(k)+more)%3]:g.kind;
+    const r=rng(hash(k.id+today()+id+more)),st=step(k);
+    const t={id,kind,more,found:{},started:false};
+    if(kind==='ar'||kind==='en')t.items=letters(k,kind==='ar'?arabic:english,more);
+    if(kind==='hear'){const pool=animals.slice().sort(()=>r()-.5);t.items=pool.slice(0,st===1?4:6);t.heard=new Set();t.taps=0}
+    if(kind==='find'){const pool=things.filter(x=>x[6]<=st).sort(()=>r()-.5);t.pool=pool;t.round=0;t.choices=st===1?2:3;t.r=r}
+    if(kind==='count'){const n=st===1?3:5;t.n=n;t.popped=0;t.spots=(n===3?[[10,30],[40,150],[68,40]]:[[6,20],[30,140],[52,30],[74,150],[40,250]])}
     UI.tod=t;sfx('tap');go('toddler');
   }
 
@@ -183,7 +191,7 @@ const Toddler=(()=>{
     if(!k||!on(k))return;
     if(UI.screen==='home'){
       const feedNow=UI.feed&&UI.feed.kid===k.id;
-      const key=feedNow?'feed':finished(k)?'sleep':'hi';
+      const key=feedNow?'feed':'hi';
       if(said!==key+k.id+today()){said=key+k.id+today();speak(key)}
       return;
     }
@@ -292,9 +300,15 @@ const Toddler=(()=>{
     if(UI.tod!==g)return;
     const t=prog(k),day=today();
     if(t.day!==day){t.day=day;t.done=[];t.days++}
-    if(t.done.includes(g.id)){UI.tod=null;go('home');return}
-    t.done.push(g.id);
     for(const [w,n] of Object.entries(g.found))t.found[w]=Math.min(999,(t.found[w]||0)+n);
+    // A replay: the words found still count, but no snack, so the pet grows
+    // from the day's games only.
+    if(t.done.includes(g.id)){
+      k.toddler=t;
+      if(Object.keys(g.found).length)sb.from('kids').update({toddler:t}).eq('id',k.id).then(failed);
+      UI.tod=null;sfx('yay');go('home');speak(yay());return;
+    }
+    t.done.push(g.id);
     const before=petLevel(k),st0=stageOf(before);
     k.snacks=(k.snacks||0)+1;
     const after=petLevel(k);
@@ -330,14 +344,14 @@ const Toddler=(()=>{
     const b=(value,label)=>`<button type="button" aria-pressed="${v===value}" data-act="tod" data-op="age" data-id="${id}" data-k="${value}">${label}</button>`;
     return `<div class="mathWork"><strong>${L('العمر','Age group')}</strong>
       <div class="pillrow" role="group" aria-label="${L('العمر','Age group')}">${b('toddler',L('🧸 صغير (2–3)','🧸 Toddler (2–3)'))}${b('kid',L('🎒 طفل (4+)','🎒 Kid (4+)'))}</div>
-      <small>${L('الصغير يلعب 3 ألعاب قصيرة يوميًا مع الحروف والأرقام، بلا تسجيل ولا إجابات خاطئة. عند التحويل إلى طفل يبدأ من المستوى الذي تختاره ويبقى الحيوان كما هو.','Toddlers play up to 3 short games a day with letters and numbers: no recording, no wrong answers. Switching to Kid starts at the levels you pick and keeps the pet.')}</small></div>`;
+      <small>${L('الصغير يلعب ألعاب قصيرة مع الحروف والأرقام على قد ما يحب، بلا تسجيل ولا إجابات خاطئة. عند التحويل إلى طفل يبدأ من المستوى الذي تختاره ويبقى الحيوان كما هو.','Toddlers play short letter and number games as long as they like: no recording, no wrong answers. Switching to Kid starts at the levels you pick and keeps the pet.')}</small></div>`;
   }
   function settings(k){
     const id=k.id||'',n=k.toddlerGames||3,en=!!k.toddlerEnglish;
     const g=v=>`<button type="button" aria-pressed="${n===v}" data-act="tod" data-op="games" data-id="${id}" data-k="${v}">${v}</button>`;
     const e=(v,label)=>`<button type="button" aria-pressed="${en===v}" data-act="tod" data-op="english" data-id="${id}" data-k="${v?1:0}">${label}</button>`;
-    return `<div class="mathWork"><strong>${L('ألعاب في اليوم','Games a day')}</strong><div class="pillrow" role="group">${g(1)}${g(2)}${g(3)}</div>
-        <small>${L('لعبة لكل مادة. لو اخترت أقل من 3 تتبدّل المواد يوميًا.','One per subject. With fewer than 3, the subjects take turns day by day.')}</small></div>
+    return `<div class="mathWork"><strong>${L('ألعاب تأكّل الحيوان يوميًا','Games that feed the pet each day')}</strong><div class="pillrow" role="group">${g(1)}${g(2)}${g(3)}</div>
+        <small>${L('لعبة لكل مادة. بعدها يقدر يكمّل لعب على قد ما يحب بحروف وصور جديدة، من غير وجبات زيادة. لو اخترت أقل من 3 تتبدّل المواد يوميًا.','One per subject. After that they can keep playing as long as they like, with new letters and pictures but no extra snacks. With fewer than 3, the subjects take turns day by day.')}</small></div>
       <div class="mathWork"><strong>${L('الكلمات بالإنجليزي كمان','English words too')}</strong><div class="pillrow" role="group">${e(false,L('لا','Off'))}${e(true,L('نعم','On'))}</div>
         <small>${L('في ألعاب الحيوانات والصور تُقال الكلمة بالإنجليزي بعد العربي (dog، apple).','In the animal and picture games, the English word follows the Arabic (dog, apple).')}</small></div>`;
   }
