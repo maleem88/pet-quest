@@ -1,0 +1,58 @@
+/* Toddler mode (toddler.js): big targets, no more than three choices, gentle motion. */
+.tod .tod-dots{display:flex;gap:8px}
+.tod .tod-dots b{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.tod .tod-dots b.on{background:var(--ok)}
+.tod-hold{position:relative;overflow:hidden}
+.tod-hold i{position:absolute;inset:auto 0 0 0;height:0;background:#FFD98A;transition:height 1s linear}
+.tod-hold.down i{height:100%}
+.tod-hold span,.tod-hold svg{position:relative}
+.tod-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-content:start}
+@media (max-width:780px){.tod-games{order:-1}}
+.tod-game{border:3px solid var(--line);border-radius:30px;background:var(--card);box-shadow:0 7px 0 var(--lip);min-height:150px;font-size:70px;line-height:1;position:relative;transition:transform .08s}
+.tod-game:active,.tod-card:active,.tod-pick:active,.tod-balloon:active{transform:translateY(4px)}
+.tod-game.done{opacity:.45}
+.tod-game.done::after{content:"✓";position:absolute;top:8px;inset-inline-end:14px;font-size:26px;color:var(--ok);font-weight:900}
+.tod-ar{font-family:"Noto Naskh Arabic",serif;color:var(--ar);font-size:76px}
+.tod-en{font-family:"Baloo 2",sans-serif;color:var(--en);font-size:60px}
+.tod-play .tod-tip{background:var(--card);border-radius:16px;padding:10px 14px;font-weight:700;color:var(--ink2);border:2px solid var(--line)}
+.tod-main{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:560px;width:100%;margin:0 auto;overflow:hidden;padding-bottom:12px}
+.tod-line{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 22px;font-size:26px;font-weight:800;min-height:62px;text-align:center}
+.tod-letter{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border-radius:36px;box-shadow:0 8px 0 var(--lip);border:3px solid var(--line);padding:18px 0 12px;min-height:240px;justify-content:center}
+.tod-letter b{font-size:130px;line-height:1.05}
+.tod-letter.ar b{color:var(--ar);font-family:"Noto Naskh Arabic",serif}
+.tod-letter.en b{color:var(--en);font-family:"Baloo 2",sans-serif}
+.tod-letter span{font-size:84px;line-height:1.1}
+.tod-letter small{font-size:30px;font-weight:800}
+.tod-listen{display:flex;align-items:center;gap:16px;min-height:110px}
+.tod-pet{width:110px;height:110px}
+.tod-pet svg,.tod-pet img{width:100%;height:100%}
+.tod-ear{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:var(--card);box-shadow:0 4px 0 var(--lip)}
+.tod-ear svg{position:absolute;inset:-6px;width:100px;height:100px;transform:rotate(-90deg)}
+.tod-ear circle{fill:none;stroke:var(--ok);stroke-width:7;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:0;animation:todring 3s linear forwards}
+.tod-again{border:0;border-radius:50%;width:76px;height:76px;background:#FFE397;box-shadow:0 5px 0 #E0A92E;font-size:34px}
+.tod-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.tod-card{border:3px solid var(--line);border-radius:30px;background:var(--card);box-shadow:0 7px 0 var(--lip);min-height:140px;font-size:84px}
+.tod-picks{display:flex;gap:14px;width:100%}
+.tod-pick{flex:1;border:3px solid var(--line);border-radius:32px;background:var(--card);box-shadow:0 7px 0 var(--lip);min-height:190px;font-size:104px}
+.tod-picks[data-n="3"] .tod-pick{font-size:78px;min-height:160px}
+.tod-pick.glow{box-shadow:0 7px 0 var(--lip),0 0 0 8px #FFE08A;animation:todpulse 1s infinite}
+.tod-pick.win{background:#E4FBF3;border-color:var(--ok)}
+.tod-count{font-size:90px;font-weight:900;color:var(--coral);height:100px;line-height:100px}
+.tod-sky{position:relative;width:100%;height:360px}
+.tod-balloon{position:absolute;border:0;background:none;font-size:104px;padding:0;animation:todbob 2.6s ease-in-out infinite}
+.tod-balloon.popped{animation:todpop .35s forwards;pointer-events:none}
+.tod-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tod-words span{background:var(--ar-soft);border-radius:12px;padding:4px 10px;font-weight:700}
+.tod-words.new span{background:var(--math-soft)}
+.tod-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tod-confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:todfall 1.4s linear forwards}
+.tod-jump{animation:todjump .5s ease}
+.tod-wiggle{animation:todwiggle .4s}
+@keyframes todjump{40%{transform:translateY(-24px) scale(1.06)}}
+@keyframes todwiggle{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes todpulse{50%{transform:scale(1.04)}}
+@keyframes todbob{50%{transform:translateY(-14px)}}
+@keyframes todpop{to{transform:scale(1.8);opacity:0}}
+@keyframes todring{to{stroke-dashoffset:283}}
+@keyframes todfall{to{transform:translateY(560px) rotate(540deg)}}
+@media (prefers-reduced-motion: reduce){.tod-balloon,.tod-pick.glow{animation:none}}
