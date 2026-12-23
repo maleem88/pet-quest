@@ -283,3 +283,6 @@
 @media(prefers-reduced-motion:no-preference){.visit-drive{animation:visitDrive 1.8s ease-in .3s both}}
 @keyframes visitDrive{to{transform:translateX(-320px)}}
 @media(max-width:540px){.adv-set>.cafe-guest{right:4%}.adv-set>.cafe-guest b{font-size:11px;padding:0 5px}}
+/* 🔊 becomes ⏹ while a voice is talking */
+.v-stop,.adv-playing .v-play{display:none}
+.adv-playing .v-stop{display:inline}

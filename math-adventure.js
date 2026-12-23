@@ -204,7 +204,7 @@ const MathAdventure=(()=>{
     const c=state(v);
     return shell(k,m,p,{
       say:v.hands.menu.text,op:'menu',
-      set:`<div class="cafe-visit">${person(v)}<div class="cafe-bubble"><button data-act="adv" data-op="order" aria-label="اسمع الطلب تاني">🔊</button>${v.line}
+      set:`<div class="cafe-visit">${person(v)}<div class="cafe-bubble"><button data-act="adv" data-op="order" aria-label="اسمع الطلب أو وقّف الصوت">${voiceIcon}</button>${v.line}
         <div class="cafe-caption" role="status">${c.wrong?v.no(c.wrong):''}</div></div></div>`,
       console:v.hands.html(c)
     });
@@ -266,8 +266,13 @@ const MathAdventure=(()=>{
   function silence(){
     queue=[];
     if(voice){voice.pause();voice=null}
-    hush();
+    hush();talking(false);
   }
+  // While a voice talks every 🔊 shows ⏹ and stops it; the next tap plays that
+  // button's line from the start. The class is on <html> so a redraw keeps it.
+  const talking=on=>document.documentElement.classList.toggle('adv-playing',on);
+  const toggle=files=>voice?silence():play(files);
+  const voiceIcon='<span class="v-play">🔊</span><span class="v-stop">⏹</span>';
   // Customers' own clips move the customer; everything else moves the pet.
   const hush=()=>document.querySelectorAll('.adv-talking,.cafe-speaking').forEach(e=>e.classList.remove('adv-talking','cafe-speaking'));
   function play(...files){
@@ -278,6 +283,7 @@ const MathAdventure=(()=>{
   }
   function next(){
     const a=voice=queue.shift();
+    talking(!!a);
     if(!a)return;
     a.onplaying=()=>{if(voice!==a)return;const guest=/sfx\/(restaurant|visits)\//.test(a.src)||UI.cafePaid;document.querySelector(guest?'.cafe-person':'.adv-guide')?.classList.add(guest?'cafe-speaking':'adv-talking')};
     a.onended=()=>{if(voice!==a)return;hush();voice=null;next()};
@@ -309,7 +315,7 @@ const MathAdventure=(()=>{
       <section class="adv-world">
         ${say?`<div class="adv-guide"><div>${petSVG(k.pet.type,{wear:k.wearing,mood:m.tries?'ok':'happy'})}</div>
           <p>${esc(say)}</p>
-          ${op?`<button class="say-btn" data-act="adv" data-op="${op}" aria-label="اسمع المطلوب">🔊</button>`:''}</div>`:''}
+          ${op?`<button class="say-btn" data-act="adv" data-op="${op}" aria-label="اسمع المطلوب أو وقّف الصوت">${voiceIcon}</button>`:''}</div>`:''}
         <div class="adv-set">${scenery(p.id)}${set}</div>
       </section>
       <section class="adv-console">${body}</section>
@@ -449,8 +455,8 @@ const MathAdventure=(()=>{
     const v=visitOf(k,m,p);
     if(op==='next'){silence();UI.cafePaid=null;sfx('tap');render();window.scrollTo(0,0);return}
     if(ordering(v,m)){
-      if(op==='menu'){play(v.hands.menu.files);return}
-      if(op==='order'){play(v.lineClip);return}
+      if(op==='menu'){toggle(v.hands.menu.files);return}
+      if(op==='order'){toggle([v.lineClip]);return}
       if(!['add','remove','serve','pick','box','light','cure','deal','house','brick'].includes(op))return;
       const c=state(v),result=v.hands.act(op,+n,c);
       c.wrong='';
@@ -461,7 +467,7 @@ const MathAdventure=(()=>{
       if(c.served)window.scrollTo(0,0);
       return;
     }
-    if(op==='instruct'){play(cue(k,m,p).files);return}
+    if(op==='instruct'){toggle(cue(k,m,p).files);return}
     if(op==='answer'){answer(+n);return}
     if(op==='check'){
       if(!UI.input){showToast('اكتب الرقم الأول.');return}
