@@ -5,8 +5,8 @@
 // the day's games the toddler can keep playing as long as they like: every
 // replay brings the next letters, other animals and other pictures, and ends
 // with a cheer instead of a snack, so the pet still grows from the day's games.
-// Voices (sfx/toddler, recorded by toddler-voices.mjs): Walaa teaches, Nesma
-// cheers, Bella says the English letters and words. Counting reuses Walaa's
+// Voices (sfx/toddler, recorded by toddler-voices.mjs): Walaa teaches
+// and cheers, Bella says the English letters and words. Counting reuses Walaa's
 // number clips in sfx/say.
 const Toddler=(()=>{
   const SND='sfx/toddler/';
@@ -54,9 +54,9 @@ const Toddler=(()=>{
     const out=[];
     const add=(file,text,voice)=>out.push([file,text,voice]);
     add('say','قول ورايا','walaa');add('hear-go','دوس على أي حيوان','walaa');add('count-go','يلا نعدّ البلالين سوا!','walaa');
-    add('hi','يلا نلعب!','nesma');add('feed','أنا جعان! دوس على الأكل','nesma');add('sleep','خلّصنا لعب النهارده. نلعب تاني بكرة!','nesma');
-    add('count-done','برافو! عدّينا كلهم!','nesma');
-    ['برافو!','هايل!','جميل أوي!','يا سلام عليك!'].forEach((t,i)=>add(YAY[i],t,'nesma'));
+    add('hi','يلا نلعب!','walaa');add('feed','أنا جعان! دوس على الأكل','walaa');
+    add('count-done','برافو! عدّينا كلهم!','walaa');
+    ['برافو!','هايل!','جميل أوي!','يا سلام عليك!'].forEach((t,i)=>add(YAY[i],t,'walaa'));
     for(const [id,,name,sound,word] of arabic){
       add(`ar-${id}-letter`,`ده حرف ${name}. ${sound}… ${sound}`,'walaa');
       add(`ar-${id}-sound`,sound,'walaa');
