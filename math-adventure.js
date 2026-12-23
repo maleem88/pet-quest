@@ -143,6 +143,79 @@ const MathAdventure=(()=>{
   // parts, so they get the instruction line.
   const reading=(p,q)=>talk(p,q)||[clip(p,q)];
 
+  // ---- visits: someone turns up, the kid does something, then the question ----
+  // The restaurant's customers are in restaurant-guests.js; space, the bakery
+  // and the vet in adventure-visits.js. A visit goes hello → hands-on →
+  // question → thanks. Only the question counts: the hands-on part can be
+  // redone as often as needed without costing a star. Its state lives in
+  // memory, so reopening the app halfway just starts that part again.
+  function visitOf(k,m,p){
+    if(p.id!=='restaurant')return AdventureVisits.visit(p,k,m);
+    const v=RestaurantGuests.visit(k,m);
+    if(!v)return null;
+    const own=x=>RestaurantGuests.clip(v,x),food=RestaurantGuests.food,sorted=a=>a.slice().sort().join();
+    return {key:v.key,name:v.guest.name,portrait:h=>RestaurantGuests.person(v.guest.id,h),line:v.line,lineClip:own(v.order),
+      hands:{
+        menu:{text:'دوس على الأكل اللي الزبون طلبه، وبعدين دوس الطلب جاهز.',files:['sfx/adventures/cafe-menu.mp3']},
+        html:c=>`<div class="cafe-tray"><strong>الصينية</strong>${(c.tray||[]).map((id,i)=>`<button data-act="adv" data-op="remove" data-n="${i}" aria-label="شيل ${food[id][1]}">${food[id][0]}<small>×</small></button>`).join('')}</div>
+        <div class="cafe-food">${food.map((f,i)=>`<button data-act="adv" data-op="add" data-n="${i}"><span>${f[0]}</span><b>${f[1]}</b></button>`).join('')}</div>
+        <button class="cafe-go" data-act="adv" data-op="serve">الطلب جاهز ✓</button>`,
+        act(op,n,c){
+          c.tray=c.tray||[];
+          if(op==='add'&&c.tray.length<5)c.tray.push(n);
+          else if(op==='remove')c.tray.splice(n,1);
+          else if(op==='serve')return sorted(c.tray)===sorted(v.items)?'done':'tray';
+        }
+      },
+      no:()=>`${v.guest.tray}<br>${foods(v.items)}`,noClip:own,yes:v.guest.yes,yesClip:own('yes'),retryClip:own('retry'),helpClip:own('help'),
+      ask:{text:s=>RestaurantGuests.text(v,s),talk:s=>RestaurantGuests.talk(v,s),field:(s,picture)=>bill(v,s,picture)},
+      next:'الزبون اللي بعده',prize:'🪙 🪙 🪙'};
+  }
+  function state(v){
+    if(UI.cafe?.key!==v.key)UI.cafe={key:v.key,served:false,wrong:''};
+    return UI.cafe;
+  }
+  const ordering=(v,m)=>!!v&&!m.tries&&!state(v).served;
+  // What plays for the question on screen: the visitor and what to do, then
+  // the question itself.
+  function cue(k,m,p){
+    const v=visitOf(k,m,p),q=m.q;
+    if(ordering(v,m)){
+      // The restaurant's job never changes, so it's explained once a stop.
+      const again=p.id==='restaurant'&&m.session.history.length;
+      return {id:v.key+'|order',files:[v.lineClip,...again?[]:v.hands.menu.files]};
+    }
+    return v?{id:v.key+'|ask',files:v.ask?v.ask.talk(q.parts):talk(v.place,q)}:{id:mathIdentity(q),files:reading(p,q)};
+  }
+  const foods=ids=>[...new Set(ids)].map(i=>`<bdi>${RestaurantGuests.food[i][0]} × ${num(ids.filter(x=>x===i).length)}</bdi>`).join(' + ');
+  const person=(v,happy)=>`<div class="cafe-guest">${v.portrait(happy)}<b>${v.name}</b></div>`;
+  function bill(v,s,picture){
+    const coins=n=>picture&&n<=10?'🪙'.repeat(n):'',of=i=>RestaurantGuests.food[v.items[i]][0],all=v.items.map((_,i)=>of(i)).join('');
+    switch(s.t){
+      case 'count':return `<div class="adv-pets">${v.items.map((_,i)=>`<span>${of(i)}</span>`).join('')}</div>`;
+      case 'add':return chip(of(0)+coins(s.a),num(s.a))+op('+')+chip(of(1)+coins(s.b),num(s.b));
+      case 'sub':return chip('💵'+coins(s.a),num(s.a))+op('−')+chip(all,num(s.b));
+      case 'missing':return chip(all,num(s.total))+op('−')+chip('💵'+coins(s.known),num(s.known));
+      case 'mul':return Array(s.groups).fill(chip(of(0),num(s.factor))).join(op('+'));
+      case 'div':return chip('💵',num(s.total))+op('÷')+chip(all,num(s.factor));
+    }
+  }
+  function orderScreen(k,m,p,v){
+    const c=state(v);
+    return shell(k,m,p,{
+      say:v.hands.menu.text,op:'menu',
+      set:`<div class="cafe-visit">${person(v)}<div class="cafe-bubble"><button data-act="adv" data-op="order" aria-label="اسمع الطلب تاني">🔊</button>${v.line}
+        <div class="cafe-caption" role="status">${c.wrong?v.no(c.wrong):''}</div></div></div>`,
+      console:v.hands.html(c)
+    });
+  }
+  function paidScreen(k,m,p,v){
+    return shell(k,m,p,{
+      say:'',set:`<div class="cafe-visit cafe-win">${person(v,true)}<div class="cafe-bubble">${v.yes}<div>${v.prize}</div></div></div>`,
+      console:`<button class="cafe-go" data-act="adv" data-op="next">${visitOf(k,m,p)?v.next:'كمّل'} ←</button>`
+    });
+  }
+
   // ---- pictures ----
   const chip=(symbol,caption='')=>`<div class="adv-chip"><span>${symbol}</span>${caption!==''?`<b dir="ltr">${caption}</b>`:''}</div>`;
   const op=s=>`<span class="adv-op" aria-hidden="true">${s}</span>`;
@@ -193,8 +266,10 @@ const MathAdventure=(()=>{
   function silence(){
     queue=[];
     if(voice){voice.pause();voice=null}
-    document.querySelector('.adv-talking')?.classList.remove('adv-talking');
+    hush();
   }
+  // Customers' own clips move the customer; everything else moves the pet.
+  const hush=()=>document.querySelectorAll('.adv-talking,.cafe-speaking').forEach(e=>e.classList.remove('adv-talking','cafe-speaking'));
   function play(...files){
     silence();
     // Load every clip first so the joins don't wait on the network.
@@ -204,18 +279,18 @@ const MathAdventure=(()=>{
   function next(){
     const a=voice=queue.shift();
     if(!a)return;
-    a.onplaying=()=>{if(voice===a)document.querySelector('.adv-guide')?.classList.add('adv-talking')};
-    a.onended=()=>{if(voice!==a)return;document.querySelector('.adv-talking')?.classList.remove('adv-talking');voice=null;next()};
+    a.onplaying=()=>{if(voice!==a)return;const guest=/sfx\/(restaurant|visits)\//.test(a.src)||UI.cafePaid;document.querySelector(guest?'.cafe-person':'.adv-guide')?.classList.add(guest?'cafe-speaking':'adv-talking')};
+    a.onended=()=>{if(voice!==a)return;hush();voice=null;next()};
     a.play().catch(()=>{if(voice===a){voice=null;next()}});
   }
   const feedback=(p,key)=>`sfx/adventures/${p.id}-${key}.mp3`;
   // The instruction plays once when a question first shows.
   let heard='';
-  function autoplay(p,q){
-    const id=mathIdentity(q);
+  function autoplay(k,m,p){
+    const {id,files}=cue(k,m,p);
     if(id===heard)return;
     heard=id;
-    setTimeout(()=>{if(heard===id&&!voice)play(reading(p,q))},250);
+    setTimeout(()=>{if(heard===id&&!voice&&UI.screen==='math')play(files)},250);
   }
 
   // ---- screens ----
@@ -224,8 +299,28 @@ const MathAdventure=(()=>{
     return `<div class="adv-steps" aria-label="سؤال ${num(Math.min(done+1,s.size))} من ${num(s.size)}">${Array.from({length:s.size},(_,j)=>
       `<span class="${j<done?'lit':j===done?'now':''}">${j<done?'★':num(j+1)}</span>`).join('')}</div>`;
   }
+  // Every question's frame: header, steps, the pet's line, the place, answers.
+  function shell(k,m,p,{say,op='instruct',set,console:body}){
+    const s=m.session,c=chapter(k,s.level);
+    return `<main dir="rtl" lang="ar" class="adv adv-${p.id}" id="mathcard">
+      <header><button data-act="toHome" aria-label="رجوع">→</button>
+        <h1>${p.icon} ${p.title}</h1><b>${s.extra?'مغامرة كمان':`محطة ${num(c.n%STOPS+1)} من ${num(STOPS)}`}</b></header>
+      ${steps(s)}
+      <section class="adv-world">
+        ${say?`<div class="adv-guide"><div>${petSVG(k.pet.type,{wear:k.wearing,mood:m.tries?'ok':'happy'})}</div>
+          <p>${esc(say)}</p>
+          ${op?`<button class="say-btn" data-act="adv" data-op="${op}" aria-label="اسمع المطلوب">🔊</button>`:''}</div>`:''}
+        <div class="adv-set">${scenery(p.id)}${set}</div>
+      </section>
+      <section class="adv-console">${body}</section>
+      <footer><img src="${faceUrl(k,m.tries?'neutral':'happy')}" alt="">${esc(k.name)} و${esc(k.pet.name)}</footer>
+    </main>`;
+  }
   function screen(k,m){
-    const q=m.q,s=m.session,level=s.level,p=placeFor(k,level),c=chapter(k,level);
+    const q=m.q,s=m.session,level=s.level,p=placeFor(k,level),v=visitOf(k,m,p);
+    if(UI.cafePaid?.before===s.history.length&&UI.cafePaid.kid===k.id&&UI.cafePaid.day===s.day)return paidScreen(k,m,p,UI.cafePaid);
+    autoplay(k,m,p);
+    if(ordering(v,m))return orderScreen(k,m,p,v);
     const picture=!!q.vis||m.tries>=2&&!!q.support||q.parts?.t==='count';
     const choices=q.parts?options(q,level):null;
     const wrong=new Set((m.attempts||[]).map(Number));
@@ -236,25 +331,14 @@ const MathAdventure=(()=>{
         <div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" data-act="key" data-k="${n}">${n}</button>`).join('')}
         <button class="key del" data-act="keyDel" aria-label="امسح">${ic('del')}</button>
         <button class="key check" data-act="adv" data-op="check">${ic('check')} تأكيد</button></div>`;
-    autoplay(p,q);
-    return `<main dir="rtl" lang="ar" class="adv adv-${p.id}" id="mathcard">
-      <header><button data-act="toHome" aria-label="رجوع">→</button>
-        <h1>${p.icon} ${p.title}</h1><b>${s.extra?'مغامرة كمان':`محطة ${num(c.n%STOPS+1)} من ${num(STOPS)}`}</b></header>
-      ${steps(s)}
-      <section class="adv-world">
-        <div class="adv-guide"><div>${petSVG(k.pet.type,{wear:k.wearing,mood:m.tries?'ok':'happy'})}</div>
-          <p>${esc(text(p,q))}</p>
-          ${clip(p,q)?`<button class="say-btn" data-act="adv" data-op="instruct" aria-label="اسمع المطلوب">🔊</button>`:''}</div>
-        <div class="adv-set">${scenery(p.id)}<span aria-hidden="true" class="adv-actor">${actors[p.id]}</span>
-          <div class="adv-field">${q.parts?field(p,q,picture):`<div class="adv-chip"><b>${esc(q.prompt)}</b></div>`}</div></div>
-      </section>
-      <section class="adv-console">
-        ${hint?`<div class="adv-hint">💡 ${esc(hint)}</div>`:''}
+    return shell(k,m,p,{
+      say:v?.ask?v.ask.text(q.parts):text(v?.place||p,q),op:clip(p,q)?'instruct':'',
+      set:`${v?person(v):`<span aria-hidden="true" class="adv-actor">${actors[p.id]}</span>`}
+          <div class="adv-field">${v?.ask?v.ask.field(q.parts,picture):q.parts?field(v?.place||p,q,picture):`<div class="adv-chip"><b>${esc(q.prompt)}</b></div>`}</div>`,
+      console:`${hint?`<div class="adv-hint">💡 ${esc(hint)}</div>`:''}
         ${s.extra?'':hintBox(k,'math')}
-        ${answers}
-      </section>
-      <footer><img src="${faceUrl(k,m.tries?'neutral':'happy')}" alt="">${esc(k.name)} و${esc(k.pet.name)}</footer>
-    </main>`;
+        ${answers}`
+    });
   }
   const dots=n=>`<div class="trail-dots" aria-label="المحطة ${num(n%STOPS+1)} من ${num(STOPS)}">${places.map((x,i)=>`<i class="${i<n%STOPS?'past':i===n%STOPS?'here':''}"></i>`).join('')}</div>`;
   // The chapter panel on the home screen, under today's tasks.
@@ -310,8 +394,11 @@ const MathAdventure=(()=>{
     const m=get();
     if(!m||m.done||UI.mathSaving||!m.session)return;
     const level=m.session.level,p=placeFor(k,level),answered=m.session.history.length,tries=m.tries;
+    const v=visitOf(k,m,p);
     silence();
     UI.input=String(value);
+    // A served customer thanks the kid and pays before the next one walks in.
+    UI.cafePaid=v&&value===m.q.answer&&answered+1<m.session.size?{...v,kid:k.id,day:m.session.day,before:answered+1}:null;
     await checkMath();
     const after=get();
     if(!after||curKid()!==k)return;
@@ -320,9 +407,16 @@ const MathAdventure=(()=>{
         play(feedback(p,'done'));
         const result=await award(k,level,after.session,places.indexOf(p));
         if(result){UI.advDone={...result,kid:k.id};go('advDone')}
-      }else play(feedback(p,Math.random()<.5?'yes':'great'),reading(p,after.q));
-      heard=mathIdentity(after.q);
-    }else if(after.tries>tries)play(feedback(p,after.tries>=2?'help':'retry'));
+      }else if(v)play(v.yesClip);
+      else{
+        const c=cue(k,after,p);
+        play(feedback(p,Math.random()<.5?'yes':'great'),c.files);
+        heard=c.id;
+      }
+    }else if(after.tries>tries){
+      const key=after.tries>=2?'help':'retry';
+      play(v?v[key+'Clip']:feedback(p,key));
+    }
   }
   // A finished stop moves the chapter on and pays stars. The write only lands
   // while the stars total is still what this device read, so two devices
@@ -352,7 +446,22 @@ const MathAdventure=(()=>{
     const d=getDay(k),m=UI.extra?d.extra:d.math;
     if(!m||m.done)return;
     const p=placeFor(k,m.session.level);
-    if(op==='instruct'){play(reading(p,m.q));return}
+    const v=visitOf(k,m,p);
+    if(op==='next'){silence();UI.cafePaid=null;sfx('tap');render();window.scrollTo(0,0);return}
+    if(ordering(v,m)){
+      if(op==='menu'){play(v.hands.menu.files);return}
+      if(op==='order'){play(v.lineClip);return}
+      if(!['add','remove','serve','pick','box','light','cure'].includes(op))return;
+      const c=state(v),result=v.hands.act(op,+n,c);
+      c.wrong='';
+      if(result==='done'){silence();c.served=true;sfx('yay')}
+      else if(result){c.wrong=result;play(v.noClip(result))}
+      else sfx(op==='remove'?'tap':'pop');
+      render();
+      if(c.served)window.scrollTo(0,0);
+      return;
+    }
+    if(op==='instruct'){play(cue(k,m,p).files);return}
     if(op==='answer'){answer(+n);return}
     if(op==='check'){
       if(!UI.input){showToast('اكتب الرقم الأول.');return}
