@@ -66,17 +66,27 @@ const Chat = (() => {
   }
   function closeMic(v) {
     stopMeter(v);
+    try { v.ears?.ctx.close(); } catch (e) {}
+    v.ears = null;
     closeClip(v);
     v.stream?.getTracks().forEach(t => { t.onended = null; t.stop(); });
     v.stream = null;
   }
-  function stopMeter(v) { clearInterval(v.meter); v.meter = null; try { v.source?.disconnect(); } catch (e) {} v.source = null; }
+  function stopMeter(v) { clearInterval(v.meter); v.meter = null; }
+  // Safari can feed silence to a meter that was started before the microphone, or
+  // rebuilt on the same microphone. So: its own context, made after, kept until the mic closes.
+  function openEars(v) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(), source = ctx.createMediaStreamSource(v.stream);
+      an.fftSize = 2048; source.connect(an);
+      v.ears = {ctx, an, source, buf: new Float32Array(an.fftSize)};
+    } catch (e) { v.ears = null; }
+  }
   async function record(v, state) {
     if (v.opening || v.t0) return;
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { v.msg = L('هذا المتصفح لا يسجّل الصوت. جرّب Safari أو Chrome.', "This browser can't record sound. Try Safari or Chrome."); draw(v); return; }
     v.msg = '';
     try { speechSynthesis.cancel(); } catch (e) {}
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
     if (!v.stream) {
       v.opening = true;
       try {
@@ -96,48 +106,38 @@ const Chat = (() => {
     try {
       if (v.mr?.state === 'paused') v.mr.resume(); else newRecorder(v);
     } catch (e) { console.warn(e); closeMic(v); v.msg = L('لم يبدأ التسجيل. حاول مرة أخرى.', "Recording didn't start. Try again."); v.state = state === 'recMsg' ? 'read' : 'reply'; draw(v); return; }
-    v.state = state; v.t0 = Date.now(); v.voiced = 0; v.heardAny = false;
+    v.state = state; v.t0 = Date.now();
     meter(v);
     draw(v);
   }
+  // Only moves the ring around the mic button. It never judges the reading.
   function meter(v) {
-    let an = null, buf;
-    try { v.source = actx.createMediaStreamSource(v.stream); an = actx.createAnalyser(); an.fftSize = 1024; v.source.connect(an); buf = new Uint8Array(an.fftSize); } catch (e) {}
+    if (!v.ears) openEars(v);
+    const ears = v.ears;
+    if (ears && ears.ctx.state !== 'running') ears.ctx.resume().catch(() => {});
     v.meter = setInterval(() => {
-      if (an && actx.state === 'running') {
-        an.getByteTimeDomainData(buf);
-        let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128));
-        v.heardAny = true;                // the meter works, so its verdict counts
-        if (m > 5) v.voiced += 100;
-        document.querySelector('.chat-mic')?.style.setProperty('--lvl', Math.min(1, m / 50).toFixed(2));
+      if (ears?.ctx.state === 'running') {
+        ears.an.getFloatTimeDomainData(ears.buf);
+        let m = 0; for (const x of ears.buf) m = Math.max(m, Math.abs(x));
+        document.querySelector('.chat-mic')?.style.setProperty('--lvl', Math.min(1, m * 2.5).toFixed(2));
       }
       if (Date.now() - v.t0 > READ_LIMIT) stop(v);
     }, 100);
   }
-  // Ends one reading. Returns whether it sounded like somebody read the words.
-  function endReading(v, text) {
+  // Ends one reading. Whatever was recorded is accepted: the parent listens and rates it.
+  function endReading(v) {
     const ms = Date.now() - v.t0;
     v.t0 = 0; stopMeter(v);
     if (v.clip) v.clip.ms += ms;
     try { if (v.mr?.state === 'recording') { if (v.mr.pause) v.mr.pause(); else closeClip(v); } } catch (e) { closeClip(v); }
     if (v.clip?.bytes > CLIP_BYTES) closeClip(v);   // stay well under the size the database accepts
-    const words = text.split(/\s+/).length, ok = ms >= Math.min(3500, 400 + 150 * words) && (!v.heardAny || v.voiced >= 300);
-    if (ok || v.unheard >= 2) { v.unheard = 0; return true; }   // never lock a quiet reader out
-    v.unheard = (v.unheard || 0) + 1;
-    v.msg = L('لم أسمعك جيدًا. اقرأ مرة أخرى بصوت أعلى.', "I couldn't hear you well. Read it again, a bit louder.");
-    return false;
   }
   // What the friend has said since the kid's last reply.
   const since = v => { let i = v.log.length; while (i && !v.log[i - 1].mine && !v.log[i - 1].chip && !v.log[i - 1].old) i--; return i; };
   function stop(v) {
     if (!v.t0) return;
-    if (v.state === 'recMsg') {
-      const text = v.log.slice(since(v)).map(m => m.text).join(' ');
-      v.state = endReading(v, text) ? 'pick' : 'read';
-      draw(v); return;
-    }
-    if (!endReading(v, fill(round(v).replies[v.pick].text, v))) { v.state = 'reply'; draw(v); return; }
-    send(v);
+    endReading(v);
+    if (v.state === 'recMsg') { v.state = 'pick'; draw(v); } else send(v);
   }
   // Leaving the screen, a locked phone or a lost microphone: keep what was read so far.
   function pauseChat(v) {
@@ -243,18 +243,24 @@ const Chat = (() => {
     if (v.state === 'wait') h += '<div class="chat-bubble chat-typing"><i></i><i></i><i></i></div>';
     return h;
   }
+  // Where the kid is: read the message, pick a reply, read the reply.
+  function steps(v) {
+    const at = {read: 0, recMsg: 0, pick: 1, reply: 2, recReply: 2}[v.state];
+    if (at == null) return '';
+    const names = [['🎤', L('اقرأ الرسالة', 'Read message')], ['💬', L('اختر ردًّا', 'Pick a reply')], ['🎤', L('اقرأ ردّك', 'Read your reply')]];
+    return `<ol class="chat-steps">${names.map(([icon, name], i) => `<li class="${i < at ? 'past' : i === at ? 'here' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : icon}</i>${name}</li>`).join('')}</ol>`;
+  }
   function tray(v) {
-    const mic = (op, on, label) => `<button class="chat-mic ${on ? 'on' : ''}" data-act="chat" data-op="${op}" aria-label="${label}">${ic(on ? 'stop' : 'mic')}</button>`;
+    const mic = (op, on, label) => `<button class="chat-mic ${on ? 'on' : 'call'}" data-act="chat" data-op="${op}" aria-label="${label}">${ic(on ? 'stop' : 'mic')}</button><b class="chat-cap" aria-hidden="true">${label}</b>`;
     const say = (title, sub = '') => `<div class="chat-say" role="status"><b>${title}</b>${v.msg ? `<span class="chat-msg">${esc(v.msg)}</span>` : sub}</div>`;
-    const st = v.state;
-    if (st === 'wait') return `<div class="chat-say">${L('يكتب…', 'Typing…')}</div>`;
-    if (st === 'read' || st === 'recMsg') return `<div class="chat-hidden" aria-label="${L('الردود مخفية', 'Replies are hidden')}"><i>?</i><i>?</i><i>?</i></div>`
-      + (st === 'read' ? say(L('اقرأ الرسالة بصوت عالٍ', 'Read the message aloud'), L('ثم تظهر الردود', 'Then you will see the replies')) + mic('read', false, L('ابدأ القراءة', 'Start reading'))
-        : say(L('أسمعك… اضغط عندما تنتهي', 'Listening… tap when you finish')) + mic('stop', true, L('انتهيت', 'I finished')));
-    if (st === 'pick') return `<div class="chat-say"><b>${L('بماذا ترد؟', 'What do you say?')}</b></div><div class="chat-replies" ${dirOf(v.t)}>${ordered(v).map(({reply, i}) => `<button class="chat-reply" ${v.used.includes(i) ? 'disabled' : ''} data-act="chat" data-op="pick" data-n="${i}">${esc(fill(reply.text, v))}</button>`).join('')}</div>`;
-    const change = `<button class="chat-link" data-act="chat" data-op="change">${L('أغيّر ردّي', 'Change my reply')}</button>`;
-    if (st === 'reply') return say(L('اقرأ ردّك بصوت عالٍ', 'Read your reply aloud')) + mic('reply', false, L('ابدأ القراءة', 'Start reading')) + change;
-    if (st === 'recReply') return say(L('الآن اقرأ ردّك بصوت عالٍ', 'Now read your reply aloud'), L('ثم اضغط للإرسال', 'Then tap to send it')) + mic('stop', true, L('أرسل', 'Send')) + change;
+    const st = v.state, who = esc(v.story.who), guide = steps(v);
+    if (st === 'wait') return `<div class="chat-say" role="status"><b>${L(`انتظر، ${who} يكتب لك…`.replace('يكتب', v.story.face === 1 || v.story.face === 3 ? 'تكتب' : 'يكتب'), `Wait, ${who} is writing to you…`)}</b></div>`;
+    if (st === 'read') return guide + say(v.used.length ? L('ردّك لم يناسب. اقرأ الرسالة ثم جرّب ردًّا آخر', "That reply didn't fit. Read the message, then try another") : L('اقرأ الرسالة ذات الإطار الأصفر', 'Read the message in the yellow frame')) + mic('read', false, L('اضغط وابدأ القراءة', 'Tap and start reading'));
+    if (st === 'recMsg') return guide + say(L('اقرأ الآن بصوت عالٍ', 'Read aloud now')) + mic('stop', true, L('اضغط عندما تنتهي', 'Tap when you finish'));
+    if (st === 'pick') return guide + `<div class="chat-say" role="status"><b>${L('اضغط على الرد الذي تريد إرساله', 'Tap the reply you want to send')}</b></div><div class="chat-replies" ${dirOf(v.t)}>${ordered(v).map(({reply, i}) => `<button class="chat-reply" ${v.used.includes(i) ? 'disabled' : ''} data-act="chat" data-op="pick" data-n="${i}">${esc(fill(reply.text, v))}</button>`).join('')}</div>`;
+    const change = `<button class="chat-link" data-act="chat" data-op="change">${L('أريد ردًّا آخر', 'Pick another reply')}</button>`;
+    if (st === 'reply') return guide + say(L('اقرأ ردّك ذا الإطار الأصفر', 'Read your reply in the yellow frame')) + mic('reply', false, L('اضغط وابدأ القراءة', 'Tap and start reading')) + change;
+    if (st === 'recReply') return guide + say(L('اقرأ ردّك الآن بصوت عالٍ', 'Read your reply aloud now')) + mic('stop', true, L('اضغط لإرسال ردّك', 'Tap to send your reply')) + change;
     if (st === 'sending') return `<div class="chat-say"><b>${L('جارٍ إرسال قراءتك…', 'Sending your reading…')}</b></div>`;
     if (st === 'failed') return say(L('قراءتك محفوظة هنا', 'Your reading is still here')) + `<button class="btn go" data-act="chat" data-op="again">${L('أرسلها مرة أخرى', 'Send it again')}</button>`;
     if (st === 'lost') return say(L('حدث خطأ', 'Something went wrong')) + `<button class="btn go" data-act="chat" data-op="restart">${L('ابدأ هذا الجزء من جديد', 'Start this part again')}</button>`;
@@ -291,12 +297,12 @@ const Chat = (() => {
     const v = V, op = el.dataset.op;
     if (!v) return;
     if (op === 'read' && v.state === 'read') { sfx('tap'); record(v, 'recMsg'); }
-    else if (op === 'stop') stop(v);
+    else if (op === 'stop') { if (Date.now() - v.t0 > 500) stop(v); }   // a double tap must not end it
     else if (op === 'pick' && v.state === 'pick') { v.pick = +el.dataset.n; v.state = 'reply'; record(v, 'recReply'); }
     else if (op === 'reply' && v.state === 'reply') record(v, 'recReply');
     else if (op === 'change' && (v.state === 'reply' || v.state === 'recReply')) {
-      if (v.t0) endReading(v, '');
-      v.pick = null; v.msg = ''; v.unheard = 0; v.state = 'pick'; draw(v);
+      if (v.t0) endReading(v);
+      v.pick = null; v.msg = ''; v.state = 'pick'; draw(v);
     }
     else if (op === 'again' && v.state === 'failed') upload(v);
     else if (op === 'restart') { sessions.delete(v.key); V = null; if (!open(v.t)) go('home'); }
