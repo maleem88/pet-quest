@@ -1,4 +1,4 @@
-// Hands-on games for space, the bakery and the vet. Like the restaurant's
+// Hands-on games for every place but the restaurant, toy shop and supermarket. Like the restaurant's
 // customers, someone turns up, the kid does something with their hands, and
 // that leads into the day's math question. MathSession still owns the question
 // and its answer, and mistakes in the hands-on part never cost a star.
@@ -14,6 +14,11 @@ const AdventureVisits=(()=>{
     stars:'دوس على كل نجمة عشان تنوّر.',cream:'دوس على كل كب كيك عشان نحط الكريمة.',
     charge:'حط في الصاروخ',tray:'حط على الصينية',boxes:'جهّز',then:'وبعدين دوس خلّصت.',
     pack:'دوس على العلبة عشان تحط فيها عشرة. ولما الباقي يبقى أقل من عشرة، دوس خلّصت.',
+    packBasket:'دوس على السلة عشان تحط فيها عشرة. ولما الباقي يبقى أقل من عشرة، دوس خلّصت.',
+    packTruck:'دوس على العربية عشان تحط فيها عشرة. ولما الباقي يبقى أقل من عشرة، دوس خلّصت.',
+    pick:'اقطف من الشجرة',lift:'ارفع بالونش',shine:'دوس على كل تفاحة عشان نلمّعها.',fix:'دوس على كل طوبة عشان نثبّتها.',
+    share:'دوس على التفاح عشان تحط واحدة في كل سلة، لحد ما التفاح يخلص.',
+    house:'وصّل الراكب للبيت رقم',towers:'ابني البرجين. دوس على كل برج لحد ما يكمل.',taller:'أنهي برج أعلى؟',shorter:'أنهي برج أقصر؟',
     treat:'اسمع الحيوان محتاج إيه، ودوس على العلاج الصح.'
   };
   // Characters' own lines: sfx/visits/<who>-<key>.mp3. Praise, "try again" and
@@ -24,6 +29,25 @@ const AdventureVisits=(()=>{
   const baker={id:'fawzia',name:'تيتة فوزية',voice:'walaa',lines:{
     pack:'خبزنا كتير! ساعدني نعبّي العلب.',build:'أهلًا يا شاطر! يلا نجهّز الصينية.',boxes:'الطلبات كتير! يلا نجهّز العلب.',light:'الكب كيك محتاج كريمة!',
     buildNo:'استنى، نعدّ تاني سوا.',packMore:'لسه فيه عشرة، ينفع نملا علبة كمان.',packLess:'الباقي أقل من عشرة، مش هيملا علبة.'}};
+  // عم حسن and his goat take turns. They have their own praise and hints.
+  const farmers=[
+    {id:'hasan',name:'عم حسن',voice:'mohamed',lines:{
+      share:'المحصول كتير السنة دي! ساعدني نوزّعه بالعدل.',build:'صباح الفل! يلا نقطف التفاح.',boxes:'السوق مستني! يلا نجهّز السلال.',light:'التفاح عايز يلمع!',pack:'يلا نعبّي التفاح في السلال.',
+      buildNo:'لأ، مش ده العدد. نعدّ تاني؟',packMore:'لسه فيه عشرة، املا سلة كمان.',packLess:'الباقي أقل من عشرة، مش هيملا سلة.'},
+      retry:'قرّبت يا بطل! نحسبها تاني؟',help:'على مهلك، وبصّ على التلميح.',yes:'تسلم إيدك! أحلى محصول!'},
+    {id:'goat',name:'المعزة سمسمة',voice:'walaa',lines:{
+      share:'مااااء! وأنا كمان عايزة تفاح! وزّعه بالعدل.',build:'مااااء! اقطف لي تفاح، أنا جعانة!',boxes:'جهّز السلال قبل ما آكل التفاح كله!',light:'مااااء! لمّع التفاح قبل ما آكله!',pack:'حط التفاح في السلال بسرعة، قبل ما آكله!',
+      buildNo:'مااااء! العدد مش مظبوط.',packMore:'لسه فيه عشرة، املا سلة كمان.',packLess:'الباقي أقل من عشرة. ممكن آكلهم؟'},
+      retry:'مااااء! مش الرقم ده.',help:'بصّ على التلميح، وأنا مش هاكل حاجة!',yes:'مااااء! برافو! آخد تفاحة بقى؟'}];
+  const engineer={id:'sara',name:'المهندسة سارة',voice:'walaa',lines:{
+    towers:'عندنا برجين النهارده! يلا نبني.',build:'الونش جاهز! يلا نرفع الطوب.',boxes:'العربيات وصلت! يلا نحمّلها.',light:'الطوب محتاج يتثبّت!',pack:'يلا نحمّل الطوب على العربيات.',
+    buildNo:'استنى، عدد الطوب مش مظبوط.',packMore:'لسه فيه عشرة، حمّل عربية كمان.',packLess:'الباقي أقل من عشرة، مش هيملا عربية.',full:'البرج ده كمل! ابني التاني.'}};
+  const riders=[
+    {id:'bahia',name:'تيتة بهية',voice:'walaa',ride:'وصّلني البيت يا حبيبي، المحشي على النار!',no:'لأ يا حبيبي، مش ده بيتي.',retry:'لأ يا حبيبي، نعدّ تاني.',help:'براحتك خالص، شوف التلميح.',yes:'ربنا يخليك! ليك عندي طبق محشي!'},
+    {id:'mido',name:'كابتن ميدو',voice:'mohamed',ride:'بسرعة يا كابتن! الماتش هيبدأ!',no:'مش هنا! بصّ على أرقام البيوت.',retry:'ضاعت! شوطة كمان!',help:'ركّز في التلميح، وهتجيبها!',yes:'جووون! إجابة في المقص!'},
+    {id:'hoda',name:'دكتورة هدى',voice:'walaa',ride:'فيه عيّان مستنيني! وصّلني بسرعة لو سمحت.',no:'البيت ده مش هو. ندوّر تاني؟',retry:'مش الرقم ده. جرّب تاني.',help:'خد نفس، وبصّ على التلميح.',yes:'ممتاز! وصلنا في الميعاد!'},
+    {id:'aziz',name:'عم عزيز',voice:'mohamed',ride:'عندي حفلة عود الليلة! وصّلني لو سمحت.',no:'لأ، بيتي مش هنا.',retry:'النغمة دي مش مظبوطة. تاني!',help:'واحدة واحدة، على مهلك.',yes:'يا سلام! دي أحلى نغمة!'}
+  ];
   const cures=[['🩹','لزقة'],['💧','نقط'],['🌡️','ترمومتر'],['🧊','تلج'],['🪥','فرشة سنان'],['🧣','كوفية']];
   const patients=[
     {id:'cat',name:'بسبس',voice:'walaa',needs:[[0,'رجلي اتعوّرت وأنا بنُط. ممكن لزقة؟'],[2,'حاسة إني سخنة أوي. ممكن ترمومتر؟']],
@@ -93,14 +117,14 @@ const AdventureVisits=(()=>{
       }
     };
   }
-  // Pack a pile of cakes into boxes of 10; what's left over stays out.
-  function pack(n){
+  // Pack a pile into boxes of 10; what's left over stays out.
+  function pack(n,item='🧁',box='📦',menu='pack'){
     return {
-      menu:plain('pack'),
+      menu:plain(menu),
       html:c=>{const boxes=c.boxes||0,left=n-boxes*10;
-        return `<div class="visit-boxes">${'<span>📦<b>10</b></span>'.repeat(boxes)||'<small>العلب هنا</small>'}</div>
-          <div class="visit-pile" dir="ltr">${Array.from({length:Math.ceil(left/10)},(_,i)=>`<span>${'🧁'.repeat(Math.min(10,left-i*10))}</span>`).join('')}</div>
-          <div class="visit-units">${btn('box',0,'📦 <b>10</b>','','املا علبة')}</div>${go}`},
+        return `<div class="visit-boxes">${`<span>${box}<b>10</b></span>`.repeat(boxes)||`<small>${box}</small>`}</div>
+          <div class="visit-pile" dir="ltr">${Array.from({length:Math.ceil(left/10)},(_,i)=>`<span>${item.repeat(Math.min(10,left-i*10))}</span>`).join('')}</div>
+          <div class="visit-units">${btn('box',0,box+' <b>10</b>','','عبّي 10')}</div>${go}`},
       act(op,_,c){
         const left=n-(c.boxes||0)*10;
         if(op==='box'){if(left<10)return 'packLess';c.boxes=(c.boxes||0)+1}
@@ -120,6 +144,66 @@ const AdventureVisits=(()=>{
       }
     };
   }
+  // Deal the apples out, one to every basket at a time, until none are left.
+  function share(total,baskets){
+    return {
+      menu:plain('share'),
+      html:c=>{const each=c.each||0,left=total-each*baskets;
+        return `<div class="visit-units">${btn('deal',0,`<span class="visit-pile" dir="ltr">${Array.from({length:Math.ceil(left/10)},(_,i)=>`<span>${'🍎'.repeat(Math.min(10,left-i*10))}</span>`).join('')}</span>`,'','واحدة لكل سلة')}</div>
+          <div class="visit-baskets">${`<span><i>${'🍎'.repeat(each)}</i>🧺</span>`.repeat(baskets)}</div>`},
+      act(op,_,c){
+        if(op!=='deal')return;
+        c.each=(c.each||0)+1;
+        if(c.each*baskets>=total)return 'done';
+      }
+    };
+  }
+  // Drive to a house. Some houses have no number, so the kid counts along the
+  // street; after two wrong stops every number shows. The question's own
+  // missing number stays a question mark.
+  function street(houses,target,hidden,gap){
+    return {
+      menu:{text:`${phrases.house} ${target}.`,files:[clip('house'),`${SAY}num-${target}.mp3`]},
+      html:c=>`<div class="visit-street" dir="ltr">${houses.map((v,i)=>{const mark=i===gap?'؟':hidden.has(i)&&!(c.miss>=2)?'':v;
+        return btn('house',i,`<span>${['🏠','🏡','🏘️','🏠','🏡'][i%5]}</span><b>${mark}</b>`,'',mark===''?'بيت من غير رقم':'بيت '+mark)}).join('')}</div><div class="visit-road"><span>🚕</span></div>`,
+      act(op,i,c){
+        if(op!=='house')return;
+        if(houses[i]===target&&i!==gap)return 'done';
+        c.miss=(c.miss||0)+1;
+        return 'no';
+      }
+    };
+  }
+  function drive(s,level,r){
+    if(s.t==='seq'){
+      const known=s.seq.map((_,i)=>i).filter(i=>i!==s.gap);
+      return street(s.seq,s.seq[known[Math.floor(r()*known.length)]],new Set(),s.gap);
+    }
+    const n=level===1?3:5,max=level<=2?5:level<=10?10:level<=15?20:99,base=level===1?1:1+Math.floor(r()*(max-n+1));
+    const houses=Array.from({length:n},(_,i)=>base+i),at=Math.floor(r()*n);
+    // Past the first levels, the house itself and one more lost their numbers.
+    const hidden=new Set(level<=5?[]:[at,(at+1+Math.floor(r()*(n-1)))%n]);
+    return street(houses,base+at,hidden,-1);
+  }
+  const stack=(n,of)=>`<span class="visit-stack">${'<i>🧱</i>'.repeat(n)}${of>n?'<i class="ghost">🧱</i>'.repeat(of-n):''}</span>`;
+  function towers(x,y){
+    const goal=[x,y];
+    return {
+      menu:plain('towers'),
+      html:c=>`<div class="visit-towers" dir="ltr">${goal.map((g,i)=>btn('brick',i,`${stack(c.up?.[i]||0,g)}<b>${c.up?.[i]||0} / ${g}</b>`,'','برج '+(i+1))).join('')}</div>`,
+      act(op,i,c){
+        if(op!=='brick')return;
+        c.up=c.up||[0,0];
+        if(c.up[i]>=goal[i])return 'full';
+        c.up[i]++;
+        if(c.up[0]===x&&c.up[1]===y)return 'done';
+      }
+    };
+  }
+  const higher={
+    text:s=>phrases[s.t==='more'?'taller':'shorter'],talk:s=>[clip(s.t==='more'?'taller':'shorter')],
+    field:s=>`<div class="visit-towers" dir="ltr">${[s.x,s.y].map(n=>`<div>${stack(n,n)}<b>${n}</b></div>`).join('')}</div>`
+  };
   function treat(need){
     return {
       menu:plain('treat'),
@@ -139,7 +223,17 @@ const AdventureVisits=(()=>{
       <g fill="#ff8a9b" opacity=".5"><ellipse cx="50" cy="86" rx="9" ry="5"/><ellipse cx="126" cy="86" rx="9" ry="5"/></g>
       ${eye(66)}${eye(110)}<path class="cafe-mouth" d="M74 92Q88 98 102 92Q88 114 74 92" fill="#832e3b"/></svg>`;
   }
-  const portrait=(w,happy)=>`<div class="cafe-person visit-person">${w===pilot?alien(happy):w===baker?RestaurantGuests.person('fawzia',happy):petSVG(w.id,{stage:1,mood:happy?'happy':'hungry'})}</div>`;
+  function goat(happy){
+    const eye=x=>happy?`<path d="M${x-8} 72q8 -12 16 0" stroke="#342033" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<g class="cafe-eyes"><ellipse cx="${x}" cy="70" rx="7" ry="8" fill="#342033"/><circle cx="${x+2}" cy="67" r="2" fill="#fff"/></g>`;
+    return `<svg viewBox="0 0 176 156" aria-hidden="true">
+      <path d="M66 32Q50 -4 34 8M110 32Q126 -4 142 8" stroke="#b08968" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path fill="#f4ede1" d="M34 159Q34 112 88 108Q142 112 142 159Z"/>
+      <ellipse cx="34" cy="62" rx="22" ry="10" fill="#e3d5c0" transform="rotate(18 34 62)"/><ellipse cx="142" cy="62" rx="22" ry="10" fill="#e3d5c0" transform="rotate(-18 142 62)"/>
+      <path fill="#fbf6ec" d="M46 58Q46 22 88 22Q130 22 130 58Q128 122 88 124Q48 122 46 58Z"/><path fill="#e3d5c0" d="M70 26q18 26 36 0q-4 -12 -18 -12t-18 12"/>
+      ${eye(68)}${eye(108)}<ellipse cx="88" cy="98" rx="24" ry="17" fill="#ffd9cf"/><circle cx="80" cy="92" r="3" fill="#a86b5f"/><circle cx="96" cy="92" r="3" fill="#a86b5f"/>
+      <path class="cafe-mouth" d="M78 102Q88 106 98 102Q88 114 78 102" fill="#832e3b"/><path d="M80 121q8 26 16 0" fill="#e3d5c0"/></svg>`;
+  }
+  const portrait=(w,happy)=>`<div class="cafe-person visit-person">${w===pilot?alien(happy):w===baker||w===engineer||w.id==='hasan'||w.ride?RestaurantGuests.person(w.id,happy):w.id==='goat'?goat(happy):petSVG(w.id,{stage:1,mood:happy?'happy':'hungry'})}</div>`;
 
   // The hands-on part that suits a question, or null to leave it as it is.
   function hands(place,s,r){
@@ -163,6 +257,22 @@ const AdventureVisits=(()=>{
       if(first>0)return ['build',build(first,[{v:1,small:'🧁',big:'🧁 +'}],{text:`${phrases.tray} ${first} كب كيك، ${phrases.then}`,files:[clip('tray'),...counted('bake','item',first),then]})];
       if(s.t==='mul'&&s.groups>0&&s.groups<=10)return ['boxes',build(s.groups,[{v:1,small:'📦',big:`📦 <b>${s.factor} 🧁</b>`}],{text:`${phrases.boxes} ${s.groups} ${s.groups>=3?'علب':'علبة'}، ${phrases.then}`,files:[clip('boxes'),...counted('bake','holder',s.groups,true),then]})];
     }
+    // The farm and the builder work the same way with their own things.
+    const site={farm:{item:'🍎',ten:'🌳',box:'🧺',nouns:['تفاحة','تفاحات','سلّة','سلال'],verb:'pick',pack:'packBasket',light:['shine','🍏','🍎'],amount:s.t==='sub'?s.b:first},
+      build:{item:'🧱',ten:'🏗️',box:'🚚',nouns:['طوبة','طوبات','عربية','عربيات'],verb:'lift',pack:'packTruck',light:['fix','🔨','🧱'],amount:first}}[place];
+    if(site){
+      const noun=(n,k)=>site.nouns[k+(n>=3&&n<=10?1:0)],n=site.amount;
+      if(counting)return ['light',light(s.n,plain(site.light[0]),site.light[1],site.light[2])];
+      if(place==='farm'&&(s.t==='div'||s.t==='shareAdd')&&s.factor>0&&s.total>0&&s.total/s.factor<=12)return ['share',share(s.total,s.factor)];
+      if(place==='build'&&(s.t==='more'||s.t==='less')&&s.x>0&&s.y>0&&Math.max(s.x,s.y)<=12)return ['towers',towers(s.x,s.y),higher];
+      const pile=s.t==='compose'?s.tens*10+s.ones:s.t==='tens'||s.t==='ones'?s.n:0;
+      if(pile>=10)return ['pack',pack(pile,site.item,site.box,site.pack)];
+      if(n>0){
+        const units=[...(n>=10?[{v:10,small:`${site.ten}<b>10</b>`,big:`${site.ten} <b>10</b>`}]:[]),{v:1,small:site.item,big:`${site.item} <b>1</b>`}];
+        return ['build',build(n,units,{text:`${phrases[site.verb]} ${n} ${noun(n,0)}، ${phrases.then}`,files:[clip(site.verb),...counted(place,'item',n,true),then]})];
+      }
+      if((s.t==='mul'||s.t==='twoStep')&&s.groups>0&&s.groups<=10)return ['boxes',build(s.groups,[{v:1,small:site.box,big:`${site.box} <b>${s.factor} ${site.item}</b>`}],{text:`${phrases.boxes} ${s.groups} ${noun(s.groups,2)}، ${phrases.then}`,files:[clip('boxes'),...counted(place,'holder',s.groups,true),then]})];
+    }
     return null;
   }
   const doses=['add','sub','missing','mul','div','compose','twoStep','shareAdd'];
@@ -178,20 +288,34 @@ const AdventureVisits=(()=>{
       return {key,name:w.name,portrait:h=>portrait(w,h),line:w.needs[n][1],lineClip:own('need'+n),place:dose,hands:treat(w.needs[n][0]),
         no:()=>w.no,noClip:own,yes:w.yes,yesClip:own('yes'),retryClip:own('retry'),helpClip:own('help'),next:'المريض اللي بعده',prize:'💚 💚 💚'};
     }
+    const own=w=>x=>`${DIR}${w.id}-${x}.mp3`,digits=t=>t.replace(/عشرة/g,'10');
+    // Takes turns through a stop, starting somewhere new each day.
+    const turn=list=>list[(hash(seed)+i)%list.length];
+    if(p.id==='taxi'){
+      if(!s)return null;
+      const w=turn(riders),o=own(w);
+      return {key,name:w.name,portrait:h=>portrait(w,h),line:w.ride,lineClip:o('ride'),place:p,hands:drive(s,ses.level,r),
+        no:()=>w.no,noClip:o,yes:w.yes,yesClip:o('yes'),retryClip:o('retry'),helpClip:o('help'),next:'الراكب اللي بعده',prize:'<span class="visit-drive">🚕</span>'};
+    }
     const h=hands(p.id,s,r);
     if(!h)return null;
-    const [kind,part]=h,w=p.id==='space'?pilot:baker,own=x=>`${DIR}${w.id}-${x}.mp3`,fb=x=>`sfx/adventures/${p.id}-${x}.mp3`;
-    const cheer=hash(key)%2?'yes':'great';
-    return {key,name:w.name,portrait:x=>portrait(w,x),line:w.lines[kind].replace(/عشرة/g,'10'),lineClip:own(kind),place:p,hands:part,
-      no:x=>w.lines[x].replace(/عشرة/g,'10'),noClip:own,
-      yes:{space:{yes:'تمام يا كابتن! انطلقنا!',great:'عاش! الصاروخ طار!'},bake:{yes:'الله على الريحة! برافو!',great:'تمام يا شيف! أحلى كيك!'}}[p.id][cheer],
-      yesClip:fb(cheer),retryClip:fb('retry'),helpClip:fb('help'),
-      next:p.id==='space'?'الكوكب اللي بعده':'الطلب اللي بعده',prize:p.id==='space'?'<span class="visit-launch">🚀</span>':'🧁 🧁 🧁'};
+    const [kind,part,ask]=h,w=p.id==='space'?pilot:p.id==='bake'?baker:p.id==='build'?engineer:turn(farmers),o=own(w);
+    const base={key,name:w.name,portrait:x=>portrait(w,x),line:digits(w.lines[kind]),lineClip:o(kind),place:p,hands:part,ask,no:x=>digits(w.lines[x]),noClip:o};
+    if(w.yes)return {...base,yes:w.yes,yesClip:o('yes'),retryClip:o('retry'),helpClip:o('help'),next:'كمّل الشغل',prize:'🍎 🍎 🍎'};
+    // Characters who share the place's voice use its own clips.
+    const cheer=hash(key)%2?'yes':'great',fb=x=>`sfx/adventures/${p.id}-${x}.mp3`;
+    const [yes,great,next,prize]={
+      space:['تمام يا كابتن! انطلقنا!','عاش! الصاروخ طار!','الكوكب اللي بعده','<span class="visit-launch">🚀</span>'],
+      bake:['الله على الريحة! برافو!','تمام يا شيف! أحلى كيك!','الطلب اللي بعده','🧁 🧁 🧁'],
+      build:['برافو يا باشمهندس!','مظبوط! كده البناء سليم.','الدور اللي بعده','🏢 🏢 🏢']}[p.id];
+    return {...base,yes:cheer==='yes'?yes:great,yesClip:fb(cheer),retryClip:fb('retry'),helpClip:fb('help'),next,prize};
   }
   // [file, text, voice] for adventure-visits-voices.mjs.
   const lines=()=>[
     ...Object.entries(phrases).map(([k,t])=>[`say/visit-${k}`,t,'walaa']),
-    ...[pilot,baker].flatMap(w=>Object.entries(w.lines).map(([k,t])=>[`visits/${w.id}-${k}`,t,w.voice])),
+    ...[pilot,baker,engineer,...farmers].flatMap(w=>Object.entries(w.lines).map(([k,t])=>[`visits/${w.id}-${k}`,t,w.voice])),
+    ...farmers.flatMap(w=>['retry','help','yes'].map(k=>[`visits/${w.id}-${k}`,w[k],w.voice])),
+    ...riders.flatMap(w=>['ride','no','retry','help','yes'].map(k=>[`visits/${w.id}-${k}`,w[k],w.voice])),
     ...patients.flatMap(w=>[...w.needs.map((n,i)=>['need'+i,n[1]]),...['no','retry','help','yes'].map(k=>[k,w[k]])].map(([k,t])=>[`visits/${w.id}-${k}`,t,w.voice]))
   ];
   return {visit,dose,lines};

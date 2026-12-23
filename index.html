@@ -532,7 +532,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 .playPair button:active{transform:scale(.95)}
 @media(max-width:385px){.playPair>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="adventures.css?v=4.11">
+<link rel="stylesheet" href="adventures.css?v=4.12">
 <link rel="stylesheet" href="toddler.css?v=4.9.2">
 </head>
 <body>
@@ -545,9 +545,9 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="math.js?v=4.7"></script>
 <script src="math-session.js?v=3.9"></script>
 <script src="costumes.js?v=4.2"></script>
-<script src="restaurant-guests.js?v=4.11"></script>
-<script src="adventure-visits.js?v=4.11"></script>
-<script src="math-adventure.js?v=4.11"></script>
+<script src="restaurant-guests.js?v=4.12"></script>
+<script src="adventure-visits.js?v=4.12"></script>
+<script src="math-adventure.js?v=4.12"></script>
 <script src="toddler.js?v=4.9.3"></script>
 <script src="together.js?v=4.2"></script>
 <script>
@@ -717,7 +717,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.11'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.12'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}

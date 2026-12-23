@@ -47,7 +47,7 @@ const MathAdventure=(()=>{
       sub:['كان في المحل','واتباع منهم','. فاضل كام؟'],
       missing:['الرف بياخد','وعليه','. ناقص كام؟']},
     {id:'taxi',two:['راكبين','اتنين تاكسي'],itemF:0,icon:'🚕',title:'سواق التاكسي',badge:'كابتن',item:['راكب','ركّاب','🧍'],holder:['تاكسي','تاكسيات','🚕',0],
-      where:'على المحطة',has:'فيه',inEach:'في كل تاكسي',each:'كل تاكسي فيه',seq:'أرقام المحطات',
+      where:'على المحطة',has:'فيه',inEach:'في كل تاكسي',each:'كل تاكسي فيه',seq:'أرقام البيوت',
       add:['ركب معانا','وفي المحطة اللي بعدها ركب',' كمان. بقوا كام؟'],
       sub:['كان معانا','ونزل','. فاضل كام؟'],
       missing:['محتاجين نوصّل','ووصّلنا','. فاضل كام؟']},
@@ -451,7 +451,7 @@ const MathAdventure=(()=>{
     if(ordering(v,m)){
       if(op==='menu'){play(v.hands.menu.files);return}
       if(op==='order'){play(v.lineClip);return}
-      if(!['add','remove','serve','pick','box','light','cure'].includes(op))return;
+      if(!['add','remove','serve','pick','box','light','cure','deal','house','brick'].includes(op))return;
       const c=state(v),result=v.hands.act(op,+n,c);
       c.wrong='';
       if(result==='done'){silence();c.served=true;sfx('yay')}

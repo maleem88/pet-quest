@@ -104,6 +104,10 @@ const RestaurantGuests=(()=>{
     salma:['#a95c3d','#341e32','#f6ab32','puffs'],
     samy:['#d99260','#f2e5cf','#4676be','specs'],
     nour:['#ffbf91','#7b382b','#9158c0','bow'],
+    // Visitors elsewhere: the farmer, the engineer and the taxi's riders.
+    hasan:['#c08457','#f2e5cf','#5a9e4b','specs'],sara:['#e2a57c','#5b3423','#f39c34','hat'],
+    bahia:['#e8b48c','#3d2031','#6d8fd6','scarf'],mido:['#a9714b','#2b1d1a','#2fa84f','curls'],
+    hoda:['#f0bd94','#4a2b1c','#f7f9fc','bow'],aziz:['#d99260','#6b6b75','#7a4fa3','curls'],
     fawzia:['#e2a57c','#dcdce4','#ea7e94','puffs'], // the bakery's granny
     fady:['#ac6849','#291e2b','#e65540','curls']
   };
@@ -113,7 +117,7 @@ const RestaurantGuests=(()=>{
     return `<svg viewBox="0 0 176 156" class="cafe-person" aria-hidden="true">
       ${style==='scarf'?'<path fill="#b43869" d="M34 132 Q27 -12 92 6 Q144 8 144 133Z"/>':''}
       ${style==='puffs'?`<g fill="${hair}"><circle cx="39" cy="40" r="25"/><circle cx="137" cy="40" r="25"/></g>`:''}
-      ${style==='bow'?`<rect x="35" y="13" width="108" height="128" rx="50" fill="${hair}"/>`:''}
+      ${style==='bow'||style==='hat'?`<rect x="35" y="13" width="108" height="128" rx="50" fill="${hair}"/>`:''}
       <path fill="${shirt}" d="M28 159 Q29 107 87 103 Q144 103 149 159Z"/>
       <path d="M65 112 Q88 148 112 112" fill="none" stroke="#fff8df" stroke-width="9"/>
       <path d="M48 134 H128 M48 149 H128" stroke="white" opacity=".35" stroke-width="6"/>
@@ -124,6 +128,7 @@ const RestaurantGuests=(()=>{
       <path fill="${style==='scarf'?'#f07b99':hair}" d="M39 66 Q24 9 89 8 Q147 7 136 68 Q114 60 103 37 Q81 56 51 51 L44 68Z"/>
       ${style==='curls'||style==='puffs'?tuft(49,30,7)+tuft(62,18,5):''}
       ${style==='cap'?'<path fill="#167c74" d="M37 46 Q40 -6 100 7 Q130 8 139 46Z"/><rect x="34" y="36" width="120" height="14" rx="7" fill="#38bfa9"/><circle cx="88" cy="21" r="10" fill="#ffe08c"/>':''}
+      ${style==='hat'?'<path fill="#ffc531" d="M36 46Q38 -8 88 -8Q138 -8 140 46Z"/><rect x="28" y="40" width="120" height="12" rx="6" fill="#f0a91c"/><rect x="80" y="-10" width="16" height="50" rx="8" fill="#ffdc7a"/>':''}
       ${style==='bow'?'<path d="M55 23 L32 6 30 40 55 28 78 41 80 9Z" fill="#ff6a86"/><circle cx="55" cy="24" r="8" fill="#ffd469"/>':''}
       <g fill="#f55a55" opacity=".45"><ellipse cx="58" cy="86" rx="10" ry="5"/><ellipse cx="118" cy="86" rx="10" ry="5"/></g>
       <g class="cafe-eyes" fill="#342033">${[68,108].map(x=>happy?`<path d="M${x-8} 74q8 -13 16 0" stroke="#342033" stroke-width="4" fill="none" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="73" rx="6" ry="8"/><circle cx="${x+2}" cy="70" r="2" fill="white"/>`).join('')}</g>

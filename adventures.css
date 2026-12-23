@@ -259,3 +259,27 @@
  .visit-launch{animation:visitLaunch 1.6s ease-in .3s both}
 }
 @keyframes visitLaunch{20%{transform:translateY(5px)}to{transform:translate(60px,-260px)}}
+
+/* farm, taxi and builder visits */
+.visit-units .visit-pile{margin:0}
+.visit-baskets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.visit-baskets span{display:grid;justify-items:center;align-content:end;width:76px;min-height:86px;font-size:44px;line-height:1.1}
+.visit-baskets i{font:normal 14px/1.1 sans-serif;max-width:62px;overflow-wrap:anywhere}
+.visit-street{display:flex;justify-content:center;gap:6px}
+.visit-street button{flex:1;max-width:110px;min-width:0;padding:4px 0 8px;border-radius:16px;background:#eef6ff;color:#273551;box-shadow:0 4px #c8d2ea}
+.visit-street span{display:block;font-size:clamp(34px,9vw,54px);line-height:1.25}
+.visit-street b{display:block;margin:0 6px;min-height:32px;border-radius:9px;background:#fff;border:2px solid #7c98c9;font-size:22px;line-height:28px}
+.visit-road{margin-top:12px;height:40px;border-radius:12px;background:#425271 repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px) center/100% 3px no-repeat;text-align:left}
+.visit-road span{font-size:32px;line-height:38px;display:inline-block;margin-left:10px;transform:scaleX(-1)}
+.visit-towers{display:flex;justify-content:center;align-items:flex-end;gap:26px}
+.visit-towers button,.visit-towers>div{min-width:112px;padding:8px 12px;border-radius:18px;background:#fffaf0;color:#273551;box-shadow:0 4px #dfbb92}
+.visit-towers b{display:block;font-size:20px;margin-top:4px}
+.visit-stack{display:flex;flex-direction:column-reverse;align-items:center}
+.visit-stack i{font:normal 25px/19px sans-serif}
+.visit-stack .ghost{opacity:.16;filter:grayscale(1)}
+.adv-field .visit-stack i{font-size:19px;line-height:14px}
+.adv-field .visit-towers{gap:12px}.adv-field .visit-towers>div{min-width:76px;padding:6px}
+.visit-drive{display:inline-block;font-size:44px}
+@media(prefers-reduced-motion:no-preference){.visit-drive{animation:visitDrive 1.8s ease-in .3s both}}
+@keyframes visitDrive{to{transform:translateX(-320px)}}
+@media(max-width:540px){.adv-set>.cafe-guest{right:4%}.adv-set>.cafe-guest b{font-size:11px;padding:0 5px}}
