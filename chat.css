@@ -77,3 +77,21 @@
 .chat-steps~.chat-mic{margin-top:4px}
 .chat-mic.call{animation:chatCall 1.5s ease-in-out infinite}
 @keyframes chatCall{50%{transform:scale(1.07)}}
+.chat.ar.long .chat-bubble{font-size:22px;line-height:1.75}
+.chat.ar.long .chat-reply{font-size:19px;line-height:1.6}
+/* Help when the kid is not sure what to do */
+.chat-ask{width:46px;height:46px;flex:none;border-radius:50%;background:var(--sun);color:#1D2748;font-size:26px;font-weight:900;line-height:1}
+.chat-help{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(13,20,45,.6);overflow-y:auto}
+.chat-help>div{width:100%;max-width:500px;padding:20px 18px;border-radius:26px;background:var(--card);display:grid;gap:14px;justify-items:center}
+.chat-help h2{margin:0;font-size:26px}
+.chat-help ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%}
+.chat-help li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--bg);font-size:18px;font-weight:600;line-height:1.45}
+.chat-help li.here{outline:4px solid var(--sun)}
+.chat-help li i{font-style:normal;font-size:34px;flex:none}
+.chat-help li b{display:block;font-size:15px;color:var(--c)}
+.chat.nudge .chat-say b{background:var(--sun);color:#1D2748;border-radius:14px;padding:6px 14px}
+.chat.nudge .chat-mic,.chat.nudge .chat-tray .btn.go,.chat.nudge .chat-reply:not(:disabled){animation:chatCall .7s ease-in-out infinite}
+.chat.nudge .chat-reply:not(:disabled){animation-name:chatHop}
+@keyframes chatHop{50%{transform:translateY(-4px)}}
+@media(max-width:480px){.chat-head{position:relative}.chat-bar{position:absolute;inset-inline:0;bottom:0;width:auto;height:6px;border-radius:0}}
+.chat-help li.talk{background:var(--cs);outline:4px solid var(--c)}

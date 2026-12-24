@@ -534,7 +534,7 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 </style>
 <link rel="stylesheet" href="adventures.css?v=4.12.1">
 <link rel="stylesheet" href="toddler.css?v=4.9.2">
-<link rel="stylesheet" href="chat.css?v=4.13.1">
+<link rel="stylesheet" href="chat.css?v=4.14.2">
 </head>
 <body>
 <div id="app"></div>
@@ -551,8 +551,8 @@ svg.paper .face{animation:boil .42s steps(1) infinite;transform-box:fill-box;tra
 <script src="math-adventure.js?v=4.12.1"></script>
 <script src="toddler.js?v=4.9.3"></script>
 <script src="together.js?v=4.2"></script>
-<script src="chat-stories.js?v=4.13"></script>
-<script src="chat.js?v=4.13.1"></script>
+<script src="chat-stories.js?v=4.14.2"></script>
+<script src="chat.js?v=4.14.2"></script>
 <script>
 /* ---------- tiny helpers ---------- */
 const app = document.getElementById('app');
@@ -720,7 +720,7 @@ function roomNextHtml(kid){const n=albumOf(kid).length,r=ROOM.find(x=>x.n>n);if(
 
 /* ---------- state ---------- */
 /* Everything lives in Supabase. S is the in-memory copy; each change is written back right away. */
-const APP_VERSION='4.13.1'; // keep in step with version.json: bump BOTH on every push
+const APP_VERSION='4.14.2'; // keep in step with version.json: bump BOTH on every push
 let sb=null, myId=null, myName='', loadedFor=null, channel=null, reloadTimer=null;
 let S={pin:'1234',dayOffset:0,recordings:[],kids:[],album:{},hints:[],hist:null};
 try{S.dayOffset=+localStorage.getItem('pq-dayoffset')||0}catch(e){}

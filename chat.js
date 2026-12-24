@@ -5,6 +5,9 @@
 // recordings.chat  {story,part,parts,lines:[[mine,text]],misses}  the transcript
 const Chat = (() => {
   const MIN_LEVEL = 7, READ_LIMIT = 45000, CLIP_BYTES = 700000;
+  // Chat levels: the reading levels each one covers. A story belongs to the group its levels name.
+  const LEVELS = {ar: [[7, 9, 'أوّل الدردشات', 'First chats'], [10, 12, 'دردشات قصيرة', 'Short chats'], [13, 16, 'دردشات أطول', 'Longer chats'], [17, 20, 'محادثات حقيقية', 'Real conversations']], en: []};
+  const levelName = (t, l) => { const i = LEVELS[t].findIndex(([a, b]) => l >= a && l <= b); return i < 0 ? '' : L(`مستوى الدردشة ${i + 1} من ${LEVELS[t].length}: ${LEVELS[t][i][2]}`, `Chat level ${i + 1} of ${LEVELS[t].length}: ${LEVELS[t][i][3]}`); };
   const sessions = new Map();   // unfinished parts stay here while the app is open
   let V = null;                 // the chat on screen
   let uploading = 0;
@@ -84,6 +87,7 @@ const Chat = (() => {
   }
   async function record(v, state) {
     if (v.opening || v.t0) return;
+    hush();
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { v.msg = L('هذا المتصفح لا يسجّل الصوت. جرّب Safari أو Chrome.', "This browser can't record sound. Try Safari or Chrome."); draw(v); return; }
     v.msg = '';
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -156,7 +160,7 @@ const Chat = (() => {
     v.pick = null; v.state = 'wait'; sfx('pop'); draw(v);
     setTimeout(() => {
       add(v, reply.answer);
-      if (!reply.fits) { v.used.push(k); v.misses++; v.state = 'read'; draw(v); return; }
+      if (!reply.fits) { v.used.push(k); v.misses++; v.state = 'read'; draw(v); if (V === v) tell('again'); return; }
       v.used = []; v.n++; draw(v);
       setTimeout(() => {
         const end = part(v).end;
@@ -170,7 +174,8 @@ const Chat = (() => {
     const key = kid.id + '|' + t, old = sessions.get(key);
     if (old && old.story === cur.story && old.part === cur.part) { V = old; return; }
     if (old) closeMic(old);
-    V = {key, kidId: kid.id, t, story: cur.story, part: cur.part, mem: JSON.parse(JSON.stringify(cur.mem)), n: 0, log: [], used: [], clips: [], misses: 0, seen: 0, state: 'read', pick: null, msg: ''};
+    V = {key, kidId: kid.id, t, story: cur.story, part: cur.part, mem: JSON.parse(JSON.stringify(cur.mem)), n: 0, help: false, log: [], used: [], clips: [], misses: 0, seen: 0, state: 'read', pick: null, msg: ''};
+    V.help = !knowsHow(V);   // the first chat starts with how it works
     sessions.set(key, V);
     // Remind the kid how the last part ended.
     if (cur.part) { const e = cur.story.parts[cur.part - 1].end; V.log.push({text: fill(e.text, V), old: true}); }
@@ -183,7 +188,7 @@ const Chat = (() => {
     if (v.saving) return;
     v.saving = true; v.state = 'sending'; v.msg = ''; uploading++;
     closeMic(v); draw(v);
-    const fail = msg => { v.saving = false; uploading--; v.state = 'failed'; v.msg = msg; draw(v); };
+    const fail = msg => { v.saving = false; uploading--; v.state = 'failed'; v.msg = msg; draw(v); if (V === v && UI.screen === 'chat' && v.clips.some(c => c.ms > 300)) tell('resend'); };
     await Promise.all(v.clips.map(c => c.done));
     const clips = v.clips.filter(c => c.blob?.size && c.ms > 300);
     if (!clips.length) { fail(L('لم يُحفظ الصوت. لنقرأ هذا الجزء مرة أخرى.', "The sound wasn't saved. Let's read this part again.")); v.state = 'lost'; draw(v); return; }
@@ -218,7 +223,7 @@ const Chat = (() => {
     }
     v.saving = false; uploading--;
     sessions.delete(v.key);
-    if (UI.screen === 'chat' && V === v) draw(v); else if (UI.screen === 'home') render();
+    if (UI.screen === 'chat' && V === v) { draw(v); if (v.state === 'break' || v.state === 'end') setTimeout(() => { if (V === v && UI.screen === 'chat') tell(v.state === 'end' ? 'end' : 'next'); }, 900); } else if (UI.screen === 'home') render();
   }
 
   /* ---------- screens ---------- */
@@ -250,6 +255,70 @@ const Chat = (() => {
     const names = [['🎤', L('اقرأ الرسالة', 'Read message')], ['💬', L('اختر ردًّا', 'Pick a reply')], ['🎤', L('اقرأ ردّك', 'Read your reply')]];
     return `<ol class="chat-steps">${names.map(([icon, name], i) => `<li class="${i < at ? 'past' : i === at ? 'here' : ''}" ${i === at ? 'aria-current="step"' : ''}><i aria-hidden="true">${i < at ? '✓' : icon}</i>${name}</li>`).join('')}</ol>`;
   }
+  /* ---------- Walaa's instructions: sfx/chat/<key>.mp3, recorded by chat-voices.mjs ---------- */
+  const lines = {
+    hello: 'أهلًا! هتدردش مع صاحبك. تعالى أقولك إزاي.',
+    read: 'دوس على الميكروفون، واقرا الرسالة بصوت عالي. ولمّا تخلّص، دوس على المربع الأبيض.',
+    pick: 'اقرا الردود التلاتة، ودوس على الرد اللي يعجبك.',
+    reply: 'اقرا ردّك بصوت عالي. ولمّا تخلّص، دوس على المربع الأبيض عشان تبعته.',
+    again: 'الرد ده مش مناسب. اقرا الرسالة تاني، وجرّب رد غيره.',
+    next: 'برافو! خلّصت الجزء ده. دوس على الزرار الأخضر عشان تعرف حصل إيه بعد كده.',
+    end: 'برافو عليك! خلّصت الحكاية كلها!',
+    resend: 'قرايتك محفوظة. دوس على الزرار الأخضر عشان نبعتها تاني.'
+  };
+  let voice;   // one player for every clip: Safari only trusts a player that a tap has started
+  function hush() { if (voice) { voice.onended = null; voice.pause(); } pointAt(-1); }
+  function pointAt(i) { document.querySelectorAll('.chat-help li').forEach((li, n) => li.classList.toggle('talk', n === i)); }
+  // Plays clips one after another. Never while the microphone is recording.
+  function tell(...keys) {
+    hush();
+    if (V?.t0 || V?.opening) return;
+    voice = voice || new Audio();
+    const next = () => {
+      const key = keys.shift();
+      pointAt(['read', 'pick', 'reply'].indexOf(key));
+      if (!key) return;
+      voice.src = `sfx/chat/${key}.mp3`; voice.onended = next;
+      voice.play().catch(() => pointAt(-1));
+    };
+    next();
+  }
+  const HOW = ['read', 'pick', 'reply'];
+
+  /* ---------- help for a kid who is not sure what to do ---------- */
+  const helpKey = v => 'pq-chat-help-' + v.kidId;
+  const knowsHow = v => { try { return !!localStorage.getItem(helpKey(v)); } catch (e) { return true; } };
+  function help(v) {
+    const at = {read: 0, recMsg: 0, pick: 1, reply: 2, recReply: 2}[v.state] ?? -1;
+    const rows = [['🎤', L('اضغط الميكروفون واقرأ الرسالة بصوت عالٍ، ثم اضغط المربع الأبيض عندما تنتهي.', 'Tap the microphone and read the message aloud. Tap the white square when you finish.')],
+      ['💬', L('ستظهر ثلاثة ردود. اقرأها واضغط على الرد الذي يعجبك.', 'Three replies will appear. Read them and tap the one you like.')],
+      ['📨', L('اقرأ ردّك بصوت عالٍ، ثم اضغط المربع الأبيض لترسله.', 'Read your reply aloud, then tap the white square to send it.')]];
+    return `<div class="chat-help" role="dialog" aria-modal="true" aria-label="${L('ماذا أفعل؟', 'What do I do?')}"><div>
+      <h2>${L('ماذا أفعل؟', 'What do I do?')}</h2>
+      <ol>${rows.map(([icon, text], i) => `<li class="${i === at ? 'here' : ''}"><i aria-hidden="true">${icon}</i><span>${i === at ? `<b>${L('أنت هنا', 'You are here')}</b>` : ''}${text}</span></li>`).join('')}</ol>
+      <button class="btn" data-act="chat" data-op="helpSay">🔊 ${L('اسمع', 'Listen')}</button>
+      <button class="btn go" data-act="chat" data-op="helpClose">${L('فهمت، هيّا!', "Got it, let's go!")}</button></div></div>`;
+  }
+  // After a quiet while the instruction gets bigger and a hand points at the button.
+  // It only changes the words on screen: nothing is redrawn, so a recording is not disturbed.
+  const NUDGE = {read: 10000, recMsg: 20000, pick: 15000, reply: 10000, recReply: 15000, break: 12000, end: 12000, failed: 8000, lost: 8000};
+  let nudgeTimer;
+  function waitToNudge(v) {
+    clearTimeout(nudgeTimer);
+    if (!v || v.help || !NUDGE[v.state]) return;
+    const state = v.state, mic = L('اضغط الزر الأحمر الكبير، ثم اقرأ ما في الإطار الأصفر', 'Tap the big red button, then read what is in the yellow frame');
+    const text = {read: mic, reply: mic,
+      recMsg: L('هل انتهيت من القراءة؟ اضغط المربع الأبيض', 'Finished reading? Tap the white square'),
+      recReply: L('هل انتهيت؟ اضغط المربع الأبيض لترسل ردّك', 'Finished? Tap the white square to send your reply'),
+      pick: L('اقرأ الردود الثلاثة، ثم اضغط على واحد منها', 'Read the three replies, then tap one of them')}[state] || L('اضغط الزر الأخضر', 'Tap the green button');
+    nudgeTimer = setTimeout(() => {
+      if (V !== v || v.state !== state || v.help || UI.screen !== 'chat') return;
+      const title = document.querySelector('.chat-tray .chat-say b');
+      if (title) title.textContent = '👇 ' + text;
+      document.querySelector('.chat')?.classList.add('nudge');
+      if (HOW.includes(state)) tell(state);
+    }, NUDGE[state]);
+  }
   function tray(v) {
     const mic = (op, on, label) => `<button class="chat-mic ${on ? 'on' : 'call'}" data-act="chat" data-op="${op}" aria-label="${label}">${ic(on ? 'stop' : 'mic')}</button><b class="chat-cap" aria-hidden="true">${label}</b>`;
     const say = (title, sub = '') => `<div class="chat-say" role="status"><b>${title}</b>${v.msg ? `<span class="chat-msg">${esc(v.msg)}</span>` : sub}</div>`;
@@ -274,12 +343,12 @@ const Chat = (() => {
     if (!v) return '';
     const total = v.story.parts.reduce((n, p) => n + p.rounds.length, 0), at = v.story.parts.slice(0, v.part).reduce((n, p) => n + p.rounds.length, 0) + v.n;
     const confused = v.used.length && v.state === 'read';
-    return `<div class="chat ${v.t} ${v.story.levels[1] <= 11 ? 'early' : ''}">
+    return `<div class="chat ${v.t} ${v.story.levels[1] <= 12 ? 'early' : v.story.levels[0] >= 17 ? 'long' : ''}">
       <header class="chat-head"><button class="chat-back" data-act="toHome" aria-label="${L('رجوع', 'Back')}">${ic('back')}</button>${face(v.story.face, 48, confused ? 'confused' : 'happy')}
         <div class="chat-who"><b>${esc(v.story.who)}</b><small aria-label="${partName(v.story, v.part)}"><span dir="ltr">${v.part + 1}/${v.story.parts.length}</span> · <bdi>${esc(part(v).title)}</bdi></small></div>
-        <div class="chat-bar" role="img" aria-label="${at} / ${total}"><i style="width:${Math.round(100 * at / total)}%"></i></div></header>
+        <button class="chat-ask" data-act="chat" data-op="help" aria-label="${L('ماذا أفعل؟', 'What do I do?')}">${L('؟', '?')}</button><div class="chat-bar" role="img" aria-label="${at} / ${total}"><i style="width:${Math.round(100 * at / total)}%"></i></div></header>
       <main class="chat-thread" ${dirOf(v.t)}>${thread(v)}</main>
-      <footer class="chat-tray">${tray(v)}</footer></div>`;
+      <footer class="chat-tray">${tray(v)}</footer>${v.help ? help(v) : ''}</div>`;
   }
   function draw(v) {
     if (V !== v || UI.screen !== 'chat') return;
@@ -290,13 +359,17 @@ const Chat = (() => {
     const th = document.querySelector('.chat-thread');
     if (th) th.scrollTop = th.scrollHeight;
     if (V) V.seen = V.log.length;
+    waitToNudge(V);
   }
 
   /* ---------- actions ---------- */
   function handle(el) {
     const v = V, op = el.dataset.op;
     if (!v) return;
-    if (op === 'read' && v.state === 'read') { sfx('tap'); record(v, 'recMsg'); }
+    if (op === 'help') { sfx('tap'); v.help = true; if (v.t0) pauseChat(v); else draw(v); if (HOW.includes(v.state)) tell(v.state); else tell(...HOW); }
+    else if (op === 'helpSay') tell(...HOW);
+    else if (op === 'helpClose') { try { localStorage.setItem(helpKey(v), '1'); } catch (e) {} hush(); sfx('tap'); v.help = false; draw(v); }
+    else if (op === 'read' && v.state === 'read') { sfx('tap'); record(v, 'recMsg'); }
     else if (op === 'stop') { if (Date.now() - v.t0 > 500) stop(v); }   // a double tap must not end it
     else if (op === 'pick' && v.state === 'pick') { v.pick = +el.dataset.n; v.state = 'reply'; record(v, 'recReply'); }
     else if (op === 'reply' && v.state === 'reply') record(v, 'recReply');
@@ -306,7 +379,7 @@ const Chat = (() => {
     }
     else if (op === 'again' && v.state === 'failed') upload(v);
     else if (op === 'restart') { sessions.delete(v.key); V = null; if (!open(v.t)) go('home'); }
-    else if (op === 'next') { V = null; if (!open(v.t)) go('home'); }
+    else if (op === 'next') { hush(); V = null; if (!open(v.t)) go('home'); }
   }
   // Called from the home card. False means: show the usual sentence screen.
   function open(t) {
@@ -318,9 +391,10 @@ const Chat = (() => {
     begin(kid, t, cur);
     UI.chatT = t; sfx('tap');
     if (UI.screen === 'chat') { render(); timeStart(); } else go('chat');
+    if (V.help) tell('hello', ...HOW);
     return true;
   }
-  function leave() { if (V) { const v = V; pauseChat(v); V = null; } }
+  function leave() { clearTimeout(nudgeTimer); hush(); if (V) { const v = V; pauseChat(v); V = null; } }
 
   /* ---------- home card, parent area ---------- */
   function card(kid, d, t) {
@@ -370,7 +444,7 @@ const Chat = (() => {
       const done = stateOf(k, t).done || [], left = ChatStories.filter(s => s.lang === t && k.levels[t] >= s.levels[0] && k.levels[t] <= s.levels[1] && !done.includes(s.id)).length;
       const note = !on ? '' : low ? L('تبدأ الدردشة من المستوى 7. حتى ذلك الحين يبقى الطفل على المسار العادي.', 'Chats start at level 7. Until then the kid stays on the regular track.')
         : left ? L(`قصص متبقية لهذا المستوى: ${left}`, `Stories left at this level: ${left}`) : L('لا قصص جديدة لهذا المستوى الآن، لذلك يظهر المسار العادي.', 'No new stories at this level right now, so the regular track shows.');
-      return `<div class="chat-mode"><span>${name}</span><div class="pillrow" role="group" aria-label="${name}">${pick('regular', L('✏️ عادي', '✏️ Regular'))}${pick('chat', L('💬 دردشة', '💬 Chat'))}</div>${note ? `<small>${note}</small>` : ''}</div>`;
+      return `<div class="chat-mode"><span>${name}</span><div class="pillrow" role="group" aria-label="${name}">${pick('regular', L('✏️ عادي', '✏️ Regular'))}${pick('chat', L('💬 دردشة', '💬 Chat'))}</div>${note ? `<small>${on && !low && levelName(t, k.levels[t]) ? `<b>${levelName(t, k.levels[t])}</b> · ` : ''}${note}</small>` : ''}</div>`;
     };
     return `<div class="mathWork"><strong>${L('شكل القراءة', 'How reading looks')}</strong>${row('ar')}${row('en')}
       <small>${L('مساران، ولكل مسار مكانه المحفوظ: العادي نص قصير كل يوم، والدردشة قصة مع صديق يقرأ فيها الطفل الرسالة ثم يختار ردًّا ويقرؤه. بدّل بينهما متى شئت.', 'Two tracks, each keeping its own place. Regular is a short text a day. Chat is a story with a friend: the kid reads the message, then picks a reply and reads it too. Switch any time.')}</small></div>`;
@@ -387,7 +461,7 @@ const Chat = (() => {
     if (now) now.readModes = modes;
     sfx('tap'); render();
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && V && UI.screen === 'chat' && (V.stream || V.t0)) pauseChat(V); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && V && UI.screen === 'chat' && (V.stream || V.t0)) pauseChat(V); if (document.visibilityState === 'hidden') hush(); });
 
-  return {current, open, leave, screen, mount, handle, card, home, dayText, transcript, picker, setMode, busy: () => uploading > 0};
+  return {lines, current, open, leave, screen, mount, handle, card, home, dayText, transcript, picker, setMode, busy: () => uploading > 0};
 })();
